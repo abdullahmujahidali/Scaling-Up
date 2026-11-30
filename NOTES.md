@@ -1,5 +1,29 @@
 # Notes & Preferences
 
+## ⚠️ ACTIVE MISSION (as of 2026-11-29): Claude Certified Developer – Foundations (CCDV-F)
+
+AIF-C01 was **passed on 2026-11-26 (722)**. The team lead then asked for the Claude
+developer cert. See [MISSION-CLAUDE.md](./MISSION-CLAUDE.md) and
+[record 0012](./learning-records/0012-claude-ccdf-track-built.md). The CLF/AIF/DVA
+notes below stay true for those tracks.
+
+- **Scope = exam guide v1.1 (effective 2026-12-07).** `npm run check:ccdf` checks every
+  guide term is taught in its lesson and drilled in a bank (155/155 on 2026-11-30).
+  Re-run after touching any CCDV-F lesson or bank.
+- **It is a debugging exam.** Questions show a broken system and four plausible fixes;
+  the answer fixes the cause. Teach "name the cause first".
+- **He uses Claude Code daily** — never teach its basics. The API detail (stream events,
+  stop reasons, error classes, cache breakpoints, Agent SDK) is the new part.
+- **Builder:** `meta.cert: "ccdf"`; a one-domain bank sets `meta.focusDomain`.
+- **`course-notes/` is git-ignored on purpose** (partner-only course, public site).
+  Never paste course text into a lesson; restate it.
+- **Booking bar: 800+ on the mock**, because AIF mocks ran ~70 points high.
+- Some facts in the lessons rest on the course only, or are our reading of an undefined
+  guide phrase (listed in the 2026-11-30 session report): Managed Agents and ZDR/HIPAA,
+  "layered/rolling" cache breakpoints, "application boundary", server-side proxying.
+
+---
+
 ## ⚠️ ACTIVE MISSION (as of 2026-08-03): TWO exams — CLF-C02 **and** AIF-C01
 
 The system design track below is **paused**. The team lead asked for **both

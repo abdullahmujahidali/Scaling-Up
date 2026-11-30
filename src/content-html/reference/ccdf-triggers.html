@@ -1,0 +1,183 @@
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Claude CCDV-F · Reference · print this one</p>
+    <h1 data-ur="CCDV-F Trigger Sheet — nishaani → asal wajah → fix">CCDV-F Trigger Sheet — symptom → cause → fix</h1>
+    <p class="subtitle" data-ur="Exam ka har sawal ek toota hua system hai. Yeh page tumhein nishaani se seedha asal wajah tak le jata hai. Exam se pehle 10 minute parho.">Every exam question is a broken system. This page takes you from the symptom straight to the cause. Read it for ten minutes before the exam.</p>
+    <div class="meta"><span>8 domains</span><span>86 triggers</span><span>Built on exam guide v1.1</span></div>
+  </header>
+
+  <div class="key">
+    <span class="callout-label" data-ur="Paanch jawab jo aksar GHALAT hote hain">Five answers that are usually WRONG</span>
+    <span data-ur="<strong>1. max_tokens barha do</strong> — is se kaat-chhaant kam hoti hai, pata nahi chalta.<br><strong>2. Retry karo</strong> — agar ghalti request mein hai to retry kuch nahi badalta.<br><strong>3. System prompt mein ek line daal do</strong> — yeh guzarish hai, guarantee nahi.<br><strong>4. Bara model laga do</strong> — mehnga hai aur asal wajah wahin rehti hai.<br><strong>5. Ek aur tool bana do</strong> — tools barhne se chun-na aur mushkil hota hai.<br><br>Jab yeh options dikhein to pehle poocho: <strong>asal wajah kya hai?</strong>"><strong>1. Raise max_tokens</strong> — it makes truncation rarer, it does not detect it.<br><strong>2. Retry</strong> — if the request itself is wrong, a retry changes nothing.<br><strong>3. Add a line to the system prompt</strong> — that is a request, not a guarantee.<br><strong>4. Switch to a bigger model</strong> — costs more and leaves the cause in place.<br><strong>5. Add another tool</strong> — more tools make selection harder.<br><br>When you see these options, first ask: <strong>what is the cause?</strong></span>
+  </div>
+
+  <h2>Domain 2 · Applications and Integration (20%)</h2>
+  <p><strong>Read why it ended: stop reason, stream event, error class.</strong></p>
+  <table class="plan">
+    <thead><tr><th data-ur="Nishaani">Symptom in the question</th><th data-ur="Asal wajah">Cause</th><th data-ur="Fix">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Long streamed answer ends mid-sentence, no error</td><td>Handler treats <code>content_block_stop</code> as the end and never reads the stop reason</td><td class="wk"><code>message_stop</code> is the terminal event; read <code>stop_reason</code> from <code>message_delta</code></td></tr>
+      <tr><td>Validation error on the NEXT request after a dropped stream</td><td>A half-built <code>tool_use</code> block was saved to history</td><td class="wk">Append the turn only after <code>message_stop</code>; on a break, discard it and retry</td></tr>
+      <tr><td><code>tool_result</code> “references unknown tool_use_id”</td><td>The id does not match, or the result is not in the very next user turn</td><td class="wk">Same id, immediately following user turn, all results in one message</td></tr>
+      <tr><td>Request rejected after you removed thinking blocks to save space</td><td>Thinking blocks must go back unchanged in tool-use turns</td><td class="wk">Pass them back as received; manage context another way</td></tr>
+      <tr><td>429 or 529</td><td>Rate limit / overloaded: retryable</td><td class="wk">Honor <code>retry-after</code>, else backoff with jitter and a cap. Do not stack a second retry loop on the SDK’s</td></tr>
+      <tr><td>400, 401, 403, 404</td><td>The request itself is wrong: terminal</td><td class="wk">Fail fast and fix the request. Retrying wastes the budget</td></tr>
+      <tr><td>HTTP 200 but no usable answer</td><td><code>stop_reason</code> is <code>refusal</code> or <code>max_tokens</code></td><td class="wk">Always check <code>stop_reason</code> before parsing</td></tr>
+      <tr><td>Session works in tests, fails as inputs grow</td><td>Context window is a fixed budget; the API never drops old turns for you</td><td class="wk">Oversize input = error before generation; ceiling mid-answer = <code>model_context_window_exceeded</code>. The app trims or summarizes</td></tr>
+      <tr><td>Thousands of offline requests keep hitting rate limits</td><td>A loop over the sync API is not batching</td><td class="wk">Message Batches API; match results by <code>custom_id</code></td></tr>
+      <tr><td>Same PDF or image sent in every request</td><td>Re-sending the bytes each time</td><td class="wk">Files API: upload once, reuse the <code>file_id</code></td></tr>
+      <tr><td>Output shape changed with no code change</td><td>A model alias moved</td><td class="wk">Pin the full model ID, keep the prior version, promote through the eval</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Domain 1 · Agents and Workflows (17%)</h2>
+  <p><strong>Simplest design that works. Must-happen rules go in code.</strong></p>
+  <table class="plan">
+    <thead><tr><th data-ur="Nishaani">Symptom in the question</th><th data-ur="Asal wajah">Cause</th><th data-ur="Fix">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Same steps every run, auditors need to follow it</td><td>This is not an agent problem</td><td class="wk">Workflow (steps in code)</td></tr>
+      <tr><td>Goal and tools are known, the path is not</td><td>Inputs vary too much to script</td><td class="wk">Agent loop</td></tr>
+      <tr><td>Long-running job, no team to build a sandbox, no ZDR/HIPAA limit</td><td>You would own the loop and sandbox for nothing</td><td class="wk">Managed Agents</td></tr>
+      <tr><td>PHI or Zero Data Retention required</td><td>Managed Agents sessions are stored server-side</td><td class="wk">Self-hosted harness: Agent SDK or a raw loop on a covered setup</td></tr>
+      <tr><td>“The agent must always / must never …”</td><td>A prompt instruction is followed most of the time</td><td class="wk">A hook: <code>PreToolUse</code> can deny; <code>PostToolUse</code> can only log or react</td></tr>
+      <tr><td>Wrong tools after turn N, fine before</td><td>Context is full; instructions were crowded out</td><td class="wk">Prune tool outputs, compact. Do not touch the schema first</td></tr>
+      <tr><td>Wrong tools from turn 1</td><td>Too many overlapping tools</td><td class="wk">Start with the minimum tool set</td></tr>
+      <tr><td>Agent keeps calling tools after the job is done</td><td>No exit condition in code</td><td class="wk">Define when done is done (turn or budget cap, explicit stop)</td></tr>
+      <tr><td>Subagent worked on the wrong thing</td><td>It starts with a clean context</td><td class="wk">Put the facts, tools and exit condition in the handoff</td></tr>
+      <tr><td>Bill tripled, answers barely better</td><td>Fan-out on steps that depend on each other</td><td class="wk">Single agent; orchestrator-worker only for independent parts (about 15× tokens)</td></tr>
+      <tr><td>Agent wrote to production with no pause</td><td>No human checkpoint before an irreversible action</td><td class="wk">Human-in-the-loop before destructive tool calls</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Domain 6 · Prompt and Context Engineering (15%)</h2>
+  <p><strong>Right things in, wrong things out, check what comes out.</strong></p>
+  <table class="plan">
+    <thead><tr><th data-ur="Nishaani">Symptom in the question</th><th data-ur="Asal wajah">Cause</th><th data-ur="Fix">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Output in the wrong shape (sentence instead of a label)</td><td>No output constraint</td><td class="wk">State the exact form; use structured outputs if code parses it</td></tr>
+      <tr><td>Scope or tone drifts as the chat goes on</td><td>System prompt missing or vague</td><td class="wk">Put the standing rules in the system prompt</td></tr>
+      <tr><td>Right task, invented structure</td><td>Description alone cannot pin the shape</td><td class="wk">Add one or two examples (multi-shot)</td></tr>
+      <tr><td>Fine on tested inputs, breaks on a variant</td><td>No rule for that case</td><td class="wk">Add a constraint or example for the variant</td></tr>
+      <tr><td>Three re-prompts in a row did not work</td><td>You are adding words, not the missing piece</td><td class="wk">Stop, diagnose the failure type, add one technique</td></tr>
+      <tr><td>Parser still breaks sometimes with “return only JSON”</td><td>A prompt is a request</td><td class="wk"><code>output_config.format</code> with a JSON schema, or <code>strict: true</code> on the tool; still check <code>stop_reason</code></td></tr>
+      <tr><td>Near the context ceiling, same task continues</td><td>History is too big</td><td class="wk">Compaction with a summarizer told what to keep (files, decisions, errors)</td></tr>
+      <tr><td>Next task is unrelated</td><td>Old context only adds noise</td><td class="wk">Fresh session</td></tr>
+      <tr><td>Exploration clutters the main context</td><td>The journey is long, the answer is short</td><td class="wk">Subagent isolation: it returns a summary</td></tr>
+      <tr><td>Model answers from memory instead of the documents</td><td>Chunks were not put where the prompt expects them, or no grounding rule</td><td class="wk">Ground in the supplied text, ask for citations, allow “not found”</td></tr>
+      <tr><td>User text is treated as instructions</td><td>Instructions and data are mixed</td><td class="wk">Wrap data in XML tags; sanitize input</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Domain 5 · Model Selection and Optimization (12%)</h2>
+  <p><strong>Find the biggest cost driver, then its lever. Cache = prefix match.</strong></p>
+  <table class="plan">
+    <thead><tr><th data-ur="Nishaani">Symptom in the question</th><th data-ur="Asal wajah">Cause</th><th data-ur="Fix">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Cache writes every request, almost no reads</td><td>Something changes before the breakpoint (timestamp, ID, breakpoint after the user question)</td><td class="wk">Stable content first; breakpoint after it</td></tr>
+      <tr><td>Parts change at different speeds</td><td>One breakpoint in the wrong place</td><td class="wk">Layered breakpoints: one per stable layer, stable first</td></tr>
+      <tr><td>Correct prefix, requests 10–60 minutes apart</td><td>5-minute cache expired</td><td class="wk">1-hour TTL (costs more to write)</td></tr>
+      <tr><td>Both cache fields are 0, no error</td><td>Prefix is shorter than the model’s minimum</td><td class="wk">Caching will not apply; do not expect savings</td></tr>
+      <tr><td>Nobody is waiting for the result</td><td>Paying real-time prices for offline work</td><td class="wk">Batches (cheaper, up to 24 h); stacks with caching</td></tr>
+      <tr><td>“Reduce cost WITHOUT changing behaviour”</td><td>A smaller model or shorter prompt changes behaviour</td><td class="wk">Caching or batch</td></tr>
+      <tr><td>Simple lookups run with high effort</td><td>Thinking is billed as output</td><td class="wk">Lower effort, or no thinking for mechanical tasks</td></tr>
+      <tr><td><code>temperature</code> or <code>budget_tokens</code> returns 400</td><td>Newest models do not accept them</td><td class="wk">Steer by prompt; adaptive thinking + effort</td></tr>
+      <tr><td>Same prompt, different wording each run</td><td>Sampling: non-determinism is normal</td><td class="wk">Test properties, not exact text</td></tr>
+      <tr><td>Should we move up or down a tier?</td><td>A guess is not evidence</td><td class="wk">Start with Sonnet; move only when an eval shows a miss (up) or a hold (down)</td></tr>
+      <tr><td>Cut <code>max_tokens</code> to save money</td><td>It only truncates the answer</td><td class="wk">Fix the real driver: input size, calls, model, caching</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Domain 4 · Eval, Testing, and Debugging (10%)</h2>
+  <p><strong>Measure before you change. Fix what the trace shows.</strong></p>
+  <table class="plan">
+    <thead><tr><th data-ur="Nishaani">Symptom in the question</th><th data-ur="Asal wajah">Cause</th><th data-ur="Fix">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>“We tried it a few times and it looked right”</td><td>No graded set</td><td class="wk">Write expected behaviour as cases before shipping</td></tr>
+      <tr><td>One correct label or value</td><td>—</td><td class="wk">Exact match</td></tr>
+      <tr><td>JSON or code output</td><td>—</td><td class="wk">Code-graded check (parses, field present, in range)</td></tr>
+      <tr><td>Open-ended quality (faithful? complete?)</td><td>No code rule can judge it</td><td class="wk">LLM-as-judge with a rubric, reasoning before the score</td></tr>
+      <tr><td>Judge scores cluster around the middle / nobody trusts them</td><td>Judge was never calibrated</td><td class="wk">Measure agreement with human-labeled cases; tighten the rubric</td></tr>
+      <tr><td>Unit and functional tests pass, end-to-end fails</td><td>The handoff between two parts is wrong</td><td class="wk">Integration test on the seam</td></tr>
+      <tr><td>Average score unchanged after a change</td><td>Three cases fixed, three broken</td><td class="wk">Read per-case results</td></tr>
+      <tr><td>Changed prompt, examples and model together</td><td>You cannot tell what helped</td><td class="wk">One change at a time</td></tr>
+      <tr><td>Validation passed but the value was wrong</td><td>Validation checks shape, not correctness</td><td class="wk">Add the edge case to the eval set</td></tr>
+      <tr><td>Agent does less than asked (under-acting), or format drifts over turns</td><td>Find the layer first: your code or the model output</td><td class="wk">Trace → cause → targeted fix, then a regression test</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Domain 8 · Tools and MCP (10%)</h2>
+  <p><strong>The model knows a tool by name, description, schema.</strong></p>
+  <table class="plan">
+    <thead><tr><th data-ur="Nishaani">Symptom in the question</th><th data-ur="Asal wajah">Cause</th><th data-ur="Fix">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Model calls the tool with the wrong kind of value</td><td>Description and schema do not say what the parameter is</td><td class="wk">Rewrite the description with format and an example; return a structured error</td></tr>
+      <tr><td>Model picks tool A when it should pick B</td><td>Descriptions overlap</td><td class="wk">Say when to use AND when not to; if still unclear, merge with a type parameter</td></tr>
+      <tr><td>Model invents values for parameters</td><td>Everything is marked required</td><td class="wk">Require only what the call cannot work without</td></tr>
+      <tr><td>Model says “not found” after a tool failure, or answers confidently on nothing</td><td>Error was dropped or returned empty</td><td class="wk"><code>tool_result</code> with <code>is_error: true</code> and a useful message</td></tr>
+      <tr><td>Tool returns a huge raw payload</td><td>Context fills, the answer gets worse</td><td class="wk">Response shaping: return the minimal, actionable result</td></tr>
+      <tr><td>Many MCP servers, context is tight before the first message</td><td>Every definition costs tokens</td><td class="wk">Connect only what you need; defer loading; enable only needed tools</td></tr>
+      <tr><td>Local tool on your machine</td><td>—</td><td class="wk">stdio transport, local scope</td></tr>
+      <tr><td>Server shared by the team or hosted</td><td>stdio cannot be shared</td><td class="wk">HTTP transport, project (<code>.mcp.json</code>) or enterprise scope</td></tr>
+      <tr><td>Service already has a maintained MCP server</td><td>Hand-writing schemas adds work, no capability</td><td class="wk">Use the MCP server; tune descriptions where you route</td></tr>
+      <tr><td>Reusable instructions for some tasks only</td><td>Not a tool, not always-on</td><td class="wk">A Skill (loads when its description matches)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Domain 3 · Claude Code (8%)</h2>
+  <p><strong>Pick the mechanism by WHEN it must apply.</strong></p>
+  <table class="plan">
+    <thead><tr><th data-ur="Nishaani">Symptom in the question</th><th data-ur="Asal wajah">Cause</th><th data-ur="Fix">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Rule must apply in every session</td><td>—</td><td class="wk">CLAUDE.md (keep it short)</td></tr>
+      <tr><td>Rule only for some files</td><td>A file in <code>.claude/rules/</code> without <code>paths</code> loads always</td><td class="wk">Rules file with a <code>paths</code> glob in the frontmatter</td></tr>
+      <tr><td>Rule in CLAUDE.md is sometimes ignored</td><td>The file grew; every line dilutes the others</td><td class="wk">Trim it; the one critical rule becomes a hook</td></tr>
+      <tr><td>Must run every time (format, block, log)</td><td>The model may skip an instruction</td><td class="wk">Hook: <code>PreToolUse</code> blocks with exit code 2; <code>PostToolUse</code> runs after</td></tr>
+      <tr><td>Allow rule and deny rule both match</td><td>—</td><td class="wk">Deny wins, in any mode</td></tr>
+      <tr><td>Rule no developer may override</td><td>User and project settings can be changed</td><td class="wk">Enterprise managed settings</td></tr>
+      <tr><td>Fewer prompts wanted on trusted local edits</td><td>—</td><td class="wk"><code>acceptEdits</code>; never <code>bypassPermissions</code> outside a disposable container</td></tr>
+      <tr><td>CI or scripts: nothing outside a fixed list may run</td><td>—</td><td class="wk"><code>dontAsk</code> with allow rules</td></tr>
+      <tr><td>Skill works in Claude Code, does nothing in the Agent SDK</td><td>Filesystem settings were not loaded</td><td class="wk">Set <code>settingSources</code> explicitly</td></tr>
+      <tr><td>Plugin installs everywhere, fails to run</td><td>Absolute path or undocumented env var</td><td class="wk"><code>$CLAUDE_PROJECT_DIR</code> / <code>${CLAUDE_PLUGIN_ROOT}</code>; document and check env vars</td></tr>
+      <tr><td>Setup must be shared and versioned for the team</td><td>Manual steps drift</td><td class="wk">Plugin from a marketplace</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Domain 7 · Security and Safety (8%)</h2>
+  <p><strong>A rule in a prompt is a request. A rule in code is a guarantee.</strong></p>
+  <table class="plan">
+    <thead><tr><th data-ur="Nishaani">Symptom in the question</th><th data-ur="Asal wajah">Cause</th><th data-ur="Fix">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Agent obeyed text inside a page, email or document</td><td>Injection comes through content, not the user</td><td class="wk">Treat fetched content as data; gate the action in code</td></tr>
+      <tr><td>“Our users are internal, so input is trusted”</td><td>The user is not the source</td><td class="wk">Same defence: least privilege + hook</td></tr>
+      <tr><td>“Add a line to the system prompt telling it not to”</td><td>Not enforcement</td><td class="wk">Deny rule or <code>PreToolUse</code> hook</td></tr>
+      <tr><td>Every other defence failed</td><td>—</td><td class="wk">Least privilege limits the damage; OS-level sandbox is the floor</td></tr>
+      <tr><td>Fix must not break what the agent does</td><td>Removing the tool removes the feature</td><td class="wk">Keep reading, gate the dangerous action</td></tr>
+      <tr><td>API key in a browser or mobile app</td><td>Anyone can extract it</td><td class="wk">Server-side proxy holds the key</td></tr>
+      <tr><td>Key committed to the repo</td><td>It is in history; deleting the line is not enough</td><td class="wk">Revoke and rotate; use an env var or secret store</td></tr>
+      <tr><td>Dev traffic or a leaked dev key hurt production</td><td>One key for everything</td><td class="wk">Separate keys and workspaces per environment</td></tr>
+      <tr><td>App uses a key that can manage the organisation</td><td>Too much privilege</td><td class="wk">Workspace-scoped key for the app; admin key only for admin work</td></tr>
+      <tr><td>OAuth works in staging, fails in production</td><td>Redirect URI is registered per host</td><td class="wk">Register the production URI (often a separate app)</td></tr>
+      <tr><td>Reviewer asks “how do we know what it did?”</td><td>No record</td><td class="wk">Audit log of every privileged action (a hook writes it)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="english">
+    <span class="callout-label" data-ur="Exam English — sawal ke lafz jo faisla karte hain">Exam English — the words that decide a question</span>
+    <span data-ur="<strong>&quot;most directly fixes&quot;</strong> = jo asal wajah theek kare.<br><strong>&quot;without changing the model’s behavior&quot;</strong> = model, prompt ya tools mat badlo (caching ya batch socho).<br><strong>&quot;deterministically&quot;</strong> = har baar, code se — hook ya rule.<br><strong>&quot;untrusted content&quot;</strong> = jo kisi aur ne likha: web page, email, document, tool ka result.<br><strong>&quot;irreversible&quot;</strong> = wapas nahi ho sakta — pehle insaan se poocho.<br><strong>&quot;least privilege&quot;</strong> = sirf utni ijazat jitni kaam ko chahiye.<br><strong>&quot;calibrated&quot;</strong> = insani labels se mila kar check kiya hua.<br><strong>&quot;seam / handoff&quot;</strong> = jahan ek hissa doosre ko data deta hai.">
+      <strong>&quot;most directly fixes&quot;</strong> = the option that repairs the cause.<br>
+      <strong>&quot;without changing the model’s behavior&quot;</strong> = do not change the model, prompt or tools (think caching or batch).<br>
+      <strong>&quot;deterministically&quot;</strong> = every time, by code — a hook or a rule.<br>
+      <strong>&quot;untrusted content&quot;</strong> = anything someone else wrote: web page, email, document, tool result.<br>
+      <strong>&quot;irreversible&quot;</strong> = cannot be undone — ask a human first.<br>
+      <strong>&quot;least privilege&quot;</strong> = only the access the task needs.<br>
+      <strong>&quot;calibrated&quot;</strong> = checked against human labels.<br>
+      <strong>&quot;seam / handoff&quot;</strong> = where one part passes data to the next.</span>
+  </div>
+
+  <footer class="lesson-foot">
+    <p><a href="../ccdf-index.html">← CCDV-F hub</a> · <a href="../ccdf-quizzes.html">Quizzes</a> · Previous: <a href="../lessons/0075-ccdf-d7-security-and-safety.html">D7 · Security and Safety</a></p>
+    <p class="sources"><strong>Sources</strong>: Claude Certified Developer – Foundations Exam Guide v1.1 (effective 7 Dec 2026) for scope; the official prep course and docs as cited in each lesson. Each row is taught in the lesson for its domain.</p>
+  </footer>
+
+</div>

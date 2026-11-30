@@ -1,0 +1,326 @@
+{
+  "meta": {
+    "id": "ccdf-d1",
+    "title": "CCDV-F Domain 1 Quiz — Agents and Workflows",
+    "cert": "ccdf",
+    "hard": true,
+    "focusDomain": 1,
+    "minutes": 35,
+    "focus": "workflow vs agent, orchestrator and subagents, self-hosted harness vs Managed Agents, Agent SDK options and hooks, loop termination, isolation, memory, context window",
+    "kind": "20-question HARD domain quiz",
+    "noun": "quiz",
+    "backTo": "ccdf-quizzes.html",
+    "backLabel": "Back to all quizzes"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "domain": 1,
+      "scenario": "An insurer receives claim PDFs. Every claim goes through the same four steps: extract the fields, check them against the policy, compute the payout, write the record. Auditors require that each step is logged with the company's standard tooling and runs in the same order every time. A developer proposes one autonomous agent with nine tools that decides its own path. Which design BEST meets the requirements?",
+      "options": [
+        "Keep the agent, and list the four steps in order in the system prompt so that it follows them on every claim it receives.",
+        "Build a workflow: code calls Claude once per step in a fixed order, and the code writes the log line after each step.",
+        "Use an orchestrator agent that hands each of the four steps to its own subagent and then merges their four results at the end.",
+        "Keep the agent, but set a low turn limit so that it cannot wander far from the four steps before it has to stop."
+      ],
+      "correct": [
+        1
+      ],
+      "explain": "The steps are known in advance, the order must never change, and auditors need a log of each step. That is a workflow: your code owns the order and the logging, and Claude only does the work inside each step. Listing the steps in the system prompt is a request, so the agent can still skip or reorder a step. An orchestrator with subagents adds cost and more places to fail for a task that is a straight line. A turn limit only stops the agent sooner; it does not make the order fixed. Trick: steps known in advance + audit = workflow, not agent."
+    },
+    {
+      "id": 2,
+      "domain": 1,
+      "scenario": "A clinic group is building a long-running agentic assistant that reads patient records (PHI). Its contract requires a HIPAA BAA-covered configuration with zero data retention. The team prefers Claude Managed Agents because they would not need to build a sandbox. In Managed Agents, session state is stored on Anthropic's side. Which execution environment should they choose?",
+      "options": [
+        "Claude Managed Agents, with a system prompt rule that forbids the agent from keeping any patient data in the session.",
+        "Claude Managed Agents, with each session archived by a script as soon as the agent has finished its work on a record.",
+        "A self-hosted harness: the Claude Agent SDK or a raw Messages API loop in their own process, on a covered configuration.",
+        "Claude Managed Agents with much shorter sessions, so that less patient data is held at any one time by the managed runtime."
+      ],
+      "correct": [
+        2
+      ],
+      "explain": "The governing constraint picks the runtime before convenience does. Managed Agents sessions are stateful and stored server-side, so the official course treats them as not eligible for zero data retention or a HIPAA BAA. PHI work must run in a harness the team hosts itself (Agent SDK or a raw loop) on a covered configuration. A prompt rule does not change where the session is stored. Archiving a session or making it shorter still means the state was stored on the managed side. Trick: PHI or ZDR in the scenario = self-hosted loop, not Managed Agents."
+    },
+    {
+      "id": 3,
+      "domain": 1,
+      "scenario": "A team used an orchestrator with six parallel subagents to refactor a payment module. Each change depends on the change before it. The token bill is now many times higher, subagents often wait for each other or overwrite each other's edits, and the result is barely better than before. Which change most directly fixes the design?",
+      "options": [
+        "Give the six subagents a cheaper model, so that the same parallel design costs less for each refactor that is run.",
+        "Go back to a single agent with good context management, because the steps are tightly coupled, not independent.",
+        "Add two more subagents whose only job is to review and merge the edits that the first six subagents have produced.",
+        "Raise the turn limit of every subagent, so that each one has enough turns to wait for the others and then finish."
+      ],
+      "correct": [
+        1
+      ],
+      "explain": "Fan-out pays only when the work splits into independent parts. Here every step depends on the last one, so parallel subagents wait and collide, and you pay many times the tokens for almost no gain. The fix is the simpler design: one agent with good context. A cheaper model lowers the price but keeps the wrong design. More subagents add more cost and more failure points. A higher turn limit lets them wait longer, which costs even more. Trick: coupled steps (like coding) = single agent; independent parts = orchestrator."
+    },
+    {
+      "id": 4,
+      "domain": 1,
+      "scenario": "A procurement team wants a report comparing eight vendors. Each vendor's public documentation is large and has nothing to do with the other seven. A single agent reads everything itself: it takes very long and its context window fills before the eighth vendor. The team accepts a higher token cost for a better, faster report. Which design BEST fits?",
+      "options": [
+        "A fixed chain of eight calls, where each call receives the full text gathered by all earlier calls plus one more vendor.",
+        "The same single agent with a larger max_tokens value, so that it has room left to finish reading the eighth vendor.",
+        "An orchestrator that sends one subagent per vendor in parallel; each returns a short summary and the lead combines them.",
+        "Eight subagents that all write into one shared transcript, so every subagent can see everything the others have read."
+      ],
+      "correct": [
+        2
+      ],
+      "explain": "Eight independent parts, each too big for one window, and the team accepts more tokens: this is the case orchestrator-worker is made for. Each subagent reads one vendor in its own context window and gives back only a short summary, so the lead never holds the raw documents. A chain that passes all earlier text forward fills the window even faster. max_tokens is the cap on OUTPUT; it gives no extra room for input. A shared transcript removes the isolation, which was the whole benefit. Trick: independent parts + big reading = fan out, and each worker returns a summary."
+    },
+    {
+      "id": 5,
+      "domain": 1,
+      "scenario": "A bank wants an agent that moves money between internal ledgers. A wrong transfer cannot be undone, so error tolerance is zero. Auditors need a record of every action the agent takes, with no gaps. Which TWO design decisions best meet these constraints? (Select TWO)",
+      "options": [
+        "Require a human approval step, enforced in code, before the transfer tool is allowed to run.",
+        "Tell the agent in the system prompt to double-check each amount and to write a log entry itself.",
+        "Write the audit record from a PostToolUse hook, so the log does not depend on the model.",
+        "Register extra read tools so the agent can verify each transfer in several different ways.",
+        "Raise the effort level so the agent reasons more carefully before it calls the transfer tool."
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explain": "An action that cannot be undone needs a human checkpoint BEFORE it runs, and that checkpoint must live in code. A log with no gaps must also be written by code: a PostToolUse hook fires after every tool call, whether the model remembers or not. A system prompt line is followed most of the time, not every time, so it fails both 'zero tolerance' and 'no gaps'. Extra tools make tool selection worse and do not stop a wrong transfer. More effort lowers the error rate but never makes it zero. Trick: irreversible = human gate in code; audit = hook, never 'please log'.",
+      "multi": true
+    },
+    {
+      "id": 6,
+      "domain": 1,
+      "scenario": "A support team needs each incoming ticket placed in exactly one of five queues. A developer built an agent with a loop and three tools for this. It is slow, it costs a lot, and it sometimes ends without choosing a queue. The label depends only on the ticket text. Which design is the BEST fit?",
+      "options": [
+        "One API call per ticket with a fixed label set as structured output; no loop and no tools.",
+        "The same agent with a smaller, faster model, so that each loop iteration costs less than before.",
+        "An orchestrator with one subagent per queue, where each subagent votes on whether the ticket is its own.",
+        "The same agent with prompt caching on its tool definitions, so that repeated turns are cheaper."
+      ],
+      "correct": [
+        0
+      ],
+      "explain": "Climb the ladder only when you must: single call, then workflow, then agent. A label that depends only on the ticket text needs one call with a fixed set of labels. There is nothing to explore, so a loop only adds cost, delay and a way to end without an answer. A smaller model and caching make the wrong design cheaper but keep the loop. Five voting subagents multiply the cost for a one-step task. Trick: if one call can do it, the agent is the wrong answer."
+    },
+    {
+      "id": 7,
+      "domain": 1,
+      "scenario": "An agent built with the Claude Agent SDK must never write inside the migrations/ directory. The system prompt says so in capital letters. In 2 of 300 runs the trace shows an Edit call on a file in migrations/. Which change makes the rule hold on every run?",
+      "options": [
+        "Move the rule to the first line of the system prompt and repeat it at the end, so the model sees it twice.",
+        "Add a PostToolUse hook that checks the file path after each edit and restores the file when the path is wrong.",
+        "Add a PreToolUse hook on Write|Edit that checks tool_input.file_path and returns a deny decision.",
+        "Put the rule in CLAUDE.md and load it with setting_sources, so that it is present in every single request."
+      ],
+      "correct": [
+        2
+      ],
+      "explain": "A rule that lives only in a prompt is a request. It holds most of the time, and 298 of 300 is 'most of the time'. A PreToolUse hook runs in your code before the tool executes and can return permissionDecision deny, so the edit never happens. Moving or repeating the rule, or putting it in CLAUDE.md, is still the model's choice. PostToolUse runs after the tool has already written the file, so it can only clean up, not prevent. Trick: 'must never' = PreToolUse deny, not louder words."
+    },
+    {
+      "id": 8,
+      "domain": 1,
+      "scenario": "A developer registers a guard in the Agent SDK like this: HookMatcher(matcher=\"/srv/prod/*\", hooks=[guard]) under PreToolUse. The guard should block writes to production files, but logs show the callback never runs, and the agent keeps editing files under /srv/prod/. Which change fixes the hook configuration?",
+      "options": [
+        "Use a tool-name matcher such as \"Write|Edit\" and check the file path inside the callback.",
+        "Register the same matcher under PostToolUse, where the final file path is always known to the hook.",
+        "Change the matcher to a full regular expression with anchors, such as \"^/srv/prod/.*$\", so it matches.",
+        "Set permission_mode to \"default\", because hooks only run when the agent has to ask for permission."
+      ],
+      "correct": [
+        0
+      ],
+      "explain": "For tool hooks the matcher is tested against the TOOL NAME (Write, Edit, Bash...), never against the arguments. No tool is called /srv/prod/*, so the hook never fires. Match the tools, then read tool_input.file_path inside the callback and decide there. A better regex still compares with the tool name. PostToolUse is too late to block a write. Hooks do not depend on the permission mode. Trick: matcher = which tool; callback = which path."
+    },
+    {
+      "id": 9,
+      "domain": 1,
+      "scenario": "A compliance rule says every tool call an agent makes must be recorded with its inputs. The team told the model: \"after each tool call, call the log_action tool\". A review finds no log entry for about 4% of tool calls. Which change makes the logging happen deterministically?",
+      "options": [
+        "Make the instruction stronger and add two examples that show a log_action call after a tool call.",
+        "Ask the model to list all its tool calls in the final answer, then parse that list and store it.",
+        "Force log_action with tool_choice on every second request, so that the model cannot skip it.",
+        "Register a PostToolUse hook with no matcher that writes the log line in your own code."
+      ],
+      "correct": [
+        3
+      ],
+      "explain": "Deterministic means it happens every time, with no decision by the model. A PostToolUse hook with no matcher fires after every tool call and your code writes the record, so nothing can be skipped. Stronger wording and examples only raise the rate; they cannot reach 100%. A list in the final answer is the model's memory of what it did, not a record. Forcing a tool on some requests breaks the normal loop and still leaves the log content to the model. Trick: audit log = PostToolUse hook, not a tool the model must remember to call."
+    },
+    {
+      "id": 10,
+      "domain": 1,
+      "scenario": "An Agent SDK job runs in a throwaway container with permission_mode=\"bypassPermissions\" and allowed_tools=[\"Read\", \"Grep\"]. The team believed the agent could only read. The trace shows several Bash calls that ran without any prompt. Which change most directly fixes the configuration?",
+      "options": [
+        "Add \"Bash\" to disallowed_tools, because allowed_tools only pre-approves tools and does not remove the others.",
+        "Remove every mention of shell commands from the system prompt, so the model has no reason to choose the Bash tool.",
+        "Lower max_turns to a small number, so the agent runs out of turns before it gets as far as calling the Bash tool.",
+        "Move \"Read\" and \"Grep\" into a subagent definition, because tool lists are only enforced inside subagents."
+      ],
+      "correct": [
+        0
+      ],
+      "explain": "allowed_tools is an auto-approve list, not a fence. Tools that are not listed are still available, and bypassPermissions runs them without asking. disallowed_tools blocks a tool regardless of other settings, so Bash goes there. Editing the prompt only makes Bash less likely. A low turn limit ends the run early and may still allow a Bash call on turn one. Tool rules are not limited to subagents. Trick: allowed = 'do not ask me'; disallowed = 'never'."
+    },
+    {
+      "id": 11,
+      "domain": 1,
+      "scenario": "A nightly Agent SDK job stores message.result from the final ResultMessage as the report. On some nights the report is missing and the script fails. The option max_turns=20 is set, and on those nights the task needed more turns. Which change most directly fixes the defect?",
+      "options": [
+        "Raise max_tokens, so that the final answer has enough room and the result field is never cut short.",
+        "Check the subtype first: error_max_turns carries no result, so handle it instead of reading result.",
+        "Wrap the job in a retry with exponential backoff, so that a failed night is run again a little later.",
+        "Turn on partial messages and build the report from the stream events instead of from the final message."
+      ],
+      "correct": [
+        1
+      ],
+      "explain": "The ResultMessage says WHY the loop ended in its subtype. Only 'success' has a result. When the turn cap is hit the subtype is error_max_turns and there is no final text, so the code must check the subtype and then resume the session, raise the cap, or report 'not finished'. max_tokens limits one response, not the number of turns. A retry runs the same 20 turns again and stops at the same place. Stream events do not create a final answer that was never written. Trick: read subtype before result, like stop_reason before text."
+    },
+    {
+      "id": 12,
+      "domain": 1,
+      "scenario": "A team wrote a custom harness on the raw Messages API. When Claude asks for two tools in one turn, the next request fails with a 400 validation error. The code saves only the text of the assistant turn, and sends back the result of the first tool only. Which TWO changes fix the agent loop? (Select TWO)",
+      "options": [
+        "Append the full response.content, including every tool_use block, as the assistant turn.",
+        "Retry the request with exponential backoff, because a 400 is often a short-lived failure.",
+        "Return a tool_result for every tool_use id, all together in the one following user message.",
+        "Raise max_tokens so that the model has room to finish both tool calls in a single response.",
+        "Add a system prompt line asking the model to request only one tool in each of its turns."
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explain": "The API checks a pairing rule: every tool_use block in an assistant turn must be answered by a tool_result with the same id in the very next user turn. So the harness must keep the whole assistant content (not just the text) and return ALL results in one user message. A 400 is a terminal error: the same bad request fails again, so retrying is useless. max_tokens has nothing to do with pairing. Asking for one tool per turn hides the bug and is only a request. Trick: full content in, every id answered, one user message.",
+      "multi": true
+    },
+    {
+      "id": 13,
+      "domain": 1,
+      "scenario": "A custom agent loop runs while True and stops only when the response text contains the word DONE. Sometimes Claude finishes without writing DONE, so the code sends \"continue\" again and again. Sometimes Claude writes DONE in a plan while a tool call is still waiting, and the loop exits early. Which change fixes loop termination?",
+      "options": [
+        "Search for DONE without case sensitivity and also accept FINISHED, so that fewer endings are missed by the loop.",
+        "Add few-shot examples to the system prompt in which every final answer ends with the single word DONE.",
+        "Drive the loop from stop_reason (tool_use runs tools, end_turn ends) and add a hard iteration cap.",
+        "Ask the model to return a JSON field named done on every turn, and stop when that field is true."
+      ],
+      "correct": [
+        2
+      ],
+      "explain": "Do not depend on the model volunteering to stop. The API already tells you the state: stop_reason tool_use means 'run the tools and call me again', end_turn means 'finished'. Add a hard cap so the loop always ends even when something goes wrong. Looser text matching, few-shot examples and a done field all still depend on words the model chooses to write, so both failures can return. Trick: exit on stop_reason plus a cap, never on a magic word."
+    },
+    {
+      "id": 14,
+      "domain": 1,
+      "scenario": "An agent chooses the right tools for the first nine turns. From about turn ten it picks wrong tools and stops following the output format. Each tool result is about 3,000 tokens and nothing is ever removed from the history. The team is busy rewriting the tool descriptions. Which pattern is missing?",
+      "options": [
+        "Tool description design: the descriptions overlap, so each one needs a line on when not to use it.",
+        "Context-window management: clear used tool results and compact before early instructions get lost.",
+        "Output control: raise max_tokens so the model has enough room to produce the full output format again.",
+        "Prompt design: add more few-shot examples of correct tool choices to the system prompt for later turns."
+      ],
+      "correct": [
+        1
+      ],
+      "explain": "The clue is 'fine at first, wrong after a fixed number of turns'. Bad descriptions would fail from turn one. Here large tool results pile up and crowd out the system prompt and early instructions, so it only LOOKS like a tool-selection problem. Prune used tool results and compact before the window is full. max_tokens is the output cap and gives no input room. More examples add even more tokens to a full window. Trick: breaks after N turns = check context fill before you touch the schema."
+    },
+    {
+      "id": 15,
+      "domain": 1,
+      "scenario": "A coaching agent talks to the same user every morning. At first it forgot the user's goals each day. The team then replayed all earlier transcripts into every new session. By week two, tens of thousands of tokens are loaded before the first tool call, and answers come back incomplete. Which memory design fixes this?",
+      "options": [
+        "Summarize nothing and keep replaying, but move to a model with a larger context window for these users.",
+        "Make the agent stateless, so each morning starts clean and no old transcript is loaded into the session.",
+        "Keep one endless session per user and rely on compaction to shrink the older mornings when it gets full.",
+        "Store the state outside the session and load only the relevant part at the start of each morning."
+      ],
+      "correct": [
+        3
+      ],
+      "explain": "State must survive between sessions, so in-context memory alone is not enough; but replaying everything grows without limit. External storage (a database) read at session start, with only the relevant subset injected, keeps the goals and keeps the window small. A larger window only delays the same failure. Stateless brings back the first bug: forgotten goals. One endless session depends on what each summary happens to keep and still grows. Trick: same user, many sessions = external storage, inject a subset."
+    },
+    {
+      "id": 16,
+      "domain": 1,
+      "scenario": "A trace from an order-support agent shows: turn 14 search_orders {\"q\": \"A-1193\"} -> []; turn 15 the same call -> []; and so on, identical, up to turn 41, when the job was killed by hand. No error was raised. Which pattern is missing?",
+      "options": [
+        "Loop termination: a turn cap, plus stopping and escalating when the same empty result repeats.",
+        "Retry handling: exponential backoff between the calls, so the order service has time to recover.",
+        "Tool description: a clearer explanation of the q parameter, with an example of a valid order id.",
+        "Model selection: a more capable model that would understand that the order does not exist at all."
+      ],
+      "correct": [
+        0
+      ],
+      "explain": "A loop that repeats the same call with the same empty result has no exit condition. Every agent loop needs a hard cap (turns or budget), and an unexpected result such as 'empty again' is a good place to stop and hand over to a human. Backoff is for transient errors; an empty list is a valid answer, not a failure of the service. The call is already well formed, so the description is not the cause. A better model may loop less, but 'may' is not a stop condition. Trick: same call, same result, many turns = missing termination."
+    },
+    {
+      "id": 17,
+      "domain": 1,
+      "scenario": "To answer \"which service started the outage?\", an agent reads 60 log files itself. The answer is one line. By the time it starts writing the fix, 90% of its context is log text and it has dropped two constraints the user gave at the start. Which pattern most directly corrects this behavior?",
+      "options": [
+        "Subagent isolation: delegate the log search to a subagent that returns only a short summary.",
+        "A one-hour cache lifetime, so that the 60 log files are cheaper to keep in context between turns.",
+        "A higher max_tokens value, so the agent can still write the complete fix after reading all the logs.",
+        "Restating the two user constraints in capital letters at the very top of the agent's system prompt."
+      ],
+      "correct": [
+        0
+      ],
+      "explain": "A self-contained search with a short answer is the classic subagent task. The subagent reads the 60 files in its own context window and hands back one line, so the main agent's context stays clean and the user's constraints stay visible. Caching makes the tokens cheaper but they still fill the window. max_tokens is about output, not input. Capital letters do not help when the window is 90% log text. Trick: big exploration, small answer = isolate it in a subagent."
+    },
+    {
+      "id": 18,
+      "domain": 1,
+      "scenario": "In a long Agent SDK session the first user prompt says: never touch the billing module. The trace shows a compact_boundary system message at turn 60. From turn 64 the agent edits files in billing/. Which change BEST prevents this?",
+      "options": [
+        "Write the rule twice in the first prompt, at the start and at the end, so the summary is more likely to keep it.",
+        "Put the rule in CLAUDE.md (loaded via setting_sources) and enforce it with a PreToolUse hook on edits.",
+        "Raise max_turns, so that the session has enough turns left to notice the mistake and repair the billing files.",
+        "Lower the effort level, so that the session uses fewer tokens and reaches the compaction point much later."
+      ],
+      "correct": [
+        1
+      ],
+      "explain": "compact_boundary means the SDK summarized older history. A rule that lived only in the first prompt can be dropped by that summary. Persistent rules belong in CLAUDE.md, which is sent again on every request, and a rule that must never be broken also needs a PreToolUse hook that denies the edit. Writing it twice is still inside the text that gets summarized. More turns do not bring the rule back. Later compaction only delays the same loss. Trick: rule gone after compaction = it lived in the chat; move it to CLAUDE.md and a hook."
+    },
+    {
+      "id": 19,
+      "domain": 1,
+      "scenario": "A team built its own orchestrator harness. It appends every subagent's complete message history to the orchestrator's context, and the orchestrator hits its window after three subagents. Every subagent also receives all 20 tools, and one research subagent deleted a file. Which TWO changes correct the design? (Select TWO)",
+      "options": [
+        "Return only each subagent's final summary to the orchestrator, not its whole transcript.",
+        "Give every subagent the orchestrator's full conversation history before it starts its task.",
+        "Give each subagent only the minimum tools for its task, such as read-only tools for research.",
+        "Start more subagents, so that each one has a smaller piece of work and a shorter transcript.",
+        "Raise max_tokens on the orchestrator, so it has more room for the subagents' histories."
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explain": "Subagent isolation has two sides. Context: the intermediate tool calls stay inside the subagent and only the final message goes back, otherwise the orchestrator pays for every file each worker read. Tools: a research worker needs read tools only, so it cannot delete anything. Passing the whole parent history down breaks isolation in the other direction. More subagents mean more transcripts to append. max_tokens is the output cap, not window space. Trick: a subagent gets a small brief and small tools, and returns a small answer.",
+      "multi": true
+    },
+    {
+      "id": 20,
+      "domain": 1,
+      "scenario": "An agent has 34 tools registered \"just in case\". It really needs five. From the very first turn of each run it often picks a wrong tool, and several tools have nearly the same description. Context usage is low throughout. Which change most directly corrects the behavior?",
+      "options": [
+        "Compact the conversation earlier, so that the tool definitions stay fresh in the model's context.",
+        "Force a specific tool with tool_choice on every turn, so the model cannot select a wrong one.",
+        "Switch to the most capable model tier, which is better at choosing among many similar tools.",
+        "Register only the minimum tool set, and sharpen the descriptions that still overlap."
+      ],
+      "correct": [
+        3
+      ],
+      "explain": "Wrong choices from turn one with low context usage is not context fill; it is over-tooling. Every extra tool is another wrong option, and near-identical descriptions make it worse. Start with the minimum set and make the remaining descriptions clearly different. Compaction fixes a full window, which is not the problem here. Forcing a tool means your code picks the tool, so it is no longer an agent. A bigger model costs more and still faces 34 confusing choices. Trick: wrong tool from turn 1 = too many or overlapping tools; wrong tool after turn N = context fill."
+    }
+  ]
+}

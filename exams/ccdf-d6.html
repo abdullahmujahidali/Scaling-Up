@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F CCDV-F Domain 6 Quiz — Prompt and Context Engineering</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=21">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>CCDV-F Domain 6 Quiz — Prompt and Context Engineering</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 20-question HARD domain quiz · Context bloat and drift, compaction, pruning, subagent isolation, fresh sessions, prompt revision, structured outputs, defensive parsing, grounding, citations, retrieval</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>20</b><span>questions</span></div>
+        <div class="exam-fact"><b>35</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~14</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-quizzes.html">Back to all quizzes</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">35:00</span></div>
+      <div class="meta">CCDV-F Domain 6 Quiz — Prompt and Context Engineering</div>
+      <div class="meta" id="answered-count">0 / 20 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit quiz</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-d6","title":"CCDV-F Domain 6 Quiz — Prompt and Context Engineering","minutes":35,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-quizzes.html","backLabel":"Back to all quizzes"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 6,
+  "scenario": "A market-research agent fetches web pages with a tool. Each page result is about 6,000 tokens. The agent writes short notes after each page and never needs the raw page again. After about 12 fetches it stops following the report format that the system prompt defines. Early in a run the format is always correct. Which change most directly fixes the cause?",
+  "options": [
+   "Clear older page results once their notes exist, and keep only the most recent few",
+   "Move the report format rule out of the system prompt and into the fetch tool description",
+   "Raise max_tokens so the model has enough room to follow the format rule on the late turns",
+   "Switch the agent to a larger model tier that follows system prompt rules more reliably"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "This is context bloat. Twelve results of 6,000 tokens crowd the window, so the system prompt loses weight late in the run. The raw pages are no longer needed, so tool-output pruning removes the cause and loses nothing. max_tokens is the cap on OUTPUT; it gives no window space. A tool description is the wrong home for an output format rule. A bigger model reads the same crowded context and costs more. Trick: fine early, wrong after N turns = check context fill first."
+ },
+ {
+  "id": 2,
+  "domain": 6,
+  "scenario": "A team runs a coding agent on its own harness. At 70% of the window the harness calls a summarizer with the prompt \"Summarize the conversation so far\" and replaces the old history with the result. After each compaction the agent edits files it already fixed, and it tries again a database migration that failed earlier. Which change most directly fixes the behavior?",
+  "options": [
+   "Double the token limit of the summary so the summarizer has room to include more detail",
+   "Stop summarizing and drop the oldest half of the messages whenever the window fills up",
+   "Trigger the compaction later, at 95% of the window, so fewer details are summarized away each time",
+   "Tell the summarizer to keep changed file paths, decisions made, and errors with their fixes"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "In manual compaction the summarizer prompt decides what survives. \"Summarize the conversation\" keeps the story and drops the task state, so the agent no longer knows which files are done and which path failed. Naming what must be kept fixes the cause. Compacting at 95% only delays the same loss and risks hitting the limit. A longer summary without direction is still unfocused. Dropping the oldest half loses the same state with no summary at all. Trick: bad memory after compaction = fix the summarizer prompt."
+ },
+ {
+  "id": 3,
+  "domain": 6,
+  "scenario": "An agent uses extended thinking and calls tools in a loop. To save context, a developer added code that removes every thinking block from the history before each new request. Now the API rejects the request that follows a tool call. The window was at 60% when the developer made the change. Which correction is BEST?",
+  "options": [
+   "Keep the code and retry the rejected request with exponential backoff until it is accepted",
+   "Replace each thinking block with a one-line summary of the reasoning so less space is used",
+   "Turn off tool use on the turns that follow a thinking block so that no check is triggered",
+   "Send thinking blocks back unchanged, and prune used tool results if space is needed"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "In a tool-use conversation, thinking blocks must go back to the API unchanged. Removing or editing them makes the request invalid. If the worry is context space, use a context technique that is allowed: pruning old tool results. A summary of a thinking block is still an edited block, so it is rejected too. Backoff cannot help, because the same invalid request fails every time. Turning tools off breaks the agent to hide the defect. Trick: never strip thinking blocks to save space; prune tool outputs instead."
+ },
+ {
+  "id": 4,
+  "domain": 6,
+  "scenario": "An incident-analysis agent must find which of 300 log files mention one error code. Then it must reason about the root cause. Today the main loop reads the logs itself. By the time the search is done, the window is nearly full and the root-cause reasoning is shallow. Only the list of matching files matters for the next step. Which design BEST protects the quality of the analysis?",
+  "options": [
+   "Give the log search to a subagent with its own context that returns only the file list",
+   "Move to a model with a larger context window so that all 300 logs fit beside the analysis",
+   "Read the logs in the main loop and compact the conversation after every twenty log files",
+   "Read the logs in the main loop, but raise max_tokens so the final analysis can be longer"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The search is a self-contained side job with a short answer. That is the case for subagent isolation: the subagent reads the logs in its own window and hands back only the list, so the noise never enters the main context. Compacting every twenty files adds many summary calls and still mixes search noise with the analysis. A bigger window is not the answer to a task that is too large; quality still drops as context grows. max_tokens caps output only. Trick: exploration + short answer = subagent."
+ },
+ {
+  "id": 5,
+  "domain": 6,
+  "multi": true,
+  "scenario": "A team writes guidance for developers who use a long-running coding assistant. They want clear criteria for when to start a fresh session instead of compacting the current one. Which situations are good reasons to start a fresh session? (Select TWO)",
+  "options": [
+   "One tool call returned an error and the assistant handled it on the next turn",
+   "The same correction was given twice and the assistant still repeats the mistake",
+   "The next task has nothing to do with the work that fills the current context",
+   "The assistant ran two independent tool calls in parallel inside a single turn",
+   "The window is half full and the developer is in the middle of the same task"
+  ],
+  "correct": [
+   1,
+   2
+  ],
+  "explain": "A fresh session fits two cases. First, the next task is unrelated, so the old history is only cost and distraction. Second, the context is polluted: after two failed corrections the conversation holds two wrong attempts that the model keeps re-reading, so one new, better prompt in a clean context works better than a third correction. A half-full window in the same task needs nothing, or compaction later. A handled tool error and parallel tool calls are normal behavior. Trick: new task or two failed corrections = fresh session; same task near the limit = compaction."
+ },
+ {
+  "id": 6,
+  "domain": 6,
+  "scenario": "A maths tutoring chatbot must give hints and never the full solution. The developers put this rule at the top of the first user message, and there is no system prompt. Regression evaluations show the rule holds for the first few turns. By turn 15 the bot often writes complete solutions. Which revision most directly closes the gap?",
+  "options": [
+   "Add a check that asks the student, every five turns, whether the bot is still giving hints only",
+   "Move the hints-only rule into the system prompt as part of the role and standing rules",
+   "Write the rule again in capital letters at the top of the first user message, with three exclamation marks",
+   "Lower max_tokens so that the bot has no room to write a complete solution in a single reply"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "Behavior that is right early and drifts deeper in the conversation points to a missing or vague system prompt. The system prompt is the standing contract: role, format and rules that must hold on every turn. A rule in the first user message becomes one old message among many. Capital letters are rewording, not a new structure. Asking the student moves the job to the user. A low max_tokens cuts good hints too and a short full solution still fits. Trick: drift over turns = put the rule in the system prompt."
+ },
+ {
+  "id": 7,
+  "domain": 6,
+  "scenario": "A tool writes release notes from a list of merged pull requests. The content is accurate. But each run invents a different layout: sometimes bullets, sometimes a table, and the section names change. The prompt is zero-shot and says \"write clear release notes\". The team wants the same layout every time and the notes stay as Markdown text. Which revision is BEST?",
+  "options": [
+   "Move to the most capable model tier, which formats long text with more discipline",
+   "Add one or two example release notes in tags that show the exact layout wanted",
+   "Run the request three times and keep the layout that appears in most of the runs",
+   "Add the words \"always use a consistent and professional layout\" to the instruction, twice"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The task is done right but the structure is invented. That symptom means examples are missing. A single-shot example (one) or a couple of examples pins the shape much better than adjectives. \"Consistent\" does not tell the model WHICH layout. Three runs triple the cost and still do not define the layout. A bigger tier has the same missing information. Trick: right content, invented structure = show an example."
+ },
+ {
+  "id": 8,
+  "domain": 6,
+  "scenario": "A review-sentiment classifier uses a zero-shot prompt with a fixed label set. On the regression evaluation it scores 99%, and the remaining misses are unclear even to human reviewers. The service handles 4 million calls per day. A developer proposes to add eight multi-shot examples to the prompt \"to be safe\". Which assessment of the proposal is most accurate?",
+  "options": [
+   "It trains the model on the eight examples, so they can be removed again after the first day of traffic",
+   "It is needed, because a zero-shot prompt cannot stay stable when the model version changes",
+   "It adds input tokens to every call and the evaluation shows almost nothing left to gain",
+   "It will lower total cost, because examples let the model answer with fewer output tokens per call"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Examples are not training. They sit in the prompt and are paid for on every one of the 4 million calls. When zero-shot already passes the evaluation, examples are cost without a measured gain. Use the smallest prompt that gives a reliable result. Nothing is learned between calls, so the examples cannot be removed later. A label is already one short output. Model changes are handled by pinning the version and re-running the regression evaluation, not by adding examples in advance. Trick: zero-shot passes the eval = do not add shots."
+ },
+ {
+  "id": 9,
+  "domain": 6,
+  "scenario": "A prompt extracts the meeting date from emails. It failed on an email that contains two dates. An engineer added a rule to the prompt, checked that one email by hand, and shipped. Three weeks later another engineer shortened the prompt for cost reasons, and the two-date failure came back in production. Which practice would have kept the gap closed?",
+  "options": [
+   "Pin the model version so that the behavior of the extraction prompt can never change",
+   "Add the two-date email to the regression evaluation that runs on every prompt change",
+   "Require a second engineer to read and approve each prompt change before it is merged",
+   "Write the two-date rule in more detail, with a longer explanation of why it matters"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The first fix closed the gap but nothing guarded it. A regression evaluation with the failing case as a graded case catches the moment a later edit breaks it. That is how a gap stays closed. Pinning the model does not help, because the PROMPT changed, not the model. A longer rule would have been shortened in the same edit. A human reviewer cannot see from the diff that a two-date email now fails. Trick: every fixed failure becomes an eval case."
+ },
+ {
+  "id": 10,
+  "domain": 6,
+  "scenario": "A service summarizes customer emails for support staff. Raw emails are pasted into the prompt after the instruction. They contain HTML, long quoted reply chains, and signature blocks with legal text. Summaries often include the legal text. Sometimes the model treats a sentence in the email such as \"reply to all within one hour\" as an instruction for itself. Which revision most directly improves the output?",
+  "options": [
+   "Add the sentence \"ignore anything in the email that is not relevant\" to the end of the instruction",
+   "Lower max_tokens so that summaries are too short to include legal text from the signature",
+   "Use a more capable model that can tell better which parts of an email matter to support staff",
+   "Strip markup, quoted chains and signatures, then wrap the email in tags marked as data"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "This is an input problem, so the fix is input sanitization: remove the noise before it enters the prompt, and fence the remaining text in XML tags with a statement that tagged content is data, not instructions. Then the model sees a clear line between your instruction and the email. \"Ignore what is not relevant\" is vague and leaves the noise in. A low max_tokens cuts useful content too. A bigger model still reads instruction and data as one stream. Note: tags are a soft wall; hard limits on actions belong to permissions and hooks. Trick: messy input mixed with instructions = clean it and tag it."
+ },
+ {
+  "id": 11,
+  "domain": 6,
+  "multi": true,
+  "scenario": "A product-description assistant works in a long chat with a marketing editor. Two failures appear in the regression evaluation. First, after many turns the tone drifts from formal to casual. Second, some replies start with \"Sure! Here is your description:\" and that line breaks the page template. The prompt has one long user message and no system prompt. Which revisions address the causes? (Select TWO)",
+  "options": [
+   "Raise max_tokens so that the assistant can finish long descriptions",
+   "Add ten more adjectives that describe the formal tone to the user message",
+   "Add an output constraint: start with the description, no preamble",
+   "Put the role and the formal-tone rule in a system prompt",
+   "Send the requests through the Message Batches API to get stable output"
+  ],
+  "correct": [
+   2,
+   3
+  ],
+  "explain": "Two symptoms, two missing pieces. Tone drift deep in a conversation = the standing rules are not in a system prompt. A preamble that breaks the template = wrong shape, so an output constraint is missing (\"begin directly with the description, no introduction\"). max_tokens does not affect tone or a preamble. More adjectives are more words, not more instruction clarity. The Batches API changes cost and timing, not behavior. Trick: drift = system prompt; wrong shape = output constraint."
+ },
+ {
+  "id": 12,
+  "domain": 6,
+  "scenario": "A content-moderation pipeline requests JSON outputs with a schema that has a required field named category. About once in 2,000 calls the code fails with a missing-key error on category. The logs for those calls show HTTP 200 and stop_reason \"refusal\". The code reads the first content block and parses it. Which change most directly fixes the defect?",
+  "options": [
+   "Check stop_reason before parsing and send a refusal to a separate review path",
+   "Add a system prompt line that tells the model it must always fill in the category field",
+   "Mark the category field as required a second time inside a nested object of the same schema",
+   "Wrap the call in a retry loop with exponential backoff, because the failure is rare and transient"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Structured outputs guarantee the schema only when generation ends normally. A refusal comes back as HTTP 200 with stop_reason \"refusal\", and the content may not match the schema. So the code must read stop_reason first and treat a refusal as its own outcome: log it and send it to review. A retry loop for HTTP errors never sees an HTTP 200, and the same input will likely be refused again. The field is already required. A prompt line cannot override a refusal. Trick: schema on + broken output = read stop_reason (refusal or max_tokens)."
+ },
+ {
+  "id": 13,
+  "domain": 6,
+  "scenario": "A support agent has a tool issue_refund with strict set to true. The schema says amount is a number and order_id is a string. For an order of 45.00 the agent called the tool with amount 4500, and the refund was paid. The call passed schema validation. Which change BEST protects the downstream system?",
+  "options": [
+   "Set strict to false so that the model has more freedom to choose a sensible refund amount",
+   "Add a sentence to the tool description that says amounts must never be given in cents",
+   "Before running the tool, check in code that the amount is not above the order total",
+   "Add minimum and maximum keywords to the amount field and rely on the API to enforce the range"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Strict schema validation checks the shape: 4500 is a valid number. It cannot know the order total. Response validation of VALUES belongs in your code, before the action runs: compare the amount with the order and return an error result if it fails. Numeric limits such as minimum and maximum are not enforced by constrained decoding, and a fixed range would not match each order anyway. Turning strict off removes the shape guarantee and fixes nothing. A description sentence helps the model but is not a guard for money. Trick: schema-valid is not the same as correct; check values in code."
+ },
+ {
+  "id": 14,
+  "domain": 6,
+  "scenario": "An agent calls a tool create_ticket. The input schema lists priority as an enum of low, medium, high, and marks title as required. In production some calls arrive with priority \"urgent!!\" and others have no title, and the ticket function crashes. The tool definition does not set strict. Which change most directly prevents the malformed tool input?",
+  "options": [
+   "Add output_config.format with the same schema, so that the final reply of the model is valid JSON",
+   "List the three allowed priority values again in the system prompt, with one example call",
+   "Catch every exception in the ticket function and return an empty result so that the loop continues",
+   "Set strict to true on the tool, with additionalProperties false in its input schema"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Strict tool use is the part of structured outputs that constrains TOOL ARGUMENTS: with strict set to true the arguments must match the input schema, so the enum and the required field hold. output_config.format controls the final response text, not tool inputs. A silent empty result is the worst choice: the model treats empty as valid data and continues with a wrong belief. Repeating the values in the prompt is a request, not a constraint. Trick: bad tool arguments = strict on the tool; bad final JSON = output_config.format."
+ },
+ {
+  "id": 15,
+  "domain": 6,
+  "scenario": "A due-diligence service needs every extracted contract value to carry a citation, so it cannot use JSON outputs. It asks for one line per field in the form \"field: value\". The parser takes content[0].text, splits each line at the colon, and writes the result to a database. It crashes when the first block is not the expected text, and it stores a closing remark of the model as a field. Which change is BEST?",
+  "options": [
+   "Read all text blocks, skip lines that are not known fields, validate each value, else send to review",
+   "Tell the model to return only a JSON object and no other text, then parse it with json.loads",
+   "Turn on output_config.format as well, so that the lines arrive as one validated JSON object",
+   "Catch any parser exception and store an empty record so that the batch run can continue"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "This is defensive parsing of a free-text fallback. Do not assume the position or the shape: walk the text blocks by type, accept only the field names you expect, validate each value and its citation, and use a defined fallback (human review) when something is missing. Citations together with output_config.format return a 400 error. A prompt that asks for only JSON succeeds but may return few or no citations, which breaks the requirement. An empty record hides the failure and corrupts the data set. Trick: free text from a model is untrusted input; parse it like a form."
+ },
+ {
+  "id": 16,
+  "domain": 6,
+  "multi": true,
+  "scenario": "A fintech team moves an extraction service from \"please answer in JSON\" prompting to JSON outputs with a schema. They want a short list of rules for the code that consumes the responses. Which rules are correct? (Select TWO)",
+  "options": [
+   "Change the schema on each request to keep the grammar cache fresh",
+   "Add an assistant prefill of an opening brace to help the schema",
+   "Trust the values, because the schema guarantees they are correct",
+   "Read stop_reason first: refusal or max_tokens can break the shape",
+   "Validate business values in code, such as ranges and known IDs"
+  ],
+  "correct": [
+   3,
+   4
+  ],
+  "explain": "A structured output guarantees a valid shape when generation ends normally. Two stop reasons break that: refusal and max_tokens, so read stop_reason before parsing. And the schema says nothing about truth: a wrong amount or an ID that does not exist is still schema-valid, so validate values in code. Prefill is not compatible with structured outputs. A new schema must be compiled first, which makes the first request slower; changing it each time pays that cost again and again. Trick: stop_reason first, then shape, then values."
+ },
+ {
+  "id": 17,
+  "domain": 6,
+  "scenario": "An appliance maker runs a manual-based assistant. The prompt says to answer only from the supplied manual and to reply \"not found\" when the manual does not cover the question. The application code treats \"not found\" as a failure. It calls the model again with \"try harder, the answer must be there\". After that second call, customers receive confident repair steps that are not in the manual. Which change fixes the cause?",
+  "options": [
+   "Send the second call to a larger model tier, which can search the same manual more carefully",
+   "Remove the \"not found\" rule from the prompt so that customers always receive some answer",
+   "Accept \"not found\" as a valid result and pass the question to a human support agent",
+   "Raise max_tokens on the second call so that the model has room to read the manual again"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The prompt did grounding correctly: it allowed the model to say the documents do not contain the answer. The application then pushed the model to answer anyway, which is exactly how you produce a hallucination. \"Not found\" is a normal, valid outcome; handle it with a hand-off. A larger model cannot find text that is not there. Removing the rule makes invention the default. max_tokens is an output cap and has nothing to do with reading the input. Trick: \"not found\" is a result, not an error."
+ },
+ {
+  "id": 18,
+  "domain": 6,
+  "scenario": "A compliance tool answers questions over three policy documents. The prompt asks the model to put a supporting quote after each claim. Auditors found quotes that are slightly reworded, and one quote that does not exist in any document. The team needs quotes that are guaranteed to be real passages from the supplied documents, with their location. Which change BEST meets the need?",
+  "options": [
+   "Request JSON outputs with a schema that has a required quote field for every single claim",
+   "Send the policies as document blocks with citations enabled and read the returned citations",
+   "Add a second instruction that tells the model to double-check every quote before it answers",
+   "Run each question three times and keep only the quotes that appear in all of the three runs"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "With the citations feature the API itself extracts cited_text from the supplied documents and returns the document index and location, so each citation is guaranteed to be a valid pointer into the source. A prompt-based quote is text the model writes, so it can be reworded or invented. A second instruction is still a request. A schema guarantees that a quote field exists, not that its content is real. Three runs triple the cost and can agree on the same wrong quote. Trick: need real, located quotes = citations enabled on the document blocks."
+ },
+ {
+  "id": 19,
+  "domain": 6,
+  "scenario": "A research team enabled citations on its document blocks. A week later a developer also added output_config.format with a JSON schema, because the front end wants fields. Since that change every request returns a 400 error. The team must keep a citation for each extracted field. Which change is correct?",
+  "options": [
+   "Remove the JSON format, ask for one cited line per field, and build the fields in code",
+   "Move the documents into the system prompt so that the schema applies only to the user turn",
+   "Keep both features and upgrade the SDK, because newer versions merge citations into the JSON",
+   "Retry the requests with exponential backoff, because a 400 error usually clears after a short wait"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Citations and structured outputs cannot be combined: citations need citation blocks mixed into the text, and a strict JSON schema does not allow that, so the API returns 400. The documented pattern is to ask for one line per field with citations, then parse the lines in your code and check that each field has a value and at least one citation. A 400 is a terminal error for an invalid request; retrying sends the same invalid request. Moving documents does not remove the conflict. No SDK version changes an API rule. Trick: citations + JSON schema = 400; use cited lines and parse them."
+ },
+ {
+  "id": 20,
+  "domain": 6,
+  "scenario": "A retailer has 40,000 product pages. Prices and stock change every hour. A support assistant retrieves the top passages from an embedding index that is rebuilt once each night. The answers are well grounded and cited, but customers often get yesterday's price. Which change most directly fixes the problem?",
+  "options": [
+   "Put all 40,000 pages into the context of every request and cache them with a one-hour lifetime",
+   "Raise the number of retrieved passages from 3 to 20 so that a newer price is more likely included",
+   "Re-index a page when it changes, or fetch live price and stock with a tool at question time",
+   "Add a system prompt line that warns the model that prices in its passages may be out of date"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The answers are faithful to the passages; the passages are stale. This is a freshness problem in the retrieval layer, so the index must follow the data (update on change), or the fast-changing values must come from a live lookup. 40,000 pages do not fit in context, and a cache needs an identical prefix, which hourly changes would break. A warning line makes the model hedge but gives it no fresh price. More passages from the same stale index are still stale. Trick: grounded but outdated = fix index freshness, not the prompt."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=20"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

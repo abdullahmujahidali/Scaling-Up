@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import body from '../content-html/ccdf-index.html?raw';
+const headExtra = undefined;
+---
+<Base title={"Claude Certified Developer – Foundations (CCDV-F) — track"} headExtra={headExtra}>
+  <Fragment set:html={body} />
+</Base>

@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import body from '../../content-html/reference/ccdf-triggers.html?raw';
+const headExtra = undefined;
+---
+<Base title={"CCDV-F · Trigger Sheet"} headExtra={headExtra}>
+  <Fragment set:html={body} />
+</Base>

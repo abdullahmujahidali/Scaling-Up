@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F CCDV-F Domain 4 Quiz — Eval, Testing, and Debugging</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=21">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>CCDV-F Domain 4 Quiz — Eval, Testing, and Debugging</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 20-question HARD domain quiz · Golden sets, graders, LLM-as-judge calibration, regression tests, behavioral checks, metrics, and diagnosing six failure modes from a trace</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>20</b><span>questions</span></div>
+        <div class="exam-fact"><b>35</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~14</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-quizzes.html">Back to all quizzes</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">35:00</span></div>
+      <div class="meta">CCDV-F Domain 4 Quiz — Eval, Testing, and Debugging</div>
+      <div class="meta" id="answered-count">0 / 20 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit quiz</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-d4","title":"CCDV-F Domain 4 Quiz — Eval, Testing, and Debugging","minutes":35,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-quizzes.html","backLabel":"Back to all quizzes"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 4,
+  "scenario": "A logistics team built a router that reads each support email and returns exactly one of five queue names. Their eval sends every output to an LLM-as-judge that scores it from 1 to 10. The eval takes 25 minutes and costs money on every commit, so developers have stopped running it. Which change BEST fits this eval to the task?",
+  "options": [
+   "Keep the judge but run it on a random 10% sample of the cases on each commit to save time and cost",
+   "Ask the judge to return only pass or fail instead of a 1 to 10 score so that each call is shorter",
+   "Move the judge to a smaller, faster model tier so that the full eval finishes in a few minutes",
+   "Grade with an exact match against the expected queue name and run the full set on every commit"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Pick the grader by the SHAPE of the output. One correct label from a fixed set needs an exact match: it runs locally, costs almost nothing and can run on every commit. Sampling 10% keeps the wrong grader and loses coverage. A smaller judge is still one extra API call per case and still noisy. A pass/fail judge is still a judge doing a job that string comparison does perfectly. Trick: one right label = exact match; keep the judge for open-ended quality."
+ },
+ {
+  "id": 2,
+  "domain": 4,
+  "scenario": "A legal-tech startup generates one-paragraph plain-English explanations of contract clauses. Their eval compares each output to a reference paragraph with an exact string match. The score is 2%, yet two lawyers who read 40 outputs said almost all were accurate and clear. Which change makes the eval measure the stated quality goal?",
+  "options": [
+   "Count an output as correct when it shares at least half of its words with the reference paragraph",
+   "Use an LLM-as-judge with a rubric for accuracy and clarity, and calibrate it on the lawyers' grades",
+   "Add the reference paragraphs to the prompt as examples so that the model's wording moves closer to them",
+   "Lower-case both texts and strip the punctuation before comparing, so that small differences in wording no longer fail"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "An open-ended paragraph has many valid wordings, so exact match scores near zero even when the answer is good. Open-ended quality needs an LLM-as-judge with a rubric, and the lawyers' 40 grades are the human-labeled data to calibrate it against. Normalising case and punctuation still fails every paraphrase. Putting the references in the prompt leaks the expected answers into the test and measures copying. Word overlap rewards similar words, not accuracy. Trick: open-ended text = judge + rubric + calibration."
+ },
+ {
+  "id": 3,
+  "domain": 4,
+  "scenario": "A bank uses an LLM-as-judge to grade whether chatbot answers follow its complaints policy. Before trusting it, an engineer ran the judge on 60 answers that compliance officers had already graded. The judge agreed with the officers on 37 of 60. Most disagreements were answers the officers failed for a missing escalation phone number. What should the team do NEXT?",
+  "options": [
+   "Accept the judge, because 62% agreement is above chance, and review the low scores by hand",
+   "Replace the 60 officer-graded answers with 600 answers graded by the judge to get a larger sample",
+   "Tighten the rubric so a missing escalation number is a fail, add examples, and re-measure",
+   "Switch the chatbot to a larger model tier so that fewer answers miss the escalation phone number"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Calibration means measuring agreement between the judge and human-labeled cases. Low agreement means the RUBRIC is unclear, so you tighten what pass and fail mean, add a good and a bad example, and measure again. 62% is far too low to steer decisions. Grading 600 answers with the uncalibrated judge gives more of the same untrusted numbers. Changing the chatbot model changes the app, not the measuring tool. Trick: low judge agreement → fix the rubric, then re-measure."
+ },
+ {
+  "id": 4,
+  "domain": 4,
+  "scenario": "An accounting firm built an invoice extractor. A developer tested it by hand on 12 clean invoices and it looked perfect, so it shipped. In production, invoices that show both a subtotal and a total often return the subtotal as the amount due. Schema validation passes on every response. Which step addresses the root cause of this gap?",
+  "options": [
+   "Build a golden set from real invoices with edge cases and human-verified amounts",
+   "Raise max_tokens so that the model has enough room to read the invoice fully before it answers",
+   "Add a second model call that asks the model to double-check each extracted amount before returning it",
+   "Add a stricter JSON schema so that the amount field must be a positive number with two decimals"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Validation checks SHAPE, not correctness: the subtotal is a perfectly valid number. The root cause is that there was no graded set with edge cases, so nobody could see the failure. A golden set from real traffic with human-verified answers detects it and guards against it coming back; then a prompt change fixes it and the eval proves it. A stricter schema still accepts the wrong number. A second check call adds cost with no measurement. max_tokens is the output cap. Trick: 'worked on my 12 examples' = no golden set."
+ },
+ {
+  "id": 5,
+  "domain": 4,
+  "scenario": "A retailer's team fixed a reported bug in their returns assistant by editing the system prompt. The reported case now works. Two weeks later they find the edit broke answers about gift cards, which had worked before. They already have a golden set of 80 cases. Which TWO practices would have caught this before release? (Select TWO)",
+  "options": [
+   "Run the full golden set as a regression test on every prompt change and block the change if the score falls below the pinned baseline",
+   "Ask the model in the system prompt to keep all of its previous behaviour when instructions change",
+   "Deploy prompt changes only on Mondays so that the team has the whole week to watch for complaints",
+   "Compare per-case results before and after the change instead of looking only at the average score",
+   "Add the reported bug as a new case in the golden set before changing the prompt"
+  ],
+  "correct": [
+   0,
+   3
+  ],
+  "multi": true,
+  "explain": "A regression is something that worked before and is broken now. Running the whole golden set after every change against a pinned baseline is the regression test, and reading per-case results shows 'gift cards went from pass to fail' even when one fixed case and one broken case leave the average the same. Adding the reported bug as a case is good practice, but it guards the returns bug, not the gift-card break. A prompt line cannot promise old behaviour. A deploy day is not a test. Trick: regression test = same set, every change, per-case diff against the baseline."
+ },
+ {
+  "id": 6,
+  "domain": 4,
+  "scenario": "A team improved their meeting-notes summarizer. The eval average was 84 before the change and 84 after it, so the lead says the change had no effect and can ship. The eval has 50 cases. A junior engineer is not sure the conclusion is safe. Which check should be done before deciding?",
+  "options": [
+   "Read the per-case results to see whether some cases were fixed while other cases broke",
+   "Double the number of cases to 100 with generated inputs so that the average becomes more stable",
+   "Replace the average with the median score so that a few very low cases cannot pull the number down",
+   "Run the eval a second time and ship if the average is again within one point of 84"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A steady average can hide three cases that got fixed and three that newly broke. Only the per-case view shows this, and the type of the new failures points to the fix. A second run confirms the same average and hides the same thing. More generated cases may help later but do not explain this change. The median hides broken cases even better than the mean. Trick: same average is not the same behaviour; read per case."
+ },
+ {
+  "id": 7,
+  "domain": 4,
+  "scenario": "A clinic's CI pipeline has a test that sends a fixed prompt to Claude and asserts the reply equals a stored string. The test fails randomly a few times a week and engineers simply re-run the pipeline. The feature must always produce a reminder that contains the patient's first name, the clinic's phone number and no diagnosis. Which test design is BEST?",
+  "options": [
+   "A behavioral check that asserts the name and phone number are present and no diagnosis term appears",
+   "Mark the test as allowed to fail so that it stops blocking the pipeline when the wording changes",
+   "Send the request with a fixed seed value in the prompt text so that the model repeats its earlier wording",
+   "Keep the exact comparison but store five accepted strings and pass when the reply matches any one of them"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Identical inputs do not guarantee identical output, so an exact-text assertion is flaky by design. A behavioral check asserts the properties that must hold: name present, phone present, no diagnosis. Five stored strings will still miss the sixth valid wording. Allowing the test to fail removes the protection completely. Text in the prompt does not make sampling repeatable. Trick: non-determinism → assert the property, not the text."
+ },
+ {
+  "id": 8,
+  "domain": 4,
+  "scenario": "A payments company uses Claude to flag suspicious merchant descriptions. In the labeled eval set, 3 of every 100 descriptions are truly suspicious. A new prompt scores 97% accuracy, and the product manager wants to report that as the quality metric. An engineer notices the new prompt flagged nothing at all. Which metric choice is MOST defensible for this goal?",
+  "options": [
+   "Report accuracy together with the average latency and the average cost of each classification call",
+   "Report precision and recall on the suspicious class, with the false-positive rate next to them",
+   "Report the average LLM-as-judge score for how well each flag decision was explained by the model",
+   "Report accuracy on a balanced copy of the set where clean descriptions are removed until the classes are equal"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "A metric must match the quality goal. With 3% positives, a model that flags nothing gets 97% accuracy and catches zero fraud. Recall on the suspicious class shows the misses, precision shows the false alarms, and the false-positive rate shows the cost to clean merchants. A balanced copy no longer looks like real traffic. A judge score for explanations does not measure whether the flag was right. Latency and cost are useful side columns but do not fix the misleading accuracy. Trick: rare class → precision and recall, never accuracy alone."
+ },
+ {
+  "id": 9,
+  "domain": 4,
+  "scenario": "A SaaS company wants to trust an LLM-as-judge that grades the tone and completeness of drafted customer replies. The judge will decide whether prompt changes can ship. Which TWO practices do the most to make its scores defensible? (Select TWO)",
+  "options": [
+   "Measure the judge's agreement with human-labeled replies before its scores are used for decisions",
+   "Tell the judge which reply came from the current production prompt so it can use it as the reference",
+   "Give the judge the same system prompt as the reply-drafting model so that both share the same goals",
+   "Run the judge only on replies that customers have already complained about, to keep the eval cheap",
+   "Write a rubric of specific checkable criteria and have the judge give its reasoning before the score"
+  ],
+  "correct": [
+   0,
+   4
+  ],
+  "multi": true,
+  "explain": "A judge is defensible when it is calibrated (its agreement with human-labeled cases is measured) and when its rubric is specific, with reasoning written before the score so it does not drift to a safe middle number. Sharing the app's system prompt does not make the judge accurate. Judging only complained-about replies gives a one-sided set with no passing cases. Telling the judge which reply is the reference makes it defer to that label. Trick: judge = rubric + reasoning first + calibration on human labels."
+ },
+ {
+  "id": 10,
+  "domain": 4,
+  "scenario": "A support agent can escalate a chat to a human. The team's eval has 40 cases, and in all 40 the correct behaviour is to escalate. A new prompt scores 100%. After release, the human queue is flooded because the agent now escalates simple password questions too. What was wrong with the evaluation design?",
+  "options": [
+   "It used a code check on the tool call instead of an LLM-as-judge that could read the whole conversation",
+   "It had only 40 cases, and a set of that size is too small to give a pass rate that can be trusted",
+   "It ran each case once, so run-to-run variation hid the fact that the agent escalates too often",
+   "It had no cases where the agent should NOT escalate, so always escalating scored a perfect result"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "A behavioral check must cover both directions. If every case expects 'escalate', an agent that always escalates gets 100%, and the eval pushes the prompt in one direction. Add cases where the right behaviour is to answer without escalating. A code check on the tool call is the right grader for this behaviour. Forty cases is a reasonable first size. More runs would give 100% every time on this one-sided set. Trick: test 'should do' AND 'should not do'."
+ },
+ {
+  "id": 11,
+  "domain": 4,
+  "scenario": "An insurance assistant has a tool, get_claim_balance. When the claims database times out, the tool wrapper catches the exception and returns an empty string. A trace shows: tool_use get_claim_balance → tool_result \"\" → assistant text: \"Good news, you have no outstanding balance on this claim.\" The customer actually owed 400 dollars. Which change most directly fixes the cause?",
+  "options": [
+   "Add a system prompt instruction that tells the model to never state a balance unless it is completely certain",
+   "Return a tool_result with is_error set to true and a message that says the lookup timed out",
+   "Move the assistant to a more capable model tier that is less likely to invent a balance",
+   "Add an LLM-as-judge step that reviews every answer about balances before it is sent to the customer"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "This hallucination originates in the integration layer. The model received an empty result with no error flag, and it treats empty as valid data, so 'no balance' is a reasonable reading of what it was given. Returning a tool_result with is_error: true lets the model say the lookup failed or try again. A prompt line cannot help when the input says nothing went wrong. A bigger model gets the same empty string. A judge step adds cost and also sees no error. Trick: tool failed → is_error: true, never a silent empty result."
+ },
+ {
+  "id": 12,
+  "domain": 4,
+  "scenario": "An HR assistant answers questions from a policy handbook that is placed in the prompt inside document tags. The trace for a failed case shows the full handbook was passed correctly. The employee asked about a sabbatical policy. The handbook has no sabbatical section, yet the assistant described a detailed six-week sabbatical rule. Which revision addresses the cause?",
+  "options": [
+   "Split the handbook into smaller chunks and retrieve only the three chunks that are closest to each question",
+   "Tell the model to answer only from the handbook and to say 'not covered' when no passage supports it",
+   "Add a second copy of the handbook at the end of the prompt so that the model reads the policies twice",
+   "Send the request with a lower temperature setting so that the model writes more careful answers"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The request was correct, so this hallucination is in the model output: the documents did not contain the answer and the model had no permission to say so. Restricting answers to the supplied documents, asking for a supporting quote, and allowing a 'not covered' answer fixes that cause. Chunked retrieval would still return passages with no sabbatical rule. Temperature does not fix hallucination, and the newest Claude models reject non-default sampling parameters. A second copy doubles the tokens and adds no sabbatical section. Trick: answer absent from the documents → allow 'not found' and require quotes."
+ },
+ {
+  "id": 13,
+  "domain": 4,
+  "scenario": "A content platform calls Claude to rewrite user posts. Some requests crash with IndexError on the line text = response.content[0].text. For the crashing requests the log shows: HTTP 200, stop_reason \"refusal\". The on-call engineer wrapped the call in a loop that resends the same request five times with exponential backoff, and the crashes continue. Which change is correct?",
+  "options": [
+   "Catch the IndexError and return an empty string so that the page can still render",
+   "Increase the retry count to ten and add jitter, because refusals are a transient overload condition",
+   "Check stop_reason before reading content and handle a refusal as its own logged outcome",
+   "Raise max_tokens so that the model has enough room to finish the rewrite it began"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "A refusal is a successful HTTP 200 with stop_reason \"refusal\". It is not an error, so the retry classifier does not catch it, and resending the identical request with backoff treats a deliberate stop as a transient failure. The defect is in the integration layer: the code reads content without checking stop_reason. Handle the refusal as a named outcome (log it, clear message, or a fallback path). More retries hammer the API. max_tokens is unrelated. An empty string hides the refusal and shows the user a blank post. Trick: refusal = 200 + stop_reason; check it, do not blind-retry it."
+ },
+ {
+  "id": 14,
+  "domain": 4,
+  "scenario": "A helpdesk agent has a working update_ticket tool. Users ask it to close tickets, and it replies \"I would recommend setting this ticket to closed\" and stops. The trace shows stop_reason end_turn, no tool_use block, and the tool definition present in the request. The system prompt says: \"You can suggest updates to tickets when it seems helpful.\" Which change most directly corrects the behaviour?",
+  "options": [
+   "Set tool_choice so that update_ticket is forced on every turn, including turns where the user only asks a question",
+   "Add a second tool, close_ticket, so that the model has a more specific tool available for this request",
+   "Rewrite the instruction: when a user asks for a ticket change, make it with update_ticket",
+   "Raise the effort setting and max_tokens so that the model plans more carefully before it replies"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "This is under-acting in the model output: the request reached the model correctly, the tool was available, and the model did what the prompt said, which was to suggest. Claude follows instructions precisely, so 'you can suggest' produces suggestions. State clearly that it must perform the change. Forcing the tool on every turn makes it update tickets when users only ask a question. A second tool does not change an instruction that asks for suggestions. More effort and tokens do not change what the instruction asks for. Trick: 'suggest' in the prompt → the agent suggests; say 'do it'."
+ },
+ {
+  "id": 15,
+  "domain": 4,
+  "scenario": "A team wrote their own agent loop for a booking assistant. Users see replies such as \"Let me check availability for you.\" and then nothing happens. The trace for one of these turns shows the response content has a text block followed by a tool_use block for check_availability, and stop_reason is \"tool_use\". The harness returns the first text block to the user and ends the request. Where is the defect, and what fixes it?",
+  "options": [
+   "In the integration layer; on stop_reason tool_use, run the tool and call the model again",
+   "In the model output; rewrite the check_availability description so that the model calls it more reliably",
+   "In the model output; add a system prompt line that tells the model to call tools without announcing them first",
+   "In the integration layer; raise max_tokens so that the tool call is not cut off before it is complete"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The model did its job: it asked for the tool. The under-acting originates in the integration layer, because the harness treats the first text block as the final answer and never runs the tool. The loop must check stop_reason, execute every tool_use block, send the tool_result blocks back and continue until end_turn. A prompt line would only remove the text and the harness would still drop the tool call. The description already works, because the tool was called. The tool_use block was complete, so max_tokens is not the issue. Trick: stop_reason tool_use = the turn is not finished; your loop must continue."
+ },
+ {
+  "id": 16,
+  "domain": 4,
+  "scenario": "A long-running migration agent compacts its own history with a summarizer call when the context gets large. After each compaction the agent re-edits files it already finished and repeats a mistake it had already solved. The summarizer prompt is: \"Summarize the conversation so far.\" Which change addresses the cause of this context loss?",
+  "options": [
+   "Tell the summarizer to preserve every file path modified, every decision made, and each error with its resolution",
+   "Add a system prompt line that tells the agent to remember which files it has already edited",
+   "Raise max_tokens on the summarizer call so that the summary is allowed to be twice as long",
+   "Move the agent to a model with a larger context window so that compaction happens less often"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "In manual compaction the summarizer prompt decides what survives. 'Summarize the conversation' drops task state, so the agent forgets what it did. Naming what to keep (file paths, decisions, errors and their fixes) fixes the cause. A larger window delays the same loss. A longer summary of an unspecified kind can still leave out the file list. The agent cannot remember text that was removed from its context, whatever the system prompt says. Trick: forgets after compaction → fix the summarizer prompt."
+ },
+ {
+  "id": 17,
+  "domain": 4,
+  "scenario": "A research agent has five tools. In testing with short fixture data it chose tools well. In production it works for about seven turns, then starts calling search_web when it should call read_file, and it stops following the output rules in the system prompt. Production tool results are about four times longer than the fixtures and are never removed from history. What should the team check and fix FIRST?",
+  "options": [
+   "Tool descriptions; add a sentence to each one that says when the tool must not be used by the agent",
+   "Tool overlap; merge search_web and read_file into a single tool with a type parameter to remove the confusion",
+   "Model tier; move to a more capable model that can keep following the system prompt for longer",
+   "Context fill; prune tool outputs after they are used and compact before the window is nearly full"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Tool selection that is good at first and gets worse after a fixed number of turns is the sign of context fill: unpruned tool outputs crowd out the system prompt and early instructions. That is context loss, and it only looks like a tool-selection problem. Check context fill before debugging the schema. Merging tools or sharpening descriptions fixes a problem that the first seven turns show does not exist. A bigger model meets the same full window a little later. Trick: wrong tools only after turn N → context, not schema."
+ },
+ {
+  "id": 18,
+  "domain": 4,
+  "scenario": "A nightly job classifies product reviews and a parser reads response JSON with data[\"sentiment\"]. It ran for months. On Tuesday every run failed with KeyError: 'sentiment'; the model now returns the key \"label\" inside a slightly different structure. No code or prompt was changed. The request uses model=\"sonnet\". Which action addresses the root cause and prevents a repeat?",
+  "options": [
+   "Add a retry that resends the request when the expected key is missing from the response JSON",
+   "Add a system prompt line that lists the exact key names and warns the model not to rename them",
+   "Pin the full model ID, keep the prior version, and gate new versions on a regression eval",
+   "Change the parser to accept either key name, so that both the old and the new structure can be read"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "This is format drift caused by an unpinned deployment. An alias is a moving target: it advanced to a new model and the output shape changed with no change on the team's side. Pin the full model ID, keep the prior version so you can roll back, and let a new version go live only after the regression eval passes against the pinned baseline. A tolerant parser fixes today's symptom and breaks on the next change. A retry returns the same new shape. A prompt line helps the shape but leaves the model free to change again without warning. Trick: nothing changed but the output did → alias moved; pin and gate."
+ },
+ {
+  "id": 19,
+  "domain": 4,
+  "scenario": "A ticket-triage service asks Claude: \"Classify this ticket.\" Running the same ticket ten times gives \"Billing\", \"billing issue\", \"Payments\" and once a full sentence. Downstream code needs one of four fixed queue names. An engineer proposes setting temperature to 0. The service runs on one of the newest Claude models. Which change BEST fixes this inconsistent output?",
+  "options": [
+   "Map every label variant seen so far to a queue name with a lookup table in the downstream code",
+   "Run each ticket five times and take the answer that appears most often as the final queue name",
+   "Set temperature to 0 and top_p to a low value so that the model always picks its most likely token",
+   "Name the four allowed labels in the system prompt, require only the label, and add two tagged examples"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "The cause is an under-specified task: the model was never told the label set or the output shape, so each run picks a reasonable but different wording. A fixed label set, an output constraint and two examples remove the ambiguity. On the newest Claude models, non-default sampling parameters return a 400, and even where temperature 0 is accepted it does not guarantee identical output. Voting over five runs costs five times more and can still return an unlisted label. A lookup table chases variants forever. Trick: inconsistent labels → fix the instruction and examples, not the temperature."
+ },
+ {
+  "id": 20,
+  "domain": 4,
+  "scenario": "A knowledge-base assistant gave a wrong answer about a warranty period. An engineer opens the trace to decide whether the failure originates in the integration layer or in the model output. Which TWO findings would place the cause in the integration layer? (Select TWO)",
+  "options": [
+   "An LLM-as-judge gave the answer a faithfulness score of 2 out of 5 with a short explanation",
+   "Running the same logged request again produced a correct answer with slightly different wording",
+   "The logged request has an empty documents block, although the retrieval step logged four matching passages",
+   "The logged request contains the correct warranty passage, and the answer states a different period",
+   "A tool_result in the request is an empty string because the tool wrapper swallowed a database exception"
+  ],
+  "correct": [
+   2,
+   4
+  ],
+  "multi": true,
+  "explain": "The test is: was the request that reached the model correct? An empty documents block when retrieval found four passages is a broken handoff, and an empty tool_result from a swallowed exception is a silent tool failure; both are your code, so both are the integration layer. A correct passage with a contradicting answer is a model-output failure. A different result on a second run is inconsistent output, which says nothing about your code. A judge score says the answer is bad, not where it broke. Trick: wrong request in the trace = integration layer; right request, wrong answer = model output."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=20"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

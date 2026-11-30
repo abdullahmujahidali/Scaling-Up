@@ -33,7 +33,7 @@ npm run build   # writes the static site to dist/
 
 | Path | What it is |
 |------|------------|
-| [`MISSION.md`](./MISSION.md) · [`MISSION-AWS.md`](./MISSION-AWS.md) | The *why*. The north star every lesson serves. |
+| [`MISSION.md`](./MISSION.md) · [`MISSION-AWS.md`](./MISSION-AWS.md) · [`MISSION-CLAUDE.md`](./MISSION-CLAUDE.md) | The *why*. The north star every lesson serves. |
 | `src/pages/` | One thin `.astro` file per page. Sets the title and picks the layout. |
 | `src/content-html/` | The actual lesson/reference content, as plain HTML. **Edit here.** |
 | `src/layouts/Base.astro` | The shell every page shares — head, stylesheets, sidebar, language toggle. Change once, changes everywhere. |

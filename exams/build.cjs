@@ -30,6 +30,14 @@ const CERTS = {
     domains: { 1: 'Fundamentals of AI & ML', 2: 'Fundamentals of GenAI', 3: 'Applications of Foundation Models', 4: 'Guidelines for Responsible AI', 5: 'Security, Compliance & Governance' },
     weights: { 1: 20, 2: 24, 3: 28, 4: 14, 5: 14 },
   },
+  // Claude Certified Developer – Foundations. Domains and weights are copied
+  // from exam guide v1.1 (effective 2026-12-07); scripts/check-ccdf-guide.cjs
+  // re-checks the lessons and banks against that guide.
+  ccdf: {
+    code: 'CCDV-F', name: 'Claude Certified Developer – Foundations (CCDV-F)', pass: 720,
+    domains: { 1: 'Agents & Workflows', 2: 'Applications & Integration', 3: 'Claude Code', 4: 'Eval, Testing & Debugging', 5: 'Model Selection & Optimization', 6: 'Prompt & Context Engineering', 7: 'Security & Safety', 8: 'Tools & MCP' },
+    weights: { 1: 17, 2: 20, 3: 8, 4: 10, 5: 12, 6: 15, 7: 8, 8: 10 },
+  },
 };
 
 function page(meta, questions) {
@@ -135,10 +143,14 @@ var QUESTIONS = ${JSON.stringify(questions, null, 1)};
 // is held to the same *shape* without demanding impossible exact counts.
 const CLF_W = { 1: 0.24, 2: 0.30, 3: 0.34, 4: 0.12 };
 const AIF_W = { 1: 0.20, 2: 0.24, 3: 0.28, 4: 0.14, 5: 0.14 };
+const CCDF_W = { 1: 0.17, 2: 0.20, 3: 0.08, 4: 0.10, 5: 0.12, 6: 0.15, 7: 0.08, 8: 0.10 };
 const SHAPES = {
   dva: { total: 65, exact: { 1: 21, 2: 17, 3: 15, 4: 12 } },
   clf: { totals: [20, 65], tolerance: 1.5, weights: CLF_W },
   aif: { totals: [20, 65], tolerance: 1.5, weights: AIF_W },
+  // The real CCDV-F paper is 70 questions. A bank with meta.focusDomain drills
+  // ONE domain on purpose, so the builder skips the domain-share rule for it.
+  ccdf: { totals: [20, 70], tolerance: 1.5, weights: CCDF_W },
 };
 
 function validate(file, qs, cert) {
@@ -309,6 +321,14 @@ fs.readdirSync(QDIR).filter(f => f.endsWith('.json')).sort().forEach(f => {
     for (let i = errs.length - 1; i >= 0; i--) {
       if (/^expected .* questions|^domain \d+:|duplicates a scenario/.test(errs[i])) errs.splice(i, 1);
     }
+  }
+  if (data.meta.focusDomain) {
+    for (let i = errs.length - 1; i >= 0; i--) {
+      if (/^domain \d+:/.test(errs[i])) errs.splice(i, 1);
+    }
+    data.questions.forEach(q => {
+      if (q.domain !== data.meta.focusDomain) errs.push(`q${q.id} is domain ${q.domain}, but this bank drills domain ${data.meta.focusDomain}`);
+    });
   }
   const longest = longestRate(data.questions);
   if (data.meta.hard && longest > 0.3) {

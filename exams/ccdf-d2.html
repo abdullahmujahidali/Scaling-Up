@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F CCDV-F Domain 2 Quiz — Applications and Integration</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=21">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>CCDV-F Domain 2 Quiz — Applications and Integration</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 20-question HARD domain quiz · Messages API mechanics, stop reasons, streaming events, tool use pairing, surfaces and boundaries, settings and pinning, retry classes, Files API</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>20</b><span>questions</span></div>
+        <div class="exam-fact"><b>35</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~14</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-quizzes.html">Back to all quizzes</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">35:00</span></div>
+      <div class="meta">CCDV-F Domain 2 Quiz — Applications and Integration</div>
+      <div class="meta" id="answered-count">0 / 20 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit quiz</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-d2","title":"CCDV-F Domain 2 Quiz — Applications and Integration","minutes":35,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-quizzes.html","backLabel":"Back to all quizzes"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 2,
+  "scenario": "A travel company built a booking agent on the Messages API with tool use. In one turn Claude returns two tool_use blocks: search_flights (id toolu_A) and search_hotels (id toolu_B). The app runs both tools, then appends one user message with the result for toolu_A and a second user message with the result for toolu_B. The next request fails with a 400 invalid request error. Which change most directly fixes the defect?",
+  "options": [
+   "Rewrite both tool descriptions so that Claude understands the two searches depend on each other",
+   "Retry the failed request with exponential backoff, because a 400 at this step is often transient",
+   "Send both tool_result blocks, each with its own id, in one user message right after that turn",
+   "Set disable_parallel_tool_use so that Claude can only ask for one tool in each assistant turn"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Every tool_use block in an assistant turn must be answered by a tool_result with the same id in the IMMEDIATELY following user message. Two separate user messages break that rule, so the API rejects the history. Putting both results in one user message fixes the cause. Disabling parallel tool use avoids the case but makes the agent slower and does not fix the code. The descriptions are not the problem: Claude called the right tools. A 400 invalid request is terminal, so a retry sends the same broken history again. Trick: one assistant turn with N tool calls = ONE user message with N results."
+ },
+ {
+  "id": 2,
+  "domain": 2,
+  "scenario": "A fintech team runs an agent with thinking enabled and several tools. To save tokens, a developer added a step that removes every thinking block from the assistant turn before the turn is appended to history. Since that change, the second request of every tool use conversation is rejected by the API. The first request always works. Which change fixes the cause?",
+  "options": [
+   "Lower the effort setting so that the model produces shorter thinking blocks in each turn",
+   "Turn thinking off for all requests in the loop, because tool use and thinking cannot be combined",
+   "Replace each thinking block with a one-line summary so the history stays small but complete",
+   "Send every thinking block back unchanged, and reduce context with pruning or compaction"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "In a tool use conversation, each thinking block carries a signature and must be sent back UNCHANGED on the next call. Dropping, editing or summarising it makes the API reject the request. So keep the blocks and control size another way (prune old tool outputs, compact). Lower effort makes blocks shorter but the stripping step still breaks the request. A summary is an edited block, so it fails the same way. Thinking and tool use work together well; turning thinking off throws away quality to hide a history bug. Trick: thinking blocks go back exactly as they came."
+ },
+ {
+  "id": 3,
+  "domain": 2,
+  "scenario": "A logistics company extracts shipment data from long customs documents. The request uses structured output with a JSON schema, so the team removed all validation. About 3% of responses fail in json.loads with \"unexpected end of data\". For those responses the usage shows output tokens exactly equal to max_tokens. Which change most directly fixes the defect?",
+  "options": [
+   "Read the stop reason before parsing; on max_tokens, re-run with a higher limit or a smaller input",
+   "Add strict: true to the schema so that constrained decoding can no longer produce partial JSON",
+   "Add a system prompt line that tells the model to always close every bracket in the JSON it writes",
+   "Wrap json.loads in a retry loop that sends the same request again up to three times with backoff"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Structured output guarantees the SHAPE of what is written, not that the writing finished. When the output limit is reached, the stop reason is max_tokens and the JSON is cut in the middle. The code must read the stop reason first and treat max_tokens as incomplete, then re-run with more room or a smaller chunk. A system prompt line cannot help: the model did not forget the bracket, it was stopped. strict: true is for tool inputs and has the same truncation limit. Retrying the same request with the same limit is deterministic: it is cut again. Trick: schema = shape; stop reason = finished or not."
+ },
+ {
+  "id": 4,
+  "domain": 2,
+  "scenario": "An insurer must classify 80,000 scanned claim forms every night using vision. The results are loaded into a report at 8 a.m. Nobody watches the job. Today a script loops over the normal Messages API in chunks of 100 requests, often hits the rate limit, and costs more than the budget. Which design BEST meets the requirement?",
+  "options": [
+   "Keep the loop and move every request to a larger model tier that has a bigger context window",
+   "Keep the loop and turn on streaming, so that each classification starts to arrive much earlier",
+   "Submit the requests to the Message Batches API with a custom_id each, and poll until it ends",
+   "Keep the loop, switch to the async client and run 500 requests at the same time to finish sooner"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Nobody is waiting and the volume is large, so this is batch processing: the Message Batches API costs 50% less, has its own processing and returns results (in any order, matched by custom_id) well inside the night. The async client gives concurrency, but it is the same calls at the same price and it hits the rate limit faster. Streaming only helps when a person watches the text arrive. A bigger context window is not a batching tool and a bigger tier costs more. Trick: no human waiting + big volume = Batches, and chunked loops are NOT batch."
+ },
+ {
+  "id": 5,
+  "domain": 2,
+  "multi": true,
+  "scenario": "A legal-research tool sends a 9,000-token system prompt and 14 tool definitions on every request, with prompt caching enabled by a breakpoint after the system prompt. The usage always shows cache_read_input_tokens: 0. A code review finds that the system prompt starts with \"Current time: <timestamp>\" and that the tools list is built from a Python set, so its order changes between requests. Which TWO changes fix the cause? (Select TWO)",
+  "options": [
+   "Shorten the system prompt so that fewer input tokens are sent each time",
+   "Add three more breakpoints so that more parts of the request are cached",
+   "Change the cache lifetime from the 5-minute default to the 1-hour option",
+   "Move the timestamp out of the system prompt into the latest user message",
+   "Build the tools list in a fixed, sorted order on every single request"
+  ],
+  "correct": [
+   3,
+   4
+  ],
+  "explain": "Prompt caching is an exact prefix match in the order tools → system → messages. A timestamp at the start of the system prompt and tools in a changing order both change the prefix on every request, so nothing is ever read from the cache. Move the changing value after the breakpoint and make the tool order deterministic. A longer lifetime cannot help entries that are never matched. More breakpoints on a prefix that keeps changing still miss. A shorter prompt saves a little but leaves caching broken. Trick: cache reads = 0 → something before the breakpoint changes every call."
+ },
+ {
+  "id": 6,
+  "domain": 2,
+  "scenario": "A team moved a coding helper from the Claude Code CLI to a backend service built with the Agent SDK. In the CLI, the agent always ran the project's test command from CLAUDE.md before finishing. In the service, on the same repository, it never runs the tests. The service trace shows the system prompt the team wrote, but no CLAUDE.md content anywhere. Which change most directly fixes this?",
+  "options": [
+   "Shorten CLAUDE.md to under 100 lines, because long files dilute the rules that matter most",
+   "Add a larger max_tokens value so that the agent has room to run the tests before it stops",
+   "Raise the effort level in the service so that the agent plans its final steps more carefully",
+   "Configure the SDK's setting sources so that the project's filesystem settings are loaded"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "This is a surface difference. The CLI loads CLAUDE.md in every session by itself. In the Agent SDK, filesystem settings such as CLAUDE.md and skills load only when the setting sources are set explicitly. The trace proves the file never reached the model. Dilution would mean the text is present but ignored; here it is absent. Higher effort and more output tokens cannot make the model follow an instruction it never received. Trick: \"worked in the CLI, not in the SDK service\" → check what that surface loads."
+ },
+ {
+  "id": 7,
+  "domain": 2,
+  "scenario": "A startup built a support chat on the Messages API. Each time the user sends a message, the backend calls the API with the system prompt and only that newest user message. Users complain that the assistant forgets the order number they gave two messages earlier. The developer assumed the API keeps the session on the server. Which design decision fixes the cause?",
+  "options": [
+   "Store each session's turns in the app's database and send the history with every request",
+   "Switch to a model with a larger context window so that more of the conversation can be kept",
+   "Enable prompt caching on the system prompt so earlier turns stay available on the server side",
+   "Add a system prompt instruction that tells the model to remember all details the user gave before"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The Messages API is stateless: the model sees only what is in the current request. The application owns the session, so it must store the turns and send them each time (trimming or summarising when the history grows). Prompt caching reuses a prefix you send; it is not memory. A system prompt line cannot bring back text that was never sent. A larger context window does not help when only one message is sent. Trick: the model knows only what is in the request; the session lives in YOUR database."
+ },
+ {
+  "id": 8,
+  "domain": 2,
+  "scenario": "A multi-tenant document app uploads each customer's contracts through the Files API. The browser keeps the returned file_id and sends it back with each question; the backend places that id in a document block. A tester changes the id in the browser to another value and receives a summary of a different customer's contract. Which change BEST closes this gap?",
+  "options": [
+   "Ask Claude to check the customer name inside each document before it writes any summary",
+   "Add a system prompt rule telling Claude to refuse to summarise files that belong to other users",
+   "Send each contract as base64 in every request so that file ids are not used in the app at all",
+   "Keep the user-to-file mapping on the server and never accept a file_id sent by the client"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Uploaded files belong to the workspace, not to one user or session. Any request made with the workspace's key can read any file id, so a client-supplied id crosses the application boundary unchecked. The server must own the mapping between users and files (and separate workspaces give hard isolation between tenants). A system prompt rule or a name check asks the model to enforce access control, and the model cannot know who is logged in. Base64 avoids ids but resends big payloads every time and does not add an ownership check. Trick: file ids are server-side references, never user input."
+ },
+ {
+  "id": 9,
+  "domain": 2,
+  "scenario": "An accounts-payable team extracts fields from supplier invoices with a tool whose schema marks all nine fields as required, including po_number. Many invoices have no purchase order number. For those invoices the tool input still contains a realistic-looking po_number that does not appear anywhere in the document. Which schema decision most directly corrects the behavior?",
+  "options": [
+   "Make po_number optional or nullable, and keep required only for fields every invoice must have",
+   "Add strict: true to the tool so that the arguments are guaranteed to match the input schema",
+   "Add a system prompt line saying that the model must never invent values for missing fields",
+   "Send each invoice twice and accept po_number only when both of the extractions agree on it"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A required field forces the model to produce a value even when the document has none, so it fabricates one. Marking the field optional or nullable gives the model a valid way to say \"absent\". strict: true guarantees the shape, and with a required field it guarantees the invented value is present. A system prompt line fights the schema, and the schema wins. Double extraction doubles cost and can agree on an invented value. Trick: required = \"the call makes no sense without it\"; everything-required = invented data."
+ },
+ {
+  "id": 10,
+  "domain": 2,
+  "multi": true,
+  "scenario": "A bank's assistant has a custom tool get_customer(customer_id). The tool code runs SELECT * and returns the whole row as the tool result, including internal risk notes and a password hash. It also returns any customer the model asks for, without checking who is logged in. A security review asks what crosses the application boundary. Which TWO changes address the cause? (Select TWO)",
+  "options": [
+   "Shape the tool result so that it returns only the fields the task needs",
+   "Tell the model in the system prompt to ignore sensitive fields in tool results",
+   "Describe the sensitive columns as hidden in the tool's description text",
+   "Check in the tool code that the logged-in user may read that customer",
+   "Raise the effort level so the model reasons more carefully about privacy"
+  ],
+  "correct": [
+   0,
+   3
+  ],
+  "explain": "A custom tool runs inside YOUR application, and everything placed in the tool result is sent to the model in full. So the fix is on your side of the boundary: return only the needed fields, and enforce the access check in the tool code, where the logged-in user is known. A system prompt rule or a description note leaves the data in the context, where it can still leak or be extracted by a prompt injection. Effort changes how much the model thinks, not what data it receives. Trick: if it is in the tool result, the model has it; filter and authorise in code."
+ },
+ {
+  "id": 11,
+  "domain": 2,
+  "scenario": "A developer adds a deny rule for \"Bash(terraform apply:*)\" to .claude/settings.local.json and confirms on her laptop that Claude Code refuses the command. A week later the CI job, which runs Claude Code on the same repository, executes terraform apply against staging. The repository's .gitignore contains settings.local.json. Which change makes the rule apply in CI as well?",
+  "options": [
+   "Add a line to CLAUDE.md that says terraform apply must never be run by the agent in any job",
+   "Put the deny rule in the committed project file .claude/settings.json so every clone gets it",
+   "Switch the CI job to the plan permission mode so that it only proposes changes to the files",
+   "Move the rule to her user-level ~/.claude/settings.json so that it applies to all her projects"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "settings.local.json is a personal, git-ignored override: it exists only on her machine, so the CI runner never saw the rule. The project-level .claude/settings.json is committed, so every clone, including CI, loads it. User-level settings are also only on her machine. A CLAUDE.md line is guidance that is followed most of the time, not enforcement. Plan mode in CI would stop the job from doing its real work and still leaves the rule missing for everyone else. Trick: local = only me; project = everyone who clones + CI; a deny rule beats an allow rule."
+ },
+ {
+  "id": 12,
+  "domain": 2,
+  "scenario": "A news-summary service calls the API with a model alias. On Tuesday, with no deployment, summaries become twice as long and a field the frontend reads is sometimes missing. The team discovers that the alias now resolves to a newer model. They cannot return to Monday's behavior because they do not know which exact model was serving then. Which practice prevents this class of incident?",
+  "options": [
+   "Subscribe to release notes and plan a prompt review in the week when a new model is announced",
+   "Use model version pinning, keep the prior pinned ID, and gate each upgrade on an eval run",
+   "Add output length limits to the system prompt and re-test the summaries after each new model",
+   "Make the frontend tolerant of missing fields and log a warning each time a field is not present"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "An alias is a moving target; pinning the full model ID makes the deployed model a fixed snapshot, so an upgrade becomes a deliberate change. Keeping the prior pinned ID gives a rollback, and the eval against the pinned baseline is the gate before promotion. Prompt limits and a tolerant frontend treat the symptoms of one change and miss the next one. Reading release notes helps planning but does not stop an alias from moving under a running service. Trick: alias = \"current edition\"; pin = one fixed edition + rollback + eval gate."
+ },
+ {
+  "id": 13,
+  "domain": 2,
+  "scenario": "A marketplace keeps its ticket-triage system prompt in an admin screen backed by a database row. Product managers edit it directly in production. Last month accuracy fell from 94% to 81%. Nobody could say which edit caused it, when it happened, or what the earlier text was. The model ID is pinned and did not change. Which change most directly addresses the cause?",
+  "options": [
+   "Move the service to a more capable model tier so that it is less sensitive to prompt wording",
+   "Add few-shot examples to the prompt so the classification stays stable when the text is edited",
+   "Adopt prompt versioning: keep the prompt in git with the code and run the eval on every change",
+   "Restrict the admin screen to two senior product managers and require a comment on every edit"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The prompt is part of the system's behaviour, so it needs the same lifecycle as code: versioned in git, changed through review, tested by the eval before release, with the prior version kept for rollback. Limiting who can edit reduces the number of edits but still gives no history, no test and no rollback. A bigger tier and few-shot examples change behaviour again without telling you what broke. Trick: a prompt edited in a dashboard is an untested production deploy; version it and gate it with the eval."
+ },
+ {
+  "id": 14,
+  "domain": 2,
+  "scenario": "A platform team publishes a Claude Code plugin with a release skill and a hook that runs a validation script. It installs without errors on every laptop. On every machine except the author's, the hook fails: the script path is /Users/dana/work/tools/validate.sh, and the script reads an environment variable RELEASE_TOKEN that the README never mentions. Which fix handles the plugin dependencies correctly?",
+  "options": [
+   "Change the path to ~/work/tools/validate.sh so that it resolves in each user's home directory",
+   "Bundle the script and call it via ${CLAUDE_PLUGIN_ROOT}; document and check RELEASE_TOKEN",
+   "Ask every engineer to create the same folder path as the author and copy the script into it",
+   "Remove the validation hook from the plugin so that the release skill can run on all machines"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "Installing is not the same as running. A plugin is portable only when everything it needs travels with it: the script is bundled and addressed through ${CLAUDE_PLUGIN_ROOT}, and required environment variables are documented and validated with a clear error. Copying the author's folder layout or using ~/ is another machine-specific assumption. Deleting the hook removes the guardrail the plugin was meant to ship. Trick: plugin fails only on other machines → absolute path or hidden env var; bundle it and test on a clean machine."
+ },
+ {
+  "id": 15,
+  "domain": 2,
+  "multi": true,
+  "scenario": "A team adds Claude Code to a CI pipeline to fix lint errors on pull requests. The job stalls or fails whenever a command needs approval, because no person is there to answer. The API key is read from a file committed in the repository. The runner is a shared machine with access to deployment credentials. Which TWO changes are the correct CI integration? (Select TWO)",
+  "options": [
+   "Use bypassPermissions on the runner so that no command ever waits for approval",
+   "Inject the key as an environment variable from the pipeline's secret store",
+   "Use the dontAsk mode with explicit allow rules for the commands the job needs",
+   "Add a CLAUDE.md line telling the agent not to ask for approval inside CI jobs",
+   "Copy the key into settings.local.json on the runner instead of the committed file"
+  ],
+  "correct": [
+   1,
+   2
+  ],
+  "explain": "In CI nobody can press \"yes\", so the job needs a mode that never prompts but is still narrow: dontAsk runs only pre-approved commands and auto-denies everything else. The key must come from the pipeline's secret store as an environment variable; a committed key is exposed in history and must also be rotated. bypassPermissions removes all checks on a shared runner that holds deployment credentials. A CLAUDE.md line is guidance, not a permission setting. A key in settings.local.json is still a secret sitting in a file on a shared machine. Trick: CI = dontAsk + allow rules + secret injected by the pipeline."
+ },
+ {
+  "id": 16,
+  "domain": 2,
+  "scenario": "A developer writes a streaming handler for an agent. When a content_block_start event arrives with type tool_use, the handler immediately calls the tool with the input it has so far. Tools often receive empty or cut-off arguments, and json.loads on the collected fragments fails in the middle of the stream. Which change is consistent with the documented streaming event semantics?",
+  "options": [
+   "Collect the input fragments, parse them after that block's content_block_stop, then run the tool",
+   "Parse the collected fragments after every content_block_delta and run the tool once parsing works",
+   "Run the tool at message_start, where the complete message with all of its content is delivered",
+   "Raise max_tokens so that the tool input is written faster and arrives complete in a single delta"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "content_block_start for a tool_use block carries the name and id but no input. The input arrives as partial JSON fragments in content_block_delta events and is complete only at that block's content_block_stop: this is the first moment it can be parsed. (Then read the stop reason from message_delta and finish the turn at message_stop.) Parsing after every delta can accept a prefix that happens to be valid JSON and run the tool with half the arguments. max_tokens is the output cap, not a speed setting. message_start delivers an empty message shell. Trick: never act on a partial block."
+ },
+ {
+  "id": 17,
+  "domain": 2,
+  "scenario": "An integration log from a payroll assistant shows, in 40 seconds: one request answered 400 invalid_request_error (\"messages: roles must alternate\") and re-sent six times by the team's wrapper; and several 429 rate limit responses that carry a retry-after header of 20 seconds, each re-sent after 1 second and answered 429 again. Which correction matches the API's error semantics?",
+  "options": [
+   "Fail fast on the 400 and fix the message order; on the 429, wait as long as retry-after says",
+   "Retry the 400 after fixing nothing but with a longer wait, and send the 429 traffic to another key",
+   "Retry both errors with exponential backoff and jitter, starting at one second, up to six attempts",
+   "Treat both errors as terminal and show the user an error at once, so the service is never hammered"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The two errors are different classes. 400 invalid request means the request itself is wrong: sending it again can never work, so fail fast and fix the history. 429 rate limit is retriable, and the retry-after header is the authoritative wait; retrying after 1 second only adds more rejected requests. Backoff for both still retries the 400. Treating both as terminal throws away requests that would succeed 20 seconds later. A longer wait does not repair a bad request, and a second key hides a traffic problem. Trick: 400 = fix it; 429 = wait what retry-after says."
+ },
+ {
+  "id": 18,
+  "domain": 2,
+  "scenario": "During a large public event, an e-commerce assistant receives many 529 overloaded errors for ten minutes. The team's own dashboard shows the service is using only 30% of its requests-per-minute limit. A manager proposes to ask for a higher rate limit tier. The current code retries a 529 three times with no delay and then returns a blank reply to the user. Which design is BEST?",
+  "options": [
+   "Request the higher tier, because a 529 shows that the organisation's limit is too low for peaks",
+   "Remove the retries for 529 completely, because an overloaded response is a terminal error class",
+   "Open ten parallel connections for each user request so that at least one of them gets through",
+   "Retry with backoff and jitter up to a cap, then use a fallback such as a queue or clear message"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "529 overloaded means the API is under high load across all users. It is not your rate limit (that is 429), so a higher tier changes nothing, and the dashboard confirms the limit was not reached. It is retriable: wait with exponential backoff and jitter, cap the attempts, then give the user a defined fallback (queue the request, a clear \"busy\" message, a cached answer or another model) and never a blank reply. Dropping retries loses requests that would pass seconds later. Parallel connections add load to an overloaded service. Trick: 429 = your limit; 529 = their load; both retry with backoff, then fallback."
+ },
+ {
+  "id": 19,
+  "domain": 2,
+  "scenario": "A consulting firm generates 30-page reports with one non-streaming request and a very large max_tokens value. About one request in four ends with a timeout after several minutes. The wrapper then retries, so some reports are paid for two or three times before they succeed. Short requests in the same service never time out. Which change addresses the cause?",
+  "options": [
+   "Move the report requests to a smaller, faster model so that they finish before the timeout",
+   "Lower max_tokens to a small value so that each of the report requests always returns quickly",
+   "Send the long request with streaming and build the final message from the stream when it ends",
+   "Raise the retry count from three to six so that a long report has more chances to complete"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "A timeout is usually retriable, but when the same expensive request times out again and again, the request is the problem. A long non-streaming response holds an idle connection for minutes; the documented fix for long requests is streaming, where data flows the whole time and the code still gets one complete final message. More retries multiply the cost. A small max_tokens returns quickly but cuts the report (stop reason max_tokens). A smaller model may lower quality and long outputs can still exceed the wait. Trick: repeated timeout on a long request → stream it, do not retry harder."
+ },
+ {
+  "id": 20,
+  "domain": 2,
+  "scenario": "A claims app lets users upload evidence. The backend uploads every file through the Files API and always places the file_id in an image block. Photos work. Every PDF returns a 400 invalid request, and the wrapper retries it five times before failing. Spreadsheets (.xlsx) fail the same way. Which correction is consistent with the documented behavior?",
+  "options": [
+   "Tell the model in the system prompt that some of the attached image blocks are really documents",
+   "Use a document block for PDFs, convert .xlsx to text first, and do not retry a 400 response",
+   "Send every file as base64 instead of a file_id, because base64 sources accept any file format",
+   "Keep the image block for all files and raise the retry count, because uploads need time to settle"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The content block type must match the file type: images go in an image block; PDFs and plain text go in a document block. A mismatch returns 400 invalid request, which is terminal, so five retries can never succeed. Formats the document block does not support, such as .xlsx and .docx, must be converted to plain text first. More retries repeat the same bad request. Base64 changes how the bytes travel, not which formats a block accepts. A system prompt cannot change request validation, which happens before the model runs. Trick: match block to file type; a 400 on ingestion is a routing bug, not a retry case."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=20"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

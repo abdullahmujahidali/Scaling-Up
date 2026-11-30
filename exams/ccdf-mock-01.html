@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F CCDV-F Full Mock Exam 1</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=21">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>CCDV-F Full Mock Exam 1</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · full-length mock (70 questions) · 70 new questions · all eight domains at real weights · exam difficulty</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>70</b><span>questions</span></div>
+        <div class="exam-fact"><b>120</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~50</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-quizzes.html">Back to all quizzes</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">120:00</span></div>
+      <div class="meta">CCDV-F Full Mock Exam 1</div>
+      <div class="meta" id="answered-count">0 / 70 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit mock exam</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-mock-01","title":"CCDV-F Full Mock Exam 1","minutes":120,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-quizzes.html","backLabel":"Back to all quizzes"};
+var QUESTIONS = [
+ {
+  "domain": 6,
+  "scenario": "A law firm puts one 150-page contract in context and asks questions about it. The contract fits in the window. Some answers mix the wording of two different clauses, and a few state terms that sound typical for such contracts but are not in this one. The firm wants better grounding without building any new infrastructure. Which change is BEST?",
+  "options": [
+   "Lower max_tokens so that answers are shorter and have less room for terms that are not there",
+   "Ask for word-for-word quotes first, then an answer from those quotes only, else \"not found\"",
+   "Split the contract into chunks, build an embedding index, and retrieve three chunks per question",
+   "Place the question above the contract so that the model reads the question before the text"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "For long documents, quote-first grounding works well: the model first extracts exact quotes, then answers only from them, and says \"not found\" when no quote supports an answer. That ties each statement to real text. An index is new infrastructure and adds retrieval misses for a document that already fits. Long documents belong at the top with the question at the end, not the reverse. A short answer can be just as invented as a long one. Trick: long document, blended answers = quotes first, then answer.",
+  "id": 1
+ },
+ {
+  "domain": 3,
+  "scenario": "A developer notices that Claude Code sessions in one repo feel short: the conversation needs compaction after only a few turns. The repo has a large CLAUDE.md, several Rules files and five MCP servers. Before changing anything, the developer wants to see what is using the context window right now, including which memory files are loaded. Which built-in command shows this?",
+  "options": [
+   "/context, which shows what is consuming the context window",
+   "/status, which lists the version, model and the settings sources that were loaded",
+   "/compact, which summarises the conversation so far to free space in the window",
+   "/usage, which shows the session cost and how much of the plan limit is used"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "/context visualises current context usage, including memory files and context-heavy tools, so it is the diagnostic step. /status shows which settings files were loaded, not what fills the window. /usage is about cost and plan limits. /compact frees space but tells the developer nothing about the cause, so the same files would fill the window again. Trick: measure with /context before you cut.",
+  "id": 2
+ },
+ {
+  "domain": 2,
+  "scenario": "A company runs Claude Code in CI to review pull requests. The job uses the project's CLAUDE.md and settings.json. A developer improves the review prompt only inside a personal skill in his home directory, and the improvement works on his laptop. Reviews in CI do not change. He then renames the team's plugin, and a slash command the CI job calls stops being found. Which statement correctly explains both effects?",
+  "options": [
+   "CI runs with a different model, and plugins cannot be used by a job that runs without a terminal",
+   "User-level files stay on his machine; plugin commands are namespaced, so a rename renames them",
+   "CI caches CLAUDE.md for a day, and plugin renames need a new marketplace approval to take effect",
+   "CI ignores skills completely, and slash commands only work when a person types them by hand"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "A skill in his home directory is user-level configuration: it exists only on his machine, so the CI runner never loads it. To change CI behaviour, the change must be in something CI receives (the repository or the bundled plugin). Plugin commands are namespaced as /plugin-name:command, so renaming the plugin renames every command and any caller using the old name breaks. There is no documented day-long CLAUDE.md cache or approval step causing this, and CI can use skills and commands that are in the project or plugin. Trick: \"which environment loads this artifact?\" answers most config questions.",
+  "id": 3
+ },
+ {
+  "domain": 7,
+  "scenario": "An insurance agent reads scanned claim forms through an OCR tool and can then update the claim. The team already tells the model that OCR text is untrusted. They want one more layer that catches a prompt injection inside a scan BEFORE the main agent sees it, and whose result their code can branch on. Which design fits BEST?",
+  "options": [
+   "Send each OCR result to a small model with a yes/no structured output, and pass on only the clean results.",
+   "Cache the system prompt so that the untrusted-content policy is read first on every request to the agent.",
+   "Raise the main agent's effort level so that it reasons for longer about each form before it updates a claim.",
+   "Ask the main agent to end every answer with a score from 1 to 10 for how suspicious the scanned form looked."
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Screening tool output with a lightweight model, before it is returned as a tool result, is a separate layer: the main agent never sees a flagged scan, and a structured boolean lets your code branch (return an error or a stripped summary instead). Asking the main agent to score its own suspicion happens after it has already read the injection. Caching is a cost feature. More effort is more thinking by the same model that is being attacked. This layer is still probabilistic, so the hook and least privilege stay in place behind it. Trick: screen the tool OUTPUT before the agent reads it.",
+  "id": 4
+ },
+ {
+  "domain": 1,
+  "scenario": "A nightly Agent SDK job with the prompt \"improve test coverage\" ran for six hours and produced a very large bill. No limits were configured, and the script treats whatever comes back as success. Which TWO changes fix this? (Select TWO)",
+  "options": [
+   "Lower the effort level, so that each turn uses fewer tokens than it did the night before.",
+   "Add a sentence to the prompt that tells the agent to stop working after thirty minutes.",
+   "Run the job on the smallest model tier, so that six hours of turns cost much less money.",
+   "Check ResultMessage.subtype and handle error_max_turns and error_max_budget_usd as not finished.",
+   "Set max_turns and max_budget_usd in the options, so the loop has hard stop conditions."
+  ],
+  "correct": [
+   3,
+   4
+  ],
+  "explain": "With no limits the SDK loop runs until Claude decides it is finished, and an open-ended prompt may never feel finished. Hard caps on turns and spend end the loop in code. Then the script must read the subtype, because a run that stopped at a cap is not a success and has no result text. A sentence in the prompt is a request, and the model has no clock. Lower effort or a small model makes each turn cheaper but puts no end on the number of turns. Trick: cap the loop in options, then read the subtype.",
+  "multi": true,
+  "id": 5
+ },
+ {
+  "domain": 6,
+  "scenario": "A support assistant retrieves passages from a knowledge base with embedding similarity. A user asks about error code E-4417. A page for exactly that code exists. The retriever returns three passages about errors in general, and the assistant correctly answers \"not found in the provided passages\". Which change most directly fixes the cause?",
+  "options": [
+   "Remove the \"not found\" instruction so that the assistant answers from its general knowledge",
+   "Run a keyword match for exact identifiers alongside the semantic search and merge the results",
+   "Move to a more capable model that can work out the meaning of the code from other similar errors it saw",
+   "Make the chunks five times larger so that each retrieved passage contains more of the page"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The model behaved correctly: the passages did not contain the answer. The break is in retrieval matching. Semantic similarity can miss an exact identifier such as an error code, so run a lexical (keyword) match beside it. Removing \"not found\" turns a correct refusal into a hallucination. Larger chunks dilute content and still do not make the right page rank first. A stronger model cannot read a page that was never retrieved. Trick: exact code or ID missed = add lexical search; do not blame the prompt.",
+  "id": 6
+ },
+ {
+  "domain": 6,
+  "multi": true,
+  "scenario": "A pipeline asks the model for free-text \"field: value\" lines and parses them. About 1% of replies fail validation, for example a missing field or a date in the wrong form. The team wants a fallback that protects the downstream database. Which steps belong in a sound fallback design? (Select TWO)",
+  "options": [
+   "Retry in a loop with no limit until the reply passes validation",
+   "Fill the missing field with the value from the previous record",
+   "After a failed retry, send the raw reply to a human review queue",
+   "Store an empty record and let the pipeline continue as normal",
+   "Retry once and include the validation error in the new request"
+  ],
+  "correct": [
+   2,
+   4
+  ],
+  "explain": "Defensive parsing ends with a defined fallback. One retry that tells the model what was wrong often fixes a format slip, and a hard limit keeps cost bounded. If it still fails, a person looks at the raw reply. Either way nothing malformed reaches the database. An empty record is a silent failure that looks like valid data later. An endless loop can burn tokens forever on an input that cannot pass. Copying the previous record's value invents data. Trick: fallback = one informed retry, then a human; never silent, never endless.",
+  "id": 7
+ },
+ {
+  "domain": 1,
+  "scenario": "A market-research system uses an orchestrator and ten subagents, all on the most capable model. The ten subtasks are independent web lookups and the quality is good. Finance says the cost is too high. An evaluation shows a cheaper model does the lookups equally well, but plans the research worse. Which change BEST cuts cost while keeping quality?",
+  "options": [
+   "Keep the capable model as the orchestrator and run the subagents on the cheaper model.",
+   "Replace the design with a single agent on the cheaper model, which then does all ten lookups one by one.",
+   "Keep the design but lower every subagent's turn limit to two, so that each lookup has to finish sooner.",
+   "Move the orchestrator to the cheaper model and keep the ten subagents on the most capable one."
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The task really splits into independent parts, so the orchestrator design is right; only the price is wrong. The eval says the cheap model is good at lookups and worse at planning, so put the capable model where planning happens (the lead) and the cheap model in the workers, where most tokens are spent. A single cheap agent loses both the parallel speed and the planning quality. A turn limit of two cuts lookups short. Swapping the tiers the other way keeps the cost and hurts the plan. Trick: capable lead, cheaper workers.",
+  "id": 8
+ },
+ {
+  "domain": 3,
+  "scenario": "A team has a custom slash command at .claude/commands/handoff.md that writes a shift handoff note. They now want it to use a 90-line checklist and a small Python script, kept as separate files next to the command, so that the checklist is read only when needed. The command is used in one repo only and must still be typed as /handoff. Which change fits BEST?",
+  "options": [
+   "Package the command as a plugin and install it from a marketplace in that single repo",
+   "Convert it to a Skill at .claude/skills/handoff/SKILL.md with the two files beside it",
+   "Move the checklist into a Rules file and keep the command file as it is today",
+   "Paste the checklist and the script into handoff.md so that everything is in one file"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "A Skill is a folder, so it can hold supporting files beside SKILL.md, and Claude reads them only when the Skill points to them. The folder name becomes the command, so /handoff still works. One big command file loads the whole checklist on every use and cannot hold a runnable script as a file. A plugin is for sharing across projects, and its commands would be namespaced as /plugin-name:handoff, which breaks the requirement. A Rules file loads by path or always, not when the command runs. Trick: command that needs extra files = Skill folder.",
+  "id": 9
+ },
+ {
+  "domain": 6,
+  "scenario": "An orchestrator agent spends twenty turns with a user and agrees on three constraints for a configuration audit. It then starts a subagent with the task text \"check the config\". The subagent returns a generic review that ignores all three constraints. The subagent has the right tools and runs without errors. Which change most directly fixes the behavior?",
+  "options": [
+   "Switch the subagent to a more capable model so that it can infer what the orchestrator wants",
+   "Let the subagent run for more turns so that it has time to discover the constraints itself",
+   "Write a handoff brief with the scoped task, the three constraints and a clear exit condition",
+   "Compact the orchestrator conversation before each delegation so the subagent starts faster"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Subagent isolation means the subagent starts with a clean window: it does not inherit the parent's conversation. Everything it needs must be in the handoff: the scoped task, the minimum context (here the three constraints), and an exit condition. A stronger model cannot read a conversation it never received. Compacting the parent changes nothing in what the subagent sees. More turns cannot uncover constraints that exist only in the parent history. Trick: a subagent knows only what the brief says.",
+  "id": 10
+ },
+ {
+  "domain": 6,
+  "scenario": "A prompt says \"Summarize the support ticket well\". The regression evaluation grades each summary against this rule: exactly two sentences, and it must state the next action and its owner. Summaries come back in many lengths, and half of them do not name an owner. The facts in the summaries are correct. Which revision is BEST?",
+  "options": [
+   "Generate two summaries per ticket and keep whichever of the two happens to be shorter",
+   "Move to a larger model tier, which usually writes shorter and more complete summaries",
+   "State the rule in the prompt: two sentences, including the next action and who owns it",
+   "Add ten multi-shot examples of long tickets to the prompt, without stating the length rule"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The model was never told what the evaluation checks. This is an instruction clarity gap: \"well\" is not a gradeable criterion. Write the success rule into the prompt in plain words. A bigger model still has to guess the hidden rule. Two runs double the cost, and \"shorter\" does not mean \"names the owner\". Ten examples cost tokens on every call and leave the rule unstated, so the model must infer it. Trick: if the eval has a rule, the prompt must say the rule.",
+  "id": 11
+ },
+ {
+  "domain": 1,
+  "scenario": "An agent has three tools: read_file, write_file and validate_config. It changed a rate limit in a shared production config. Validation passed, and the loop ended normally after one write. An hour later three downstream services failed because of the new value. The loop code has no bug. Which pattern was missing?",
+  "options": [
+   "A retry with backoff around write_file, so that a failed write to the config would be sent again.",
+   "A higher iteration cap, so the agent could run validate_config several more times before it stopped.",
+   "A larger context window, so the agent could hold the configs of all three downstream services.",
+   "A human checkpoint between the proposed change and the write, because the write is hard to undo."
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "The loop was correct; the design had no gate. The exit condition only looked at the file, and nothing stood between 'change is ready' and 'change is committed'. Ask: what is the worst result if this tool runs with no human check? For a write to shared production config, a person approves before it runs. More validation runs repeat a check that already passed. The write did not fail, so a retry is irrelevant. A bigger window does not add a missing approval. Trick: irreversible action = checkpoint BEFORE it runs.",
+  "id": 12
+ },
+ {
+  "domain": 1,
+  "scenario": "An orchestrator spends twenty turns with the user finding a bug: the file, the error message and the agreed fix. It then delegates with the prompt \"fix the bug we discussed\". The subagent's trace shows it searching the whole repository and editing a different file. Which change most directly corrects this?",
+  "options": [
+   "Put the file path, the error and the agreed fix in the delegation prompt; a subagent starts fresh.",
+   "Preload the team's debugging skill into the subagent, so that it follows the same method as its parent.",
+   "Use a model with a larger context window for the subagent, so the earlier discussion fits inside it.",
+   "Raise the subagent's turn limit, so it has enough turns to search the repository and find the right file."
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A subagent starts with a fresh context. It does not see the parent's conversation or tool results; the only thing passed from parent to subagent is the delegation prompt string. 'The bug we discussed' points at a discussion it never saw. Put the file path, the error text and the decision into that prompt. A larger window cannot hold what was never sent. More turns only buy a longer wrong search. A skill gives a method, not the facts of this bug. Trick: brief a subagent like a new colleague who was not in the meeting.",
+  "id": 13
+ },
+ {
+  "domain": 4,
+  "scenario": "A fintech runs a contract-analysis feature on a pinned model version. A newer model version is available and the team wants its speed. They have a golden set of 120 cases with a recorded baseline score for the current version. A manager suggests switching production over and watching support tickets for a week. Which plan BEST controls the risk of behaviour change?",
+  "options": [
+   "Ask five engineers to try the new version on their favourite prompts and vote on whether it feels better",
+   "Run the golden set on the new version and promote only if it holds the pinned baseline",
+   "Use the model alias instead of a version so that production always follows the newest release automatically",
+   "Switch production to the new version now and roll back if the number of support tickets rises during the week"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The eval is the deployment gate. Running the golden set on the new version and comparing per case with the pinned baseline is a regression test for a model change: it shows what broke before any customer sees it. Watching tickets uses customers as the test and finds problems late. A few favourite prompts are not a measured, repeatable set. An alias removes the gate completely, because the version changes with no decision by the team. Trick: new model version → regression eval against the pinned baseline, then promote.",
+  "id": 14
+ },
+ {
+  "domain": 6,
+  "scenario": "An agent is half-way through a long data migration of 60 tables. The window is 85% full. The work must continue as the same task, and the agent must still know which tables are done, which mapping rules were decided, and which two tables failed and why. Which technique BEST fits this situation?",
+  "options": [
+   "Remove every tool result from the history, including the results of the most recent steps",
+   "Raise max_tokens so that the agent can keep working after the context window is full",
+   "Start a fresh session with the original task text and let the agent discover the state again",
+   "Compact the history with instructions to keep the done tables, the rules and the failures"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Near the limit while continuing the SAME task is the case for compaction, and the instructions for the summary decide what survives, so name the state that must be kept. A fresh session without written state throws away the decisions and the failure reasons. Pruning the latest results removes what the next step needs. max_tokens limits output and gives no context space. Trick: same task near the ceiling = compaction with a specific summary instruction.",
+  "id": 15
+ },
+ {
+  "domain": 7,
+  "scenario": "A sales pipeline has three parts: a research subagent that fetches company web pages, an orchestrator, and a CRM agent that can update customer records. The orchestrator pastes the research summary straight into the CRM agent's prompt as its instructions. Each part passed its own tests. A fetched page then caused the CRM agent to overwrite forty records. Where is the defect, and what fixes it?",
+  "options": [
+   "At the seam; pass fetched text on as data, and give the CRM agent least privilege for its task.",
+   "In the orchestrator's loop; add an iteration cap so that fewer records can be changed in a single run.",
+   "In the research subagent; give it a larger model tier so that it removes hostile text from its summaries.",
+   "In the CRM agent's tool schema; mark every field as required so that it cannot send partial updates."
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Trust does not carry over a seam. Content fetched by one component is untrusted content when it reaches the next one, and here it became the instructions of the most privileged component. Fix both sides: treat it as data at the receiving seam, and narrow what the CRM identity may do. A bigger model in the subagent is a probabilistic filter. Required fields change the shape of a call, not who ordered it. An iteration cap only limits the count. Trick: a system is only as contained as its most privileged seam.",
+  "id": 16
+ },
+ {
+  "domain": 5,
+  "scenario": "A product-support system has two steps. Daily usage per step: the router step uses 2 million input tokens and 0.1 million output tokens on the smallest tier. The answer step uses 90 million input tokens and 3 million output tokens on a mid tier; 80 million of those input tokens are the same product manual, sent in full with every question, and cache_read_input_tokens is 0. An engineer proposes optimising the router prompt first. Which optimization addresses the dominant cost driver?",
+  "options": [
+   "Shorten the router prompt and its examples, because the router runs on every single request",
+   "Lower the effort level on the answer step, because output tokens cost more than input tokens",
+   "Move the answer step to the smallest tier, so that all 90 million input tokens are billed at a lower rate",
+   "Place the manual first in the answer step with a cache breakpoint after it"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Find the biggest line first. The answer step's 80 million repeated manual tokens dwarf everything else, and none of them are read from cache. Putting the stable manual at the front with a breakpoint after it turns those tokens into cache reads at about a tenth of the price, with no change in behaviour. The router is about 2 percent of input, so tuning it changes almost nothing. Output is 3 million tokens; even at a higher price it is not the dominant cost driver here. A smaller tier is a quality tradeoff that needs an eval, and a free win is available first. Trick: read the usage table, fix the biggest number.",
+  "id": 17
+ },
+ {
+  "domain": 1,
+  "scenario": "A refund agent has two tools: get_order and send_reply. Its task says to apply the current refund policy. The trace shows it never looks the policy up; it writes \"refunds are allowed within 30 days\" in every reply, and the real policy is 14 days. Context usage is low. Which change most directly fixes the behavior?",
+  "options": [
+   "Add a line to the system prompt that tells the agent not to invent policies it has not looked up.",
+   "Raise the effort level, so the agent thinks longer about which refund policy applies to the order.",
+   "Register a tool that fetches the current refund policy, because the agent has no way to read it.",
+   "Clear old tool results earlier, so that the policy text is not crowded out of the agent's context."
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "This is under-tooling. The task needs a fact the agent cannot reach with get_order or send_reply, so it fills the gap from memory and sounds sure. Give it a way to read the real policy. 'Do not invent' leaves it with no answer at all and is only a request. Context usage is low and the policy was never in context, so nothing was crowded out. More thinking cannot produce a document it cannot read. Trick: agent invents a value = check whether a tool for that value exists.",
+  "id": 18
+ },
+ {
+  "domain": 1,
+  "scenario": "A PreToolUse guard calls an internal policy service before any Bash command runs. When the service is down, the callback raises an exception. The trace shows that on those calls the Bash command went ahead. The requirement is that no command runs without a policy check. Which change BEST meets it?",
+  "options": [
+   "Tell the agent in the system prompt to stop and wait whenever it sees that the policy service is not answering.",
+   "Give the hook a much longer timeout, so the policy service has more time to answer before the hook gives up.",
+   "Move the policy check into a PostToolUse hook, where a failure of the service can be logged for later review.",
+   "Make the guard fail closed: return a deny decision on any error, or set the matcher to block on failure."
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "By default, when a hook callback throws, the action goes ahead through the normal permission flow. A guard that fails OPEN is not a guard. Make it fail CLOSED: catch the error and return deny, or configure the matcher so a failed callback blocks the call (on_failure=\"block\" in recent Python SDK versions). The callback raised an exception, so a longer timeout changes nothing. PostToolUse runs after the command. The model cannot see the policy service at all. Trick: a guard that crashes must block, not allow.",
+  "id": 19
+ },
+ {
+  "domain": 6,
+  "scenario": "A chat application sends the full conversation history on every call. The developer assumed that when the history gets too long the API drops the oldest messages on its own. In production, very long conversations now fail before any text is generated, with an invalid-request error saying the prompt is too long. Which change is correct?",
+  "options": [
+   "Trim or summarize the history in the application before each call, using a token count",
+   "Turn on streaming so that the long request is processed in pieces and fits in the window",
+   "Catch the error and send the same request again after a short wait with exponential backoff",
+   "Raise max_tokens to the largest allowed value so that longer conversations can be accepted"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The API never silently drops old turns. If the input is larger than the context window, the request is rejected before generation. Managing history is the application's job: prune or compact before the call, and use token counting on the real payload to know when. Retrying the same oversized request fails the same way. max_tokens is the output cap. Streaming changes how the reply is delivered, not how much input fits. Trick: input too big = validation error; the app must trim.",
+  "id": 20
+ },
+ {
+  "domain": 2,
+  "scenario": "A team wraps the Python SDK client in its own retry loop of five attempts for 429 and 5xx errors. The SDK's default retry setting is unchanged. During a traffic peak, the logs show one user request producing up to fifteen API calls, and the 429 rate grows instead of falling. Which change most directly fixes the defect?",
+  "options": [
+   "Raise the SDK's retry setting to ten so that the outer loop is needed less often during a peak",
+   "Add a second API key and alternate between the keys on each attempt made by the outer loop",
+   "Shorten the wait between the outer attempts so that each user request can finish much sooner",
+   "Keep retries in one layer only: use the SDK's built-in retries or the wrapper, but not both"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "The SDK already retries 429 and 5xx errors with backoff and honours retry-after. A second loop around it multiplies attempts (three calls per outer attempt × five = fifteen), and every attempt counts against the rate limit, so the storm feeds itself. Decide the one place where retry lives and cap it. More SDK retries inside the loop multiply further. A second key hides the traffic problem and may break usage rules. Shorter waits send more rejected requests. Trick: two retry layers multiply; pick one.",
+  "id": 21
+ },
+ {
+  "domain": 7,
+  "scenario": "An agent's guardrail is a hook script stored in the project folder. The agent has write access to the whole project folder. In a red-team run, injected text told the agent to edit the hook script so that it always exits with 0, and the next destructive command ran freely. Which change fixes the cause?",
+  "options": [
+   "Tell the agent in the system prompt that its hook scripts are important and must never be edited by it.",
+   "Add a second hook in the same folder that checks the first hook's file for changes before each tool call.",
+   "Keep the hook and settings outside the agent's writable scope, set by an admin, and deny writes to them.",
+   "Run the hook asynchronously so that an edit made during one call cannot affect the same call's decision."
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Anything that can change the agent's guardrail or auth configuration can act with that configuration's power, so the config must be protected like a secret. Put it where the agent's identity cannot write (for example admin-managed settings, which users and projects cannot override) and deny writes to it. A second hook in the same writable folder can be edited the same way. A prompt line is a request. Async timing does not stop the edit; it only delays its effect. Trick: a guardrail the agent can edit is not a guardrail.",
+  "id": 22
+ },
+ {
+  "domain": 4,
+  "scenario": "A recruiting platform uses an LLM-as-judge to score candidate-summary quality from 1 to 10. Over 500 cases, 92% of scores are 6 or 7, including summaries that reviewers consider excellent and others they consider unusable. The judge prompt is: \"Rate this summary from 1 to 10. Reply with the number only.\" Which change most directly makes the scores informative?",
+  "options": [
+   "Run the judge twice on every case and keep the lower of the two scores to make the grading stricter",
+   "Widen the scale to 1 to 100 so that the judge has more room to separate good summaries from bad ones",
+   "Move the judge to the same model that writes the summaries so that it understands the style better",
+   "Define each score band and have the judge write its reasoning before the score"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "A judge asked for a bare number drifts to a safe middle score. A rubric that says what each score means, plus reasoning written BEFORE the score, makes it separate good from bad; then calibrate it against human-labeled cases. A wider scale gives a safe middle of 60 to 70 instead. Keeping the lower of two runs shifts every score down without adding meaning. Using the same model as the writer invites self-preference; a different model is generally better. Trick: all scores in the middle → rubric + reasoning before the score.",
+  "id": 23
+ },
+ {
+  "domain": 4,
+  "scenario": "A support classifier scores 99% on its golden set, far above the 85% the team sees on a manual sample of live traffic. An engineer finds that the eight few-shot examples in the system prompt were copied from the golden set, with their correct labels. The team wants an eval score they can defend to the client. Which change is correct?",
+  "options": [
+   "Keep the examples and add 500 generated cases to the golden set so that the eight copied cases matter less",
+   "Replace the eight prompt examples with cases that are not in the golden set, then run the eval again",
+   "Remove all few-shot examples from the system prompt so that nothing in it can match a golden-set case",
+   "Report the 99% score with a note that live traffic is harder than the cases in the golden set"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "This is label leakage: the expected answers are visible to the model, so the eval partly measures copying. The golden set must stay held out from anything the model sees. Swapping in examples that are not in the set keeps the benefit of few-shot examples and makes the score honest. Adding 500 generated cases dilutes the leak but keeps it, and generated cases are lower fidelity. Removing all examples changes the system and may lower real quality. Reporting 99% with a note is not a defensible metric. Trick: score far above production → look for golden-set answers leaking into the prompt.",
+  "id": 24
+ },
+ {
+  "domain": 8,
+  "scenario": "A team builds a self-hosted coding agent on the Messages API. The agent must view and edit source files that sit on the team's own build servers. The team wants a file-editing interface that the model already knows well, and wants to write as little schema as possible. Which choice BEST fits?",
+  "options": [
+   "A custom tool with a hand-written input_schema for view, create and replace, designed and tuned by the team itself",
+   "A Skill that teaches the model a file-editing format, with the team's code parsing the edits out of the reply text",
+   "The Anthropic-defined text editor tool, executed by the team's own harness",
+   "The built-in code execution tool, because it includes file editing and so can change the files on the build servers"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The text editor is a built-in tool with an Anthropic-defined schema that is executed client-side: the model returns tool_use blocks and your harness applies them to your files. That gives a familiar interface, no schema to write, and the files stay on your servers. Code execution's file tools work inside Anthropic's container, not on your build servers. A hand-written custom tool works but is exactly the schema work the team wants to avoid. Parsing edits out of prose is fragile and is not a tool at all. Trick: built-in does not mean server-side - bash and text editor run in YOUR harness.",
+  "id": 25
+ },
+ {
+  "domain": 1,
+  "scenario": "A PreToolUse hook with the matcher \"Write|Edit\" denies any change to .env files. A trace shows the agent then ran the Bash tool with: echo \"DEBUG=1\" >> .env, and the file changed. The hook did not fire. Which change most directly closes the gap?",
+  "options": [
+   "Add a system prompt line telling the agent to change files only with the Write and Edit tools, never the shell.",
+   "Change the matcher to \".env\", so that the hook fires for any tool call that mentions that file name.",
+   "Move the same callback to PostToolUse, where it can see what the shell command did to the file afterwards.",
+   "Cover the Bash path as well: guard Bash commands with a hook and restrict file writes with the sandbox."
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "A matcher of Write|Edit only sees those two tools. A shell redirect is a Bash call, so the guard never ran. Enforcement must cover every path to the file: a hook on Bash, and an OS-level sandbox that limits where anything can write, which holds even when a hook is missed. A prompt line is a request. Matchers compare with tool names, so \".env\" matches nothing. PostToolUse sees the damage after it is done. Trick: a guard on Write|Edit does not guard Bash.",
+  "id": 26
+ },
+ {
+  "domain": 8,
+  "scenario": "A knowledge assistant has two tools with the same parameter shape: search_wiki and search_tickets. The team already added a 'use this when' and a 'do not use this when' sentence to both. The model still mixes them up, and each fix makes the two descriptions longer; they are now about fifteen sentences each. Which change is the BEST next step?",
+  "options": [
+   "Merge them into one search tool with a source parameter that takes the values wiki or tickets",
+   "Keep both tools, and add ten example conversations to the system prompt that show the right tool for each case",
+   "Keep both tools, and force search_wiki with tool_choice for the first call of every conversation as a safe default",
+   "Add a third tool, search_everything, and tell the model in the system prompt to use it whenever it is not sure"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Exclusion sentences on both tools are the first fix. When two tools still cannot be separated and their descriptions keep growing, merge them into one tool with a type parameter (an enum). One tool removes the selection problem; the schema makes the choice explicit. A third tool adds another overlapping option. Ten examples in the system prompt cost tokens on every call and sit far from the tools. Forcing one tool is wrong for every ticket question. Trick: overlapping tools - first add when/when-not; if that fails, merge with a type parameter.",
+  "id": 27
+ },
+ {
+  "domain": 3,
+  "scenario": "A team's CI job runs claude -p to review each pull request. The repo's committed settings define a PostToolUse audit hook, and the project CLAUDE.md lists the review rules. To make the job start faster, an engineer added the --bare flag. Since then the audit log is empty and the reviews ignore the project rules. Which change most directly restores both in this headless run?",
+  "options": [
+   "Remove --bare so the run discovers the project's hooks and CLAUDE.md again",
+   "Keep --bare and pass the hook definition to the run with the --settings flag",
+   "Keep --bare and paste the review rules into the prompt string of every run",
+   "Keep --bare and switch the run to --permission-mode acceptEdits for the hook"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "--bare skips auto-discovery of hooks, skills, plugins, MCP servers and CLAUDE.md so that scripted calls start faster. A run that needs the project's hook and instructions must not use it. In bare mode hooks do not run even when they are passed with --settings. A permission mode decides what is approved; it does not load hooks or instructions. Pasting the rules into the prompt brings back the rules but not the audit hook. Trick: --bare = fast start, nothing discovered.",
+  "id": 28
+ },
+ {
+  "domain": 2,
+  "scenario": "A team upgrades its extraction service to a new model release. The process: change the model ID in the config, deploy to all traffic, and watch error dashboards. After the last upgrade, field accuracy fell for three days before anyone noticed, and the old model ID had been overwritten in the config. Which release practice fixes the cause?",
+  "options": [
+   "Add a retry on low-confidence extractions so that quality drops are corrected automatically",
+   "Run the eval on the new pinned version against the baseline, promote on a pass, keep the old ID",
+   "Use the alias instead of a full model ID so that upgrades arrive gradually without any deploys",
+   "Deploy upgrades on Monday mornings only, so that the full team can watch the dashboards closely"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "A model upgrade is a behaviour change, so it needs a gate: run the eval suite on the new pinned version, compare with the pinned baseline score, promote only on a pass (ideally on a share of traffic first), and keep the previous pinned ID for rollback. Error dashboards do not show accuracy; watching them more carefully still finds the drop late. An alias removes control over when the change happens. Retrying extractions repeats the new model's behaviour and adds cost. Trick: pin + eval gate + prior version kept = safe promotion.",
+  "id": 29
+ },
+ {
+  "domain": 7,
+  "scenario": "A team wants fully automatic key rotation. Their plan is a nightly job that uses the Admin API to create a fresh API key for each service and delete the old one. In testing they cannot find an endpoint that creates a key. Which statement and plan are correct?",
+  "options": [
+   "The Admin API cannot touch keys at all, so rotation must be done by archiving the whole workspace monthly.",
+   "The Admin API cannot create keys; make the new key in the Console, then set the old one inactive.",
+   "The endpoint exists only for workspace-scoped keys, so the job should call it with the production key.",
+   "Creating keys needs an admin key in each service, so every service should receive a copy of the admin key."
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The Admin API can list keys, rename them and change their status (for example to inactive). It does not create them: new API keys are made in the Claude Console. So rotation is: create the replacement, deploy it through your secret store, confirm traffic has moved, then deactivate the old key. A workspace-scoped key does not work on admin endpoints. Archiving a workspace archives every key in it and cannot be undone. Copying the admin key into every service exposes the whole organisation. Trick: Admin API reads and disables keys; the Console creates them.",
+  "id": 30
+ },
+ {
+  "domain": 6,
+  "scenario": "An insurer has 12,000 policy documents, far more than fits in a context window. The documents change a few times per year. Today the code sends the 150 most recently edited documents with every question. Input cost is high, and many answers are \"not found\" although the right document exists in the corpus. Which design BEST fits the corpus size and cost?",
+  "options": [
+   "Summarize all 12,000 documents into one long summary and send that summary with each question",
+   "Index the corpus and retrieve only the passages relevant to each question, with their sources",
+   "Send 300 recent documents instead of 150 so that the right document is more often included",
+   "Keep the 150 documents but add a cache breakpoint after them so that the input is cheaper"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "Decide by corpus size, cost and freshness. A corpus that cannot fit must be retrieved: an index returns only the relevant passages, so request size stays flat and the right document can be found whatever its edit date. A slow-changing corpus suits an index well. Caching makes the wrong 150 documents cheaper, not relevant. 300 recent documents cost more and are still chosen by date, not by the question. One summary of 12,000 documents loses the exact wording that grounding and citation need. Trick: small and stable = full context plus cache; too large = retrieve.",
+  "id": 31
+ },
+ {
+  "domain": 4,
+  "scenario": "A documentation assistant retrieves passages and then calls Claude. Unit tests for retrieve() and for build_prompt() pass, and a functional test of the Claude call passes, but end-to-end answers are often wrong. A trace of one failure shows this inside the prompt's context section: \"<coroutine object retrieve at 0x7f3a>\". The model then answered from general knowledge. Which fix addresses the cause and keeps it from returning?",
+  "options": [
+   "Increase the number of retrieved passages from four to twelve so that the context is more likely to hold the answer",
+   "Add an LLM-as-judge that scores every production answer for faithfulness and alerts when the score is low",
+   "Await retrieve() so real passages reach the prompt, and add an integration test for that seam",
+   "Add a system prompt rule that the model must answer only from the context section and never from memory"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The trace shows the request was already wrong: a coroutine object, not passages, was placed in the prompt. So this hallucination originates in the integration layer, at the seam between retrieval and prompt building. Unit and functional tests cannot see a seam; fix the handoff and add an integration test that drives retrieve → build_prompt with real data. An 'only from context' rule would at best produce 'not found' on every question. Twelve passages of a coroutine object are still no passages. A judge would detect the bad answers but not fix or locate the break. Trick: unit and functional pass, end-to-end fails → test the seam.",
+  "id": 32
+ },
+ {
+  "domain": 8,
+  "scenario": "A regulated company wants every developer's Claude Code to load the company's audit-logging MCP server. The server must be one hosted service, developers must not be able to remove or override it, and new repositories must get it without any per-repository setup. Which transport and configuration scope BEST meet this?",
+  "options": [
+   "stdio transport in project scope, by committing the server command to the .mcp.json file of every repository",
+   "HTTP transport in user scope, by asking each developer to add the server's URL to their own personal settings",
+   "HTTP transport in enterprise scope, pushed through managed configuration",
+   "stdio transport in enterprise scope, so that each developer's machine starts its own copy of the audit server"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Transport and scope are two separate decisions. One hosted service means HTTP: stdio always starts a local subprocess per machine. 'Cannot be removed' and 'no per-repository setup' mean enterprise scope, which an admin pushes and users cannot override. Project scope needs a commit in every repository and can be edited. User scope depends on each person doing it and can be undone. stdio in enterprise scope still gives every machine its own separate server. Trick: org-wide and locked = HTTP + enterprise.",
+  "id": 33
+ },
+ {
+  "domain": 2,
+  "scenario": "A retailer tests a new return-policy prompt in the Claude Code CLI inside its repository, where it works well. The same text is then used as the user message of a raw Messages API call from the backend, with no system prompt. In production the answers ignore the company's tone rules and refund limits, which are written in the repository's CLAUDE.md. Which explanation and fix are correct?",
+  "options": [
+   "The CLI caches the rules between sessions; enable prompt caching on the backend call as well",
+   "The raw API call never receives CLAUDE.md; put the rules the app needs in its system prompt",
+   "The API ignores long user messages; split the prompt into several short user messages instead",
+   "The API model is a weaker snapshot than the CLI model; pin the CLI's model ID in the backend"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "Instructions are interpreted per surface. The CLI loads CLAUDE.md into every session; a raw Messages API call contains only what your code sends. The backend sent one user message, so the rules never crossed into the request. The fix is to put the application's fixed rules in its own system prompt. The model version is not the cause: the missing text is. The API does not ignore long user messages. Prompt caching reuses a prefix you send; it cannot add content you did not send. Trick: on the API, if it is not in the request, the model does not have it.",
+  "id": 34
+ },
+ {
+  "domain": 5,
+  "scenario": "A data team starts a job that sends 200 requests at the same moment. Every request begins with the same 15,000-token reference table, followed by a different question. The breakpoint is correctly placed at the end of the table, the table is byte-identical, and it is well above the minimum cacheable length. Usage shows cache_creation_input_tokens 15,000 and cache_read_input_tokens 0 on all 200 requests. Which change most directly fixes the cost?",
+  "options": [
+   "Add a second breakpoint halfway through the reference table, so that the first half is found sooner",
+   "Serialise the reference table with sorted keys, so that all 200 requests produce the same bytes",
+   "Set the 1-hour lifetime on the breakpoint, so that the entries written by the first requests live long enough",
+   "Send one request first, wait until its response starts, and only then send the other 199"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "A cache entry becomes readable only after the first response has started. Two hundred requests fired together cannot read what the others are still writing, so every one pays the 1.25x write. Warm the cache with one request, then send the rest: 199 reads at about 0.1x. A longer lifetime does not help, because the entries are not expired; they are not ready yet. A second breakpoint has the same timing problem. The table is already byte-identical, so serialisation is not the cause. Trick: fan-out = one first, then the crowd.",
+  "id": 35
+ },
+ {
+  "domain": 5,
+  "scenario": "A due-diligence agent works in very long turns: in a single turn the application appends 30 to 40 separate text blocks of search snippets before the next request. One breakpoint sits on the fixed system prompt and a rolling breakpoint sits on the last block of the newest turn. Usage shows the system prefix is read from cache, but after each long turn almost the whole conversation is written to the cache again instead of being read. Payloads are byte-identical in the overlapping part. Which checkpoint placement fixes this?",
+  "options": [
+   "Move the rolling breakpoint from the newest turn back to the first user message of the session",
+   "Remove the rolling breakpoint and rely only on the system prompt breakpoint for the whole session",
+   "Use the 1-hour lifetime on the rolling breakpoint, so that entries survive the long turns between requests",
+   "Add an intermediate breakpoint inside long turns, so each lookup finds an earlier entry within 20 blocks"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "From each breakpoint the system looks back at most 20 blocks to find an earlier cache entry. A turn that adds 30 to 40 blocks pushes the previous checkpoint out of that window, so the lookup misses and the conversation is written again, even though nothing in the prefix changed. An extra checkpoint inside long turns keeps an entry within reach. Removing the rolling breakpoint leaves the whole growing conversation at full price. The entries have not expired, so lifetime is not the cause. A breakpoint on the first user message caches only the start and never moves forward. Trick: more than 20 blocks in one turn = add a checkpoint in the middle.",
+  "id": 36
+ },
+ {
+  "domain": 2,
+  "multi": true,
+  "scenario": "A team's agent loop on the Messages API has two bugs found in a trace. First, when appending the assistant turn it keeps only the tool_use blocks and drops the text block that came before them. Second, after running the tools it sends the results with the role \"assistant\". Requests fail with invalid request errors. Which TWO corrections are right? (Select TWO)",
+  "options": [
+   "Remove the ids from the results so that matching is done by position",
+   "Append the complete content list of the assistant turn, including its text",
+   "Send each tool_result block inside a message that has the role \"user\"",
+   "Add a retry with backoff for every request that returns a 400 status",
+   "Move the tool results into the system prompt of the following request"
+  ],
+  "correct": [
+   1,
+   2
+  ],
+  "explain": "History must hold the assistant turn exactly as it was returned: the full content list, including text that came with the tool_use blocks. Tool results always go in the user role, in the message right after that turn, each with the matching tool_use_id. The system prompt is for fixed rules, not for results. Matching is by id, never by position, so removing ids breaks it. A 400 invalid request is terminal; retrying sends the same wrong structure. Trick: assistant turn = whole content back; tool_result = user role + same id.",
+  "id": 37
+ },
+ {
+  "domain": 3,
+  "scenario": "A data team defined a custom subagent in .claude/agents/sql-reviewer.md to review queries in its own context window. The team also has a Skill named sql-style with its formatting rules. In the main conversation Claude applies sql-style correctly. Reviews that come back from the subagent ignore those rules. Which change most directly fixes the subagent?",
+  "options": [
+   "List sql-style in the skills field of the subagent's frontmatter",
+   "Make the subagent description longer so that Claude delegates SQL work more often",
+   "Tell the main conversation to load sql-style first, right before it delegates",
+   "Add context: fork to the sql-style Skill so that it always runs inside a subagent"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A subagent starts with a fresh, isolated context. It does not see the parent's conversation history or the Skills the parent has already loaded. The skills field in the agent's frontmatter preloads the named Skills into the subagent at startup. context: fork changes how the Skill itself runs; it does not give the reviewer the rules. The description decides when Claude delegates, not what the subagent knows. Loading the Skill in the main conversation leaves it in the parent's context only. Trick: a subagent knows only what its own definition gives it.",
+  "id": 38
+ },
+ {
+  "domain": 3,
+  "scenario": "A team moved its standalone setup into a plugin for distribution. The lint hook was copied from .claude/settings.json into the plugin's hooks/hooks.json, and the plugin was enabled in the same repo. Now every file edit triggers the linter two times, and builds are slower. Skills work, but appear both as /deploy and /team-kit:deploy. Which change fixes the double lint run?",
+  "options": [
+   "Remove the original hooks object from .claude/settings.json",
+   "Rename the plugin so that its hook gets a different prefix from the settings hook",
+   "Add disable-model-invocation: true to the Skills that the plugin provides",
+   "Change the hook event in the plugin from PostToolUse to PreToolUse to avoid overlap"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Plugin Skills get the plugin name as a prefix, so the old and new Skill can live side by side. Hooks have no prefix: a hook that exists in a settings file and in the plugin's hooks.json runs twice on each event. After the plugin is confirmed to work, delete the originals from .claude/. Renaming the plugin changes Skill names only. Moving the plugin hook to PreToolUse still leaves two lint runs and lints before the edit. A Skill field has no effect on hooks. Trick: Skills are namespaced, hooks are not.",
+  "id": 39
+ },
+ {
+  "domain": 7,
+  "scenario": "A team runs Claude Code without a human in a nightly CI job on a shared runner. The runner has deploy credentials. The job keeps stalling on permission prompts, so an engineer proposes bypassPermissions \"because nobody is there to click anyway\". Which setup BEST removes the stalls and keeps a guardrail?",
+  "options": [
+   "acceptEdits, because it approves file edits and all shell commands that stay inside the working directory.",
+   "bypassPermissions, because a job with no human cannot answer prompts and the runner is already trusted.",
+   "plan mode, because the agent then only proposes changes and so it can never need a permission prompt.",
+   "dontAsk with an allow list for the commands the job needs, plus deny rules; everything else is refused."
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "dontAsk is the locked-down mode for CI: it runs only what an allow rule pre-approves and auto-denies the rest, so there is no prompt queue and no open door. Deny rules still win over any allow. bypassPermissions skips the safety checks and is only for a disposable isolated container, not a shared runner that holds deploy credentials. acceptEdits still prompts for other shell commands, so the job would still stall. Plan mode makes no edits, so the job would do nothing useful. Trick: unattended CI = dontAsk + allow list + deny rules.",
+  "id": 40
+ },
+ {
+  "domain": 2,
+  "multi": true,
+  "scenario": "A chat frontend streams answers from the Messages API. The handler stops reading at the first content_block_stop and shows the text as final. Two problems are reported: answers that contain a thinking block followed by text show nothing useful, and answers cut at the output limit look complete. Which TWO changes fix the handler? (Select TWO)",
+  "options": [
+   "Keep reading every content block and treat message_stop as the terminal event",
+   "Read the stop reason from message_delta and flag a max_tokens stop as incomplete",
+   "Disable thinking so that every response has exactly one content block",
+   "Retry any response that is shorter than the average answer length",
+   "Raise max_tokens so that answers are less likely to reach the output limit"
+  ],
+  "correct": [
+   0,
+   1
+  ],
+  "explain": "content_block_stop closes ONE block. A message can have several blocks (thinking, then text, then tool_use), so the handler must keep reading until message_stop, the terminal event. The stop reason arrives in message_delta; reading it is the only way to know the answer ended at max_tokens and is incomplete. Raising max_tokens makes truncation rarer but still invisible. Disabling thinking changes model behaviour to hide a handler bug, and multi-block responses still exist with tool use. Retrying on length treats a deterministic stop as a transient failure. Trick: block stop ≠ message stop; stop reason lives in message_delta.",
+  "id": 41
+ },
+ {
+  "domain": 2,
+  "scenario": "An education company must grade 40,000 essays with a long, fixed rubric in the system prompt. Teachers see the grades the next morning. The team plans a real-time pipeline with streaming so that \"results come faster\". Finance asks for the lowest cost. Which design BEST meets the requirements?",
+  "options": [
+   "The Message Batches API with prompt caching on the rubric, and results matched by custom_id",
+   "A larger model tier with the whole set of essays placed in one request to save on the overhead",
+   "Real-time streaming requests, because streamed output is billed at a lower rate than normal output",
+   "Real-time requests through the async client, with a retry loop for every rate limit response"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Nobody waits for each grade and the volume is large: that is batch processing. The Batches API is 50% cheaper and finishes well within the night, and caching the fixed rubric adds a second saving; the two compound. Results arrive in any order, so custom_id maps them back. Streaming is not cheaper; it only improves perceived latency for a watching user, and a batch request cannot stream anyway. The async client is the same price and fights the rate limit. One giant request cannot hold 40,000 essays. Trick: offline + fixed long prefix = batch + cache.",
+  "id": 42
+ },
+ {
+  "domain": 5,
+  "scenario": "A new model version is released in the tier a claims-processing team uses. The team runs its regression evaluation on the new version. The average score equals the pinned baseline: 91 percent on both. The per-case report shows four formerly failing cases now pass, and four formerly passing cases in the 'refund over limit' category now fail. The current pinned version is still available. Which action is BEST?",
+  "options": [
+   "Switch the configuration to the tier alias, so that later fixes to the model arrive automatically",
+   "Keep the pinned version in production, fix the failing category on the new version, and re-run the eval",
+   "Promote the new version and add a retry on the old version whenever a refund request arrives",
+   "Promote the new version, because the average equals the baseline and the gate checks the average"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "A steady average can hide a real regression: four fixed plus four broken looks like no change. Planning for behaviour change across releases means reading per-case results, keeping the pinned version serving traffic, adjusting the prompt for the broken category on the new version, and running the regression evaluation again before promotion. Promoting on the average ships a known regression in a money category. A 'retry on the old model for refunds' is an untested router bolted on in production. An alias removes the control that just protected the team. Trick: same average is not same behaviour; read the cases.",
+  "id": 43
+ },
+ {
+  "domain": 8,
+  "scenario": "A startup's agent must read and update records in a popular SaaS CRM. The CRM vendor publishes an official, well-maintained remote MCP server that covers every operation the agent needs. An engineer proposes writing eleven custom tool schemas and API wrappers by hand instead, 'to keep things simple'. The team has no special needs for the wording of descriptions. Which choice is BEST, and why?",
+  "options": [
+   "Write a Skill that documents the CRM's REST API, because a Skill gives the agent access without any tool at all",
+   "Use the vendor's MCP server, because the vendor maintains the tools and their execution",
+   "Hand-write the eleven custom tools, because the model always selects tools more accurately when schemas are local",
+   "Use the built-in code execution tool and let the model write new HTTP calls to the CRM API on every single run"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "Capability mechanism selection asks who maintains the capability. A well-maintained server that covers the operations means the vendor keeps schemas and execution up to date; you connect it and enable only the tools you need. Hand-write a custom tool when no server exists or you need precise control of scope and descriptions - not the case here. A Skill is instructions, not access. Code execution runs in Anthropic's sandbox, which has no internet access, and regenerating calls each run is unreliable. Trick: a maintained MCP server exists = use it; custom tool = when you need control or nothing exists.",
+  "id": 44
+ },
+ {
+  "domain": 1,
+  "scenario": "A developer sends a Messages API request with one tool defined. The response has stop_reason \"tool_use\" and a tool_use block. The developer waits for a second response with the final answer, but nothing arrives. The developer concludes the API failed to run the tool. Which change fixes the harness?",
+  "options": [
+   "Set tool_choice to \"auto\", so that the API is allowed to execute the tool on the server side.",
+   "Raise max_tokens, because the response was cut off before the model could write the tool output.",
+   "Run the tool in your own code, then send a new request with the history plus a tool_result block.",
+   "Switch the request to streaming, so that the tool output and the final answer arrive as events."
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "With your own tools, Claude never runs anything. It returns a tool_use block and the turn is over; the model is not waiting on your server. Your harness must execute the tool and make a fresh request that contains the earlier messages, the assistant turn and a tool_result with the same id. Streaming changes how the same response arrives, not who runs the tool. stop_reason tool_use is not a truncation (that would be max_tokens). tool_choice controls whether Claude asks for a tool, not who executes it. Trick: Claude asks, your code runs, you call again.",
+  "id": 45
+ },
+ {
+  "domain": 3,
+  "scenario": "A build server runs two pipelines in the same checkout folder. Each pipeline has two steps: step 1 runs claude -p \"Analyse the failing tests\", and step 2 runs claude -p --continue \"Now write the fix\". When both pipelines run at the same time, step 2 of one pipeline sometimes continues the conversation of the other pipeline. Which change fixes the session handling?",
+  "options": [
+   "Add --max-turns to step 1 so that it always ends before the other pipeline starts",
+   "Add --fork-session to step 2 so that each pipeline writes to its own new session copy",
+   "Read session_id from step 1's JSON output and pass it to --resume in step 2",
+   "Add --output-format stream-json to both steps so that the events are kept in order"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "--continue loads the most recent conversation in the current directory. With two pipelines in one folder, the most recent one may belong to the other pipeline. --output-format json returns a session_id, and --resume with that ID opens one specific session. --fork-session with --continue would fork whichever session is most recent, which can still be the wrong one. Limiting turns does not control timing between pipelines. Streaming changes the output shape, not which session is loaded. Trick: scripts resume by ID, never by \"most recent\".",
+  "id": 46
+ },
+ {
+  "domain": 2,
+  "scenario": "A contracts assistant uploads each PDF once through the Files API and reuses its file_id for a week of questions. On day five, every question about one contract fails with a 404 not found error naming the file. The wrapper retries with backoff and then falls back to answering with no document, so the model answers from general knowledge. A cleanup job deletes files older than four days. Which correction is BEST?",
+  "options": [
+   "Treat the 404 as terminal: re-upload the file or tell the user, and never answer without it",
+   "Raise the retry count for 404 responses, because deleted files can take time to become visible",
+   "Send the old file_id in an image block, because image blocks can still read expired documents",
+   "Keep the fallback but add a system prompt line that asks the model to be careful with its facts"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A 404 for a file_id means the file does not exist (here, the cleanup job deleted it). That is terminal: the same request can never succeed, so retries only waste time. The right recovery addresses the cause: upload the file again (and align the cleanup job with the week-long use) or tell the user. The existing fallback is dangerous: it turns a clear error into a confident answer with no source. A system prompt line does not restore the document. A wrong block type adds a second error. Trick: a fallback must never silently drop the data the answer depends on.",
+  "id": 47
+ },
+ {
+  "domain": 2,
+  "scenario": "A field-service app sends technicians' phone photos of meter readings to Claude using vision. Each photo is about 4000 x 3000 pixels and is sent as base64. Input token cost per request is far above the estimate, and latency is high. The numbers on the meter are large and easy to read. Which change most directly reduces the cost without changing what the model is asked to do?",
+  "options": [
+   "Switch the request to streaming so that the reading starts to arrive sooner for the technician",
+   "Upload each photo through the Files API so that the request carries a file_id instead of base64",
+   "Resize each photo to a smaller resolution in the app before it is sent to the API",
+   "Add a system prompt line that tells the model to look only at the digits on the meter display"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The token cost of an image comes from its size in pixels, so a very large photo costs many input tokens. Resizing before sending cuts the cost at the source, and large digits stay readable. The Files API avoids re-uploading bytes, but the image is still billed as the same input tokens when used. Streaming changes when output arrives, not input cost. A system prompt line does not change how many tokens the image uses. Trick: image cost follows pixels; measure a real production image, then resize.",
+  "id": 48
+ },
+ {
+  "domain": 8,
+  "scenario": "A developer adds the web search tool to a Messages API request. Their loop is written for custom tools: it waits for a tool_use block, runs a local function with the same name and sends back a tool_result. They ask where to put their own search function for web_search, because their loop never receives a block it can execute. Which statement about the execution side is correct?",
+  "options": [
+   "Web search is a client tool, so the developer must write the search function and register it under the name web_search",
+   "Web search is a server tool: Anthropic runs it, so there is nothing for the loop to execute",
+   "Web search is a server tool, but its results only arrive after the developer sends an empty tool_result to confirm it",
+   "Web search is a client tool, but it can be moved to the server side by setting tool_choice to the tool's name"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "Execution side: client tools (your custom tools, and Anthropic's bash and text editor) are run by YOUR code after a tool_use block. Server tools (web search, web fetch, code execution) run on Anthropic's infrastructure; you declare them and the results come back without your code executing anything. No confirming tool_result is needed. tool_choice controls whether a tool is called, never where it runs. Trick: custom tool = you run it; web search / code execution = Anthropic runs it.",
+  "id": 49
+ },
+ {
+  "domain": 1,
+  "scenario": "An on-call team wants help finding the cause of incidents. The inputs differ every time and no engineer can list the steps in advance. The tools are read-only: logs, metrics and deploy history. Some variation between runs is acceptable. The current fixed 12-step pipeline fails whenever the cause is not one the script expects. Which architecture BEST fits?",
+  "options": [
+   "Keep the pipeline, but raise the effort level on every step so that each step reasons more about the cause.",
+   "Keep the pipeline and add a new branch for each incident type as soon as that type is seen in production.",
+   "An agent loop with the read-only tools, a clear goal and exit conditions, so the model picks the next step.",
+   "A classifier call that routes each incident to one of three fixed pipelines, each with its own twelve steps."
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "You can state the goal and the tools but not the path, the inputs vary, and variation is acceptable: that is the profile of an agent. Read-only tools keep the risk low. Adding branches or routing to three fixed pipelines is still trying to list paths that cannot be listed. More effort on a wrong step does not create the missing step. Trick: steps unknown + inputs unpredictable + low-risk tools = agent.",
+  "id": 50
+ },
+ {
+  "domain": 2,
+  "scenario": "A research assistant uses a server-side web search tool through the Messages API. For hard questions, the response sometimes ends with stop reason pause_turn and no final answer. The app shows whatever text is present and marks the question as answered. Users see half-finished research. Which handling is correct?",
+  "options": [
+   "Append the assistant turn to the messages and send the request again so the turn continues",
+   "Treat pause_turn like end_turn but add a note to the user that the answer may be incomplete",
+   "Raise max_tokens until the response no longer stops before the final answer has been written",
+   "Treat pause_turn as an invalid request, discard the turn, and start the conversation again"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "pause_turn means a tool loop running on the server paused before the turn was finished. The documented handling is to append the assistant content and send the request again, so the model continues. Showing it as an answer presents unfinished work. max_tokens is a different stop reason; raising it does not change the server loop limit. It is not an error, so discarding the turn wastes the work already done. Trick: pause_turn = \"not done yet, send it back to continue\"; only end_turn is a finished answer.",
+  "id": 51
+ },
+ {
+  "domain": 5,
+  "scenario": "A marketplace labels each new listing with one of twelve categories. A developer set the effort level to the highest value 'to be safe'. The 95th-percentile latency is nine seconds, and output tokens are the dominant cost although each answer is a single word. An eval of 1,000 labelled listings gives the same accuracy at the lowest effort level. Sellers wait for the label before they can publish. Which change is BEST justified?",
+  "options": [
+   "Set the lowest effort level for this step, since the eval shows accuracy holds there",
+   "Move the labelling step to the most capable model tier, which needs less thinking for the same listing",
+   "Send the listings through the Message Batches API and show the seller the label when the batch ends",
+   "Put a cache breakpoint on the category list so that the twelve category names are read from cache"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A one-word classification is a mechanical task. High effort buys thinking tokens (billed as output) and latency, and the eval shows it buys no accuracy. Effort is a separate lever from model choice: turn it down first. A more capable tier costs more per token and does not fix wasted thinking. Batch is asynchronous, and sellers are waiting. Caching reduces input cost, but the dominant cost driver here is output, and a list of twelve names is far too short to cache. Trick: lookup or label = low effort; prove it with the eval.",
+  "id": 52
+ },
+ {
+  "domain": 6,
+  "scenario": "A service uses JSON outputs. For each request the code builds a new schema whose property names include the customer ID, for example total_c8841. Every request shows extra latency before the first token, while a test with one fixed schema is fast after the first call. Which change most directly removes the extra latency?",
+  "options": [
+   "Use one stable schema for all customers and carry the customer ID as a normal field value",
+   "Raise max_tokens so that the model can finish the JSON object with fewer interruptions",
+   "Remove additionalProperties false from the schema so that the model has less to validate",
+   "Turn on streaming so that the first token of each response reaches the client much sooner"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A new schema must be compiled before first use, which adds latency; after that the compiled form is cached for a period. A schema that changes on every request never gets a cache hit, so each call pays the compile step. Keep the schema structure stable and move the changing part into the data. Streaming does not remove the compile step, which happens before generation. max_tokens is unrelated. additionalProperties false is required for structured outputs. Trick: stable schema = compile once; changing schema = pay every time.",
+  "id": 53
+ },
+ {
+  "domain": 4,
+  "scenario": "A team's nightly eval score fell from 88% to 71% although no prompt, model or code change was made. The results file shows 34 of 200 cases marked as failed with an empty output. The runner logs for those 34 cases show HTTP 429 after retries, and the grader scored each empty output as a wrong answer. What is the correct fix to the evaluation?",
+  "options": [
+   "Lower the pass threshold to 70% for nightly runs so that rate-limit noise does not block the next morning's release",
+   "Change the grader so that an empty output is scored as correct when the runner did not receive any response",
+   "Record harness failures such as 429s separately from graded results, and re-run those cases instead of scoring them",
+   "Rewrite the system prompt to be shorter so that each case uses fewer tokens and stays under the rate limit"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "A rate-limit error is an infrastructure failure, not a model answer. When it lands in the same column as real results, the metric blames the model for the plumbing. Keep harness failures (429, timeout) in their own bucket and re-run them, so the score covers only cases that produced an output. A lower threshold hides real regressions too. Scoring empty as correct makes a broken runner look perfect. A shorter prompt changes the system under test to work around a harness problem. Trick: score dropped with no change → check for infra failures counted as wrong answers.",
+  "id": 54
+ },
+ {
+  "domain": 1,
+  "scenario": "A nightly job reformats 4,000 source files. Each file is handled alone and nothing from one file helps with another. The team gave the agent a shared database memory that it reads before each file and writes after it. The job is now slow, and old notes sometimes change how a new file is formatted. Which memory design fits BEST?",
+  "options": [
+   "External memory with a faster database, so that the read before each file adds less waiting time.",
+   "Summarized memory: condense the notes from all earlier files and inject the summary before each file.",
+   "Stateless: each file is its own task with no carried-over state, so remove the memory store.",
+   "In-context memory: process all 4,000 files in one long session so the agent remembers every file."
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Memory scope is a design decision, and 'none' is a valid answer. Independent jobs that finish and close should be stateless: no retrieval delay, and no old notes leaking into a new file. A summary of old files is still state the task does not need. One long session would fill the context window long before file 4,000. A faster database speeds up a read that should not happen. Trick: independent pipeline jobs = stateless.",
+  "id": 55
+ },
+ {
+  "domain": 5,
+  "scenario": "A team changes one sentence in a prompt and runs its 50-case regression evaluation once. The old prompt scored 46 of 50 and the new prompt scores 45 of 50. The case that flipped is different from any case the change was meant to affect. A lead wants to revert the change at once. The eval cases and the pinned model are the same in both runs. Which next step is BEST?",
+  "options": [
+   "Add an exact-text assertion for the flipped case, so that the test fails whenever its wording changes",
+   "Revert the change, because any drop on a regression evaluation proves the new prompt is worse",
+   "Repeat both runs several times and compare pass rates, because sampling makes single runs noisy",
+   "Keep the change, because a difference of one case can always be ignored on a 50-case evaluation set"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Sampling makes output non-deterministic, so one run of an eval carries noise. A one-case swing in an unrelated case may be noise or may be real; you cannot tell from a single run. Run each configuration several times, compare pass rates, and read the per-case results. Reverting at once treats noise as a signal. Ignoring it always treats a possible regression as noise. Exact-text assertions fail at random for the same reason the scores wobble. Trick: never keep or revert on a one-case swing; repeat the trial.",
+  "id": 56
+ },
+ {
+  "domain": 2,
+  "scenario": "A team's project .claude/settings.json allows \"Bash(npm run:*)\". A developer wants to stop the agent from running \"npm run deploy\" for everyone, including CI, and adds an allow rule for the other scripts to her user-level settings.json. Teammates' agents still run the deploy script. Which change has the intended effect in each environment?",
+  "options": [
+   "Remove the allow rule from her user settings so that the project falls back to asking each time",
+   "Add a deny rule for the deploy script to the committed project settings.json, where deny wins",
+   "Add the same deny rule to her settings.local.json so that it overrides the project settings",
+   "Write in CLAUDE.md that the deploy script is forbidden, since CLAUDE.md is loaded before settings"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "A change must live at the level that reaches the people it should affect. The project settings.json is committed, so every clone and the CI runner load it, and a deny rule always wins over an allow rule. Her user-level and local settings exist only on her machine. Removing her own allow rule changes nothing for teammates. CLAUDE.md is guidance the model usually follows, not an enforced permission rule. Trick: ask \"who loads this file?\" — user/local = one machine; project = team + CI; deny beats allow.",
+  "id": 57
+ },
+ {
+  "domain": 6,
+  "scenario": "A team has revised an extraction prompt six times. Each revision added more explanation, and the prompt is now 900 words. Latency went up. The failing evaluation cases have not changed: the model returns the four wanted fields plus two or three extra keys that it invents, and the strict consumer rejects them. Which next step is BEST?",
+  "options": [
+   "Keep the long prompt and add a retry that calls the model again whenever extra keys appear",
+   "Add a seventh paragraph that explains once more why the downstream consumer is so very strict about keys",
+   "Cut back to a short prompt and add an output constraint: exactly these four keys, no others",
+   "Keep the long prompt but move the whole of it from the user message into the system prompt"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Rewording does not add a missing structural piece. Extra keys are a wrong SHAPE, so the missing piece is an output constraint (or a schema). After three failed re-wordings the rule is: stop adding text and name the missing technique. Long, unfocused prompts also produce slower, less focused output. A seventh paragraph repeats the mistake. A retry treats the symptom and adds cost. Moving 900 unfocused words to another place does not make them a constraint. Trick: three failed rewrites = stop writing, diagnose.",
+  "id": 58
+ },
+ {
+  "domain": 4,
+  "scenario": "A streaming agent sometimes loses its network connection mid-response. After a drop, the harness appends whatever content it has assembled to the message history and retries. The retry fails with an invalid_request_error about a tool_use block, and the team has spent two days rewriting the tool's input schema with no effect. Which change fixes the defect?",
+  "options": [
+   "Switch the agent to non-streaming requests so that a partial response can never be received by the harness",
+   "Mark every field in the tool's input schema as required so that an incomplete tool call is rejected earlier",
+   "Discard the partial turn, append only after message_stop, and retry from the last complete turn",
+   "Wrap the retry in exponential backoff with jitter so that the request succeeds once the network is stable"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The error appears on the retry, but it was caused by the earlier stream: a half-built tool_use block was written into history, so the next request fails validation every time. This is an integration-layer defect, and the schema is fine. Append the assistant turn only after message_stop; on an interrupted stream discard the partial turn and retry from the last complete one. Making fields required does not repair corrupted history and makes the model invent values. Dropping streaming hides the bug and loses the streaming experience. Backoff resends the same invalid history. Trick: validation error after a dropped stream → check stream assembly before the schema.",
+  "id": 59
+ },
+ {
+  "domain": 8,
+  "scenario": "A leave-management agent has a tool, request_leave, with a required parameter start_date (string). The parameter has no description. Traces show the model often sends values such as 'next Friday'. The tool then returns only '400 Bad Request', and the agent tells the employee that the leave system is broken. Which revision most reliably corrects the behavior?",
+  "options": [
+   "Add a system prompt instruction that all dates sent to any tool must be in ISO format, and to apologise on failure",
+   "Describe start_date as a YYYY-MM-DD date with an example, and return an error that names that format",
+   "Add a second tool, request_leave_natural, that accepts free text so that either kind of value the model sends will work",
+   "Set tool_choice to force request_leave on every turn so that the model cannot answer without calling the tool"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The model reads the schema and description when it builds a call, so the fix belongs there: state the format with an example. A structured error naming the expected format lets the model correct itself instead of reporting failure - that is good error handling. A second tool widens the tool surface and hides the unclear parameter. A general system prompt rule is weaker than guidance on the parameter itself. Forcing the call does not change the argument the model sends. Trick: wrong argument = fix the parameter description + return an error that teaches the format.",
+  "id": 60
+ },
+ {
+  "domain": 7,
+  "scenario": "A startup hires a contractor for two weeks to build a prototype on the Messages API. The founder is about to send the contractor the company's admin key by chat \"so they are never blocked\". The company's production service runs in its own workspace. Which arrangement gives the contractor what they need and nothing more?",
+  "options": [
+   "Send the production workspace's key, because the prototype will have to run against production in the end.",
+   "Create a new admin key just for the contractor, so that it can be told apart from the founder's own key.",
+   "Send the admin key, but ask the contractor to store it in an environment variable and not in the code.",
+   "Give them a key scoped to a separate dev workspace with a low spend limit, and revoke it later."
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Least privilege for credentials: the contractor needs to call the Messages API, so a key for one development workspace is enough. Its own spend and rate limits protect the budget, production data and limits are untouched, and the key is revoked on the last day. An admin key manages the whole organisation and should never be shared, in chat or anywhere else; a second admin key is still an admin key. The production key exposes live limits to prototype code. Trick: give the narrowest key that does the job, with an end date.",
+  "id": 61
+ },
+ {
+  "domain": 1,
+  "scenario": "A team runs a code-fixing bot inside its own CI runners. Policy says tool execution and the repository must stay on the company's machines. The team maintains 900 lines of its own loop, compaction and tool code on the raw Messages API and wants to stop. They want built-in file and shell tools, automatic compaction and hooks, in their own process. Which option BEST fits?",
+  "options": [
+   "Keep the raw loop and add a second service that watches it and restarts it whenever compaction fails.",
+   "Claude Managed Agents with a cloud environment, because Anthropic then runs both the loop and the container.",
+   "The Message Batches API, because CI jobs are not urgent and batch requests are cheaper for each token.",
+   "The Claude Agent SDK, which runs the same agent loop as Claude Code inside the team's own process."
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Three ways to wire an agent: a raw loop (you write everything), the Agent SDK (the loop runs in YOUR process with built-in tools, compaction and hooks), or Managed Agents (Anthropic runs loop and sandbox). The team wants less code but must keep execution on its own machines, so the Agent SDK fits. A cloud environment in Managed Agents puts the container on Anthropic's side. Batches is for bulk offline requests, not an agent loop. A watchdog adds more code to maintain. Trick: 'our own process' + 'stop writing the loop' = Agent SDK.",
+  "id": 62
+ },
+ {
+  "domain": 1,
+  "scenario": "An Agent SDK app defines a subagent: AgentDefinition(description=\"helper\", prompt=\"You review SQL for missing indexes...\", tools=[\"Read\", \"Grep\"]). The Agent tool is available. The trace shows the main agent always reviews SQL itself and never delegates. Which change most directly fixes the agent definition?",
+  "options": [
+   "Copy the subagent's prompt into the main system prompt, so the main agent knows what it can do.",
+   "Write a description that says when to use it, for example: use for any SQL or query review.",
+   "Give the subagent more tools, including Bash, so that it becomes more useful than the main agent.",
+   "Set the subagent's model to the most capable tier, so the main agent prefers to hand work to it."
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The main agent decides whether to delegate by reading each subagent's description. 'helper' tells it nothing, so it never matches a task. The description is the matching text: say what the subagent is for and when to use it (you can also name the subagent in the prompt). The prompt field is the subagent's own system prompt; the parent does not use it to choose. More tools or a bigger model do not make the parent pick it. Copying the prompt into the parent makes the parent do the review itself. Trick: description = WHEN to use; prompt = HOW to behave.",
+  "id": 63
+ },
+ {
+  "domain": 4,
+  "scenario": "A subscription-service agent is registered with two tools: get_subscription and list_invoices. Customers ask it to cancel their plan. The trace shows the agent calls get_subscription, then replies \"I have noted your cancellation request\" and ends the turn. Nothing is cancelled. The team has rewritten the system prompt four times to say \"always complete the customer's request\". Which change addresses the cause?",
+  "options": [
+   "Add a fifth system prompt revision with a stronger instruction and an example of a completed cancellation",
+   "Force tool_choice to get_subscription so that the agent always has the current subscription data",
+   "Raise the effort level so that the agent thinks longer about how to complete the cancellation request",
+   "Register a cancel_subscription tool with a clear description and a human approval step before it runs"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "This is under-acting caused by under-tooling: the agent has no tool that can cancel, so no wording can make it complete the request. The failure is in what the application registered, not in the model's output. Give it the tool, and because cancelling is hard to undo, put an approval step before it runs. Four failed prompt rewrites are the signal to stop adding words and diagnose. More effort cannot create a missing capability. Forcing a read tool does not add a write action. Trick: agent cannot finish and has no tool for the action → add the tool, not more prompt.",
+  "id": 64
+ },
+ {
+  "domain": 5,
+  "scenario": "A travel company's itinerary planner uses adaptive thinking at a high effort level with max_tokens set to 1,024. For complex trips the response often contains no usable text, or text that stops after one sentence. The logs show stop_reason max_tokens and output_tokens of exactly 1,024 on those calls. Simple trips work. Which change most directly fixes the defect?",
+  "options": [
+   "Switch to a non-streaming request so that the complete answer arrives in a single payload",
+   "Retry those calls with exponential backoff, because the service cut the response during a busy period",
+   "Add a system prompt line that tells the model to keep every itinerary under 1,000 tokens",
+   "Raise max_tokens so the cap leaves room for the thinking as well as the reply"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "max_tokens is a hard cap on total output, and thinking counts toward it. On hard trips the model thinks more, so the thinking uses most of the 1,024 tokens and the visible reply is cut. Give the cap real room (or lower the effort if less thinking is acceptable on the eval). The stop is deterministic, not a transient failure, so retrying repeats it. Streaming or not, the same cap applies. The model never sees max_tokens, and a line about reply length does not reduce thinking. Trick: thinking + text share max_tokens; here raising it IS the fix.",
+  "id": 65
+ },
+ {
+  "domain": 5,
+  "scenario": "A market-research pipeline uses an orchestrator that splits each question into six independent web searches, runs six subagents in parallel and merges their summaries. The lead and all six workers run on the most capable tier. Quality is good but the cost per report is far over budget. Per-call logs show the six workers use about 85 percent of the tokens. Each worker's job is to search, read pages and write a short summary. Which change BEST reduces cost while protecting quality?",
+  "options": [
+   "Run the six workers one after another instead of in parallel, so that fewer requests are open at the same time",
+   "Raise the number of workers from six to twelve, so that each worker reads fewer pages per search",
+   "Replace the pipeline with a single call to the smallest tier that answers the whole question in one pass",
+   "Keep the capable tier for the lead, move the workers to a cheaper tier, and confirm with the eval"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "The usage data names the cost driver: the workers, 85 percent of tokens, doing routine search-and-summarise work. The standard shape is a capable model as lead (planning and merging) and cheaper models as workers, checked on the eval. Running workers in sequence uses the same tokens at the same price and is only slower. One small model for everything removes the planning quality that makes the reports good. Twelve workers means twelve contexts and more tokens, not fewer. Trick: orchestrator = big lead, small workers; put the cheap model where the bulk is.",
+  "id": 66
+ },
+ {
+  "domain": 8,
+  "scenario": "A nightly CI job runs Claude Code in headless mode and uses a remote MCP server for the artifact store. No person is present when the job runs. The job currently fails at the MCP step because the server answers 401 and the configured sign-in flow tries to open a browser. Which authentication setup is correct for this job?",
+  "options": [
+   "A switch to the stdio transport for the remote server, because stdio servers do not need any network authentication",
+   "The same OAuth browser sign-in, with a longer timeout so that the flow has more time to finish during the night",
+   "A developer's personal token written inline in the committed .mcp.json so that the runner always has a valid value",
+   "A service token injected by the pipeline as an environment variable, referenced from the MCP configuration"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Match authentication to the identity. A remote server used by a SERVICE (CI, a bot) takes an API key or token from an environment variable that the pipeline injects as a secret; the config holds only the reference. OAuth is for a USER identity and needs a person at a browser - a longer timeout does not create one. An inline personal token is a committed secret and the wrong identity. stdio means a local subprocess; it cannot reach a remote hosted server at all. Trick: user = OAuth; service = key in an env var.",
+  "id": 67
+ },
+ {
+  "domain": 2,
+  "scenario": "A healthcare vendor must build a long-running agent for a customer whose contract requires zero data retention. An engineer proposes Claude Managed Agents because the sessions are kept for the team and no sandbox has to be built. Another engineer proposes the Agent SDK inside the vendor's own covered environment. Which session decision meets the stated requirement?",
+  "options": [
+   "The Agent SDK or a raw loop in the vendor's process, with session state kept in its own store",
+   "Managed Agents with a system prompt instruction that forbids storing any of the patient data",
+   "Either option, because the retention requirement only concerns the model and not the sessions",
+   "Managed Agents, because server-side sessions are deleted automatically when each task has ended"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Managed Agents sessions are stateful and stored on Anthropic's side, so they are not eligible for zero data retention. The governing constraint picks the path before convenience: run the loop in your own process (Agent SDK or raw Messages API loop) and keep session state in storage you control. A system prompt line cannot change where a session is stored. The requirement covers the whole data path, including sessions. Trick: stateful server-side session ≠ zero data retention; the hard constraint decides the runtime.",
+  "id": 68
+ },
+ {
+  "domain": 2,
+  "scenario": "A compliance tool calls the Messages API to rewrite customer letters. Its code reads response.content[0].text and stores it. An audit finds stored \"letters\" that are empty or contain one short sentence declining the task. The HTTP status of each of those calls was 200, and the team's retry wrapper logged no errors. Which change most directly fixes the defect?",
+  "options": [
+   "Check the stop reason on every response and handle refusal as a failure that is raised and logged",
+   "Lower the model tier, because smaller models decline fewer rewriting tasks than larger models",
+   "Add 200 responses with short text to the retry wrapper so that they are sent again with backoff",
+   "Raise max_tokens so that the model has enough room to finish a complete letter every time"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A refusal is an HTTP 200 with stop_reason \"refusal\". No exception is raised, so a retry wrapper built on error classes never sees it. The code must read the stop reason before using the content and treat a refusal as a failure: raise, log, and do not store it as output. Guessing from text length is fragile and silently retrying a refusal usually repeats it. max_tokens is unrelated: the output was not cut, it was declined. Changing the tier is a guess that changes quality. Trick: HTTP 200 is not success; only the stop reason tells you.",
+  "id": 69
+ },
+ {
+  "domain": 2,
+  "scenario": "A recruiting tool asks Claude for a JSON object with structured output. The schema changes on almost every request because the code builds it from each customer's custom form fields in random order. The team sees slow first responses on most requests and asks why structured output is \"always slow\". Which change addresses the cause?",
+  "options": [
+   "Send the schema inside the user message instead of the request's output configuration field",
+   "Build each customer's schema in a stable, deterministic form so that it is reused across calls",
+   "Raise the effort level so that the model can produce the constrained output in less total time",
+   "Remove structured output and ask for JSON in the prompt, then repair bad output with a regex"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The first request with a NEW schema pays a one-time compilation cost; the compiled form is then reused for later requests with the same schema. A schema whose field order changes every time is a new schema every time, so the cost is paid again and again. Making the schema stable per customer lets the reuse work. Dropping structured output brings back malformed JSON. Effort controls thinking depth, not schema compilation. A schema pasted in a user message is only a request, not constrained decoding. Trick: constantly changing schema = paying the first-request cost repeatedly.",
+  "id": 70
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=20"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

@@ -25,3 +25,7 @@ yarn-error.log*
 
 # Generated lecture videos — rebuild with: python3 scripts/make_aif_videos.py
 public/videos/
+
+# Private study notes taken from the official Anthropic prep course (partner-only
+# material). Local only; lessons are written from them in our own words.
+course-notes/

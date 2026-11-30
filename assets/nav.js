@@ -12,7 +12,23 @@
     // redirected to the Foundational certs first, so CLF is active, AIF is
     // next, and the (already-built) DVA track waits its turn. Nothing is
     // deleted — a finished track just becomes 'done' and collapses.
-    { track: 'CLF', label: 'Cloud Practitioner', header: true, note: 'active' },
+    // ---- Claude certification (added 2026-11-29) -----------------------
+    // AIF-C01 was passed on 2026-11-26; the team lead then asked for Claude
+    // Certified Developer – Foundations. Lessons are listed in STUDY order
+    // (heaviest exam domain first); the D-number is the exam guide's domain.
+    { track: 'CCDF', label: 'Claude Developer', header: true, note: 'active' },
+    { kind: 'ccdfhub' },
+    { file: '0068-ccdf-d2-applications-and-integration.html', num: 'D2', title: 'Applications & Integration' },
+    { file: '0069-ccdf-d1-agents-and-workflows.html',         num: 'D1', title: 'Agents & Workflows' },
+    { file: '0070-ccdf-d6-prompt-and-context-engineering.html', num: 'D6', title: 'Prompt & Context Engineering' },
+    { file: '0071-ccdf-d5-model-selection-and-optimization.html', num: 'D5', title: 'Model Selection & Optimization' },
+    { file: '0072-ccdf-d4-eval-testing-debugging.html',       num: 'D4', title: 'Eval, Testing & Debugging' },
+    { file: '0073-ccdf-d8-tools-and-mcp.html',                num: 'D8', title: 'Tools & MCP' },
+    { file: '0074-ccdf-d3-claude-code.html',                  num: 'D3', title: 'Claude Code' },
+    { file: '0075-ccdf-d7-security-and-safety.html',          num: 'D7', title: 'Security & Safety' },
+    { ref: 'ccdf-triggers.html',                              num: '*',  title: 'CCDV-F Trigger Sheet' },
+    { kind: 'ccdfquizzes' },
+    { track: 'CLF', label: 'Cloud Practitioner', header: true, collapsed: true, note: 'later' },
     { kind: 'clfhub' },
     { file: '0052-clf-shared-responsibility.html', num: 'C1', title: 'Shared Responsibility Model' },
     { file: '0053-clf-support-plans.html',         num: 'C2', title: 'Support plans & cost tools' },
@@ -26,7 +42,7 @@
     { file: '0065-clf-last-service-names.html',    num: 'C10', title: 'The last 18 names' },
     { ref: 'clf-numbers.html',                     num: '*',  title: 'CLF Numbers & Trigger Words' },
     { kind: 'clfquizzes' },
-    { track: 'AIF', label: 'AI Practitioner', header: true, note: 'active' },
+    { track: 'AIF', label: 'AI Practitioner', header: true, collapsed: true, note: 'passed ✓' },
     { kind: 'aifhub' },
     { ref: 'aif-quick-review.html',           num: '★',  title: 'AIF Quick Review (start here)' },
     { file: '0055-aif-vocabulary.html',       num: 'I1', title: 'The language of AI' },
@@ -172,6 +188,16 @@
                '<a class="cnav-util' + ucur + '" href="' + toRoot + 'how-to-use.html">How to use this site</a>' +
              '</div>';
     }
+    if (it.kind === 'ccdfhub') {
+      var dcur = (here === 'ccdf-index.html') ? ' cnav-current' : '';
+      return '<a class="cnav-ref' + dcur + '" href="' + toRoot + 'ccdf-index.html" ' +
+             'style="margin-top:0;border-top:none;padding-top:0.42rem;">Claude Developer hub</a>';
+    }
+    if (it.kind === 'ccdfquizzes') {
+      var dcur2 = (here === 'ccdf-quizzes.html' || /\/exams\/ccdf-/.test(location.pathname)) ? ' cnav-current' : '';
+      return '<a class="cnav-ref' + dcur2 + '" href="' + toRoot + 'ccdf-quizzes.html" ' +
+             'style="margin-top:0;border-top:none;padding-top:0.42rem;">8 quizzes + full mock</a>';
+    }
     if (it.kind === 'clfhub') {
       var ccur = (here === 'clf-index.html') ? ' cnav-current' : '';
       return '<a class="cnav-ref' + ccur + '" href="' + toRoot + 'clf-index.html" ' +
@@ -218,7 +244,8 @@
         var k = COURSE[i].kind;
         if (COURSE[i].file || COURSE[i].ref ||
             k === 'clfhub' || k === 'aifhub' || k === 'awshub' || k === 'awsexams' ||
-            k === 'clfquizzes' || k === 'aifquizzes') count++;
+            k === 'clfquizzes' || k === 'aifquizzes' ||
+            k === 'ccdfhub' || k === 'ccdfquizzes') count++;
       }
       var open = isOpen(it.track);
       return '<div class="cnav-track cnav-track-toggle' + (open ? ' cnav-open' : '') + '" ' +

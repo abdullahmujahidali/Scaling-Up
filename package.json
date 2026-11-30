@@ -10,7 +10,8 @@
     "exams": "node exams/build.cjs",
     "check:clf": "node scripts/check-clf-coverage.cjs",
     "check:aif": "node scripts/check-clf-coverage.cjs aif",
-    "check:aif-guide": "node scripts/check-aif-guide.cjs"
+    "check:aif-guide": "node scripts/check-aif-guide.cjs",
+    "check:ccdf": "node scripts/check-ccdf-guide.cjs"
   },
   "dependencies": {
     "astro": "^5.18.2"

@@ -1,0 +1,283 @@
+{
+  "meta": {
+    "id": "ccdf-d8",
+    "title": "CCDV-F Domain 8 Quiz — Tools and MCP",
+    "cert": "ccdf",
+    "hard": true,
+    "focusDomain": 8,
+    "minutes": 35,
+    "focus": "Tool schema and description, response shaping, error handling, execution side, approval, MCP resources/tools/prompts, stdio vs HTTP, authentication, built-in vs custom tool vs Skill vs MCP",
+    "kind": "20-question HARD domain quiz",
+    "noun": "quiz",
+    "backTo": "ccdf-quizzes.html",
+    "backLabel": "Back to all quizzes"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "domain": 8,
+      "scenario": "A clinic's booking agent has a tool, create_appointment. Its schema marks all six fields as required: patient_id, date, time, doctor_id, phone and insurance_number. Traces show that when the patient does not mention insurance, the model still calls the tool with an insurance_number that looks real but exists nowhere in the conversation. Which change most directly fixes the cause?",
+      "options": [
+        "Make insurance_number and phone optional in the schema, and say in their descriptions to leave them out when unknown",
+        "Set strict: true on the tool so that every argument the model sends is guaranteed to match the declared schema types",
+        "Add a system prompt line telling the model that it must never invent an insurance number for any patient at all",
+        "Validate the number after the call and silently drop the booking when the insurance number is not in the database"
+      ],
+      "correct": [0],
+      "explain": "A required field forces the model to send something, so when it has no value it fabricates one. Mark a field required only when the call makes no sense without it; optional fields let the model leave out what it does not know. strict: true guarantees the SHAPE of the arguments, not that the value is true - a fake number is still a valid string. A system prompt line fights the schema, and the schema wins. Dropping the booking silently hides the failure from the model and the patient. Trick: everything required = the model invents values."
+    },
+    {
+      "id": 2,
+      "domain": 8,
+      "scenario": "A travel assistant calls a tool, find_bookings, which wraps an internal API. The wrapper catches every exception and returns an empty list. During an API outage, traces show the tool result [] and the assistant then tells customers, with full confidence, that they have no bookings. Which change to the error handling most directly fixes this?",
+      "options": [
+        "Retry the internal API three times inside the wrapper, and return the empty list only if all three attempts fail",
+        "Return a tool_result with is_error: true and a message saying the lookup failed and can be tried again",
+        "Add a system prompt instruction telling the model to double-check with the customer whenever a list is empty",
+        "Let the exception leave the wrapper so that the whole agent loop stops and the customer sees a server error page"
+      ],
+      "correct": [1],
+      "explain": "The model treats an empty result as real data, so it builds a confident wrong answer. Good error handling returns a tool_result flagged is_error: true with a clear message; then the model can say the lookup failed or try again. Retrying and then still returning [] keeps the same lie for a long outage. A system prompt instruction cannot tell 'no bookings' from 'lookup failed' because the tool gave the same result for both. Crashing the loop throws away a conversation the model could have recovered. Trick: a failed tool never returns empty - it returns is_error: true."
+    },
+    {
+      "id": 3,
+      "domain": 8,
+      "scenario": "An operations agent has a tool, list_log_lines, that returns every log line for a service for the last 24 hours. For busy services that is about 40,000 lines in one result. After one call the agent's answers become vague, later tool choices get worse, and input token cost per run is very high. The team wants better response shaping. Which design BEST fixes the cause?",
+      "options": [
+        "Keep the full result, and add a system prompt instruction to read only the lines that contain the word ERROR",
+        "Keep the full result, and move the agent to a model tier with a larger context window so that all lines fit",
+        "Add filter and limit parameters with a small default page, and say in the result how to request the next page",
+        "Keep the full result, and raise max_tokens so the model has enough room to summarise the log lines it received"
+      ],
+      "correct": [2],
+      "explain": "Response shaping means the model receives a minimal and actionable result. Filtering, a default limit and pagination keep the result small, and a note on how to get more keeps it actionable. Asking the model to read only some lines still puts all 40,000 in context and bills them on every later turn. A larger window delays the problem and costs more. max_tokens limits the OUTPUT, so it does nothing about a huge input. Trick: big list tool = filter + limit + next page, not a bigger window."
+    },
+    {
+      "id": 4,
+      "domain": 8,
+      "scenario": "A retail support agent can call issue_refund(order_id, amount). The tool runs as soon as the model requests it. Finance now requires that a person approves every refund above 200 dollars before any money moves, and that this holds even if a customer message tries to talk the agent into skipping it. Which approval pattern BEST meets the requirement?",
+      "options": [
+        "Add a sentence to the tool description telling the model to ask a supervisor first when the amount is above 200 dollars",
+        "Add a system prompt rule that refunds above 200 dollars need a supervisor, and remind the model of it on every turn",
+        "Lower the limit in the schema by describing the amount parameter as a number that should not be more than 200 dollars",
+        "Check the amount in the code that executes the tool, and pause for a human decision before running it"
+      ],
+      "correct": [3],
+      "explain": "An approval gate for a destructive, hard-to-undo action must be deterministic, so it lives in your code, between the model's tool request and the execution. If the person declines, the code returns a 'declined' tool result. A description sentence, a system prompt rule and a parameter description are all text the model reads; they are requests, and a clever customer message can steer the model around them. Trick: approval lives in the code that runs the tool, not in words the model reads."
+    },
+    {
+      "id": 5,
+      "domain": 8,
+      "scenario": "A bank wants Claude to answer staff questions using a PostgreSQL reporting database. The database sits inside a private network with no public endpoint, and security will not open one. The team is deciding the execution side for the query capability. Which design BEST fits these constraints?",
+      "options": [
+        "Use the code execution tool and have Claude open a database connection from inside Anthropic's sandbox container",
+        "Define a custom tool that the bank's own application executes inside the private network, returning shaped rows",
+        "Use the Messages API MCP connector and point mcp_servers at the database host name used inside the private network",
+        "Use the web fetch tool and give Claude the internal URL of the reporting dashboard so that it can read the numbers"
+      ],
+      "correct": [1],
+      "explain": "Execution side = where the tool runs. Anything inside a private network must run on the client side: a custom tool that the bank's application executes, sending back a tool_result. Code execution and web fetch are server tools; they run on Anthropic's infrastructure and cannot reach a private host (the code execution sandbox has no internet access at all). The MCP connector is also made from Anthropic's side, so it only works with a remote server it can reach over HTTP. Trick: private data = client-side tool, your code runs it."
+    },
+    {
+      "id": 6,
+      "domain": 8,
+      "scenario": "A team built an internal assistant and registered 46 tools 'just in case', including several pairs such as create_ticket / open_ticket and three different search tools. Traces show the model often picks a near-duplicate tool, and tool definitions take a large part of every request. The assistant's real job needs about eight operations. Which change most directly improves tool selection?",
+      "options": [
+        "Rewrite all 46 descriptions to be much longer so that each one explains its differences from every other tool",
+        "Add a system prompt table that ranks the 46 tools by priority so the model knows which one to prefer in a tie",
+        "Register only the tools this job needs, and merge near-duplicates into single tools",
+        "Move to the most capable model tier, which is better at choosing between many tools that have similar names"
+      ],
+      "correct": [2],
+      "explain": "This is over-tooling: registering tools 'just in case' makes selection worse and costs context on every request. Start from the minimum set, and consolidate related operations into fewer tools. Longer descriptions on 46 tools bury each trigger and add even more tokens. A priority table in the system prompt is weaker than a clean tool set and must be kept in sync by hand. A bigger model costs more and still faces the same ambiguous choices. Trick: fewer, clearer tools beat more words about many tools."
+    },
+    {
+      "id": 7,
+      "domain": 8,
+      "multi": true,
+      "scenario": "A logistics agent calls get_shipment, which returns the carrier's raw payload: about 6,000 tokens with internal routing codes, repeated address blocks and an opaque database row number. The agent only needs the status, the expected delivery date and a way to ask follow-up questions about the same shipment. Which TWO changes give the model a minimal and actionable result? (Select TWO)",
+      "options": [
+        "Return only the fields the model needs for its next step, such as status and expected delivery date",
+        "Include the stable shipment ID that the other shipment tools accept as their input",
+        "Return the full payload, and add a note at the top asking the model to skip the routing codes",
+        "Return only an HTTP status code, so that the result is as small as it can possibly be",
+        "Copy the full payload into the system prompt so that it is cached and cheaper on later turns"
+      ],
+      "correct": [0, 1],
+      "explain": "Response shaping has two halves. Minimal: return only high-signal fields. Actionable: include a stable identifier the model can pass to the next tool call. A full payload with a 'please skip' note still sits in context and is billed on every turn. A bare status code is minimal but not actionable - the model learns nothing it can use. Putting per-shipment data in the system prompt breaks the stable prefix that caching needs and mixes live data into instructions. Trick: minimal = only needed fields; actionable = an ID for the next call."
+    },
+    {
+      "id": 8,
+      "domain": 8,
+      "scenario": "A developer writes a local MCP server in Python that uses the stdio transport. For debugging, the server calls print() to write progress lines such as 'loaded 12 rows'. When Claude Code starts the server, the connection fails with message-parsing errors, although the server's own unit tests pass. Which change most directly fixes the defect?",
+      "options": [
+        "Send the log lines to stderr, so that stdout carries only protocol messages",
+        "Switch the server to the HTTP transport, because the stdio transport is not able to carry any log output",
+        "Raise the client's start-up timeout so that the server has more time to finish printing before the first request",
+        "Move the server from local scope to project scope so that Claude Code reads its configuration from .mcp.json"
+      ],
+      "correct": [0],
+      "explain": "With stdio, the client starts the server as a subprocess and reads MCP messages from the server's stdout. The server must not write anything else to stdout; logging goes to stderr. Stray print() lines are read as broken protocol messages. Switching to HTTP avoids the symptom but turns a local tool into a network service for no reason. A longer timeout does not remove the bad lines. Scope decides who loads the server, not how its messages are framed. Trick: stdio server - stdout is for the protocol, stderr is for logs."
+    },
+    {
+      "id": 9,
+      "domain": 8,
+      "scenario": "A company hosts a remote MCP server in front of its project tracker. Forty employees connect to it from Claude Code. Compliance requires that every action in the tracker is recorded under the name of the employee who caused it, and that access ends when the employee leaves. Which authentication design BEST meets the requirement?",
+      "options": [
+        "One shared service API key, stored in each employee's environment variable and rotated by the admin every quarter",
+        "A personal access token for a shared bot account, written into the committed .mcp.json so every clone has it",
+        "OAuth sign-in per employee, so the server acts with that user's own identity",
+        "No authentication on the server, with access limited by allowing only the office network to reach its URL"
+      ],
+      "correct": [2],
+      "explain": "Remote server + USER identity = OAuth. Each employee signs in, the token is tied to that person, the tracker records the real name, and access ends with the account. A shared service key makes all forty people look like one identity, so the audit rule fails. A token committed in .mcp.json is both a shared identity and a leaked secret. Network limits control who can reach the server, not who did what. Trick: per-user audit = OAuth; a service identity (CI, a bot) = a key in an environment variable."
+    },
+    {
+      "id": 10,
+      "domain": 8,
+      "multi": true,
+      "scenario": "A team shares an MCP server through the repository's .mcp.json. A reviewer notices that the file contains the live warehouse service token inline in the Authorization header. It was committed two days ago, and the repository has been cloned by teammates and by the CI runner. Which TWO actions correctly handle this? (Select TWO)",
+      "options": [
+        "Rotate the token now, because a secret that was committed must be treated as exposed",
+        "Replace the inline value with an environment variable reference such as Bearer ${WAREHOUSE_MCP_TOKEN}",
+        "Overwrite the file with a new commit that removes the token, and keep using the same token",
+        "Move the token into CLAUDE.md, because that file is loaded by Claude Code and not by the MCP server",
+        "Change the server's transport from HTTP to stdio so that the header is no longer sent"
+      ],
+      "correct": [0, 1],
+      "explain": "Two layers: the leaked token cannot become secret again, so rotate it; and the config must hold only a reference to an environment variable, never the value, so it cannot leak again. A new commit does not remove the token from git history or from the clones. CLAUDE.md is also a committed file, and it puts the secret into the model's context. Changing transport does not un-leak a token and breaks a shared hosted server. Trick: committed secret = rotate + ${VAR} reference."
+    },
+    {
+      "id": 11,
+      "domain": 8,
+      "scenario": "A reliability team has a carefully reviewed instruction template for writing incident reviews. Engineers use three different MCP clients. The team wants the template kept in one place, the same for every client, and started by the engineer by name when they choose to write a review. The team already runs an MCP server for its incident system. How should the template be exposed?",
+      "options": [
+        "As an MCP tool called write_incident_review, so the model decides by itself when a review should be written",
+        "As an MCP resource with a fixed address, so each client application can place the text in context as data",
+        "As a paragraph copied into the system prompt of each of the three clients, maintained by each client's owner",
+        "As an MCP prompt on that server, which the user invokes by name"
+      ],
+      "correct": [3],
+      "explain": "MCP prompts are reusable instruction templates kept on the server and controlled by the USER, who invokes them by name (often as a slash command). That gives one maintained copy for all clients. A tool is model-controlled - the model would decide when to run it, which is not what the team wants. A resource is read-only data placed in context by the application, not an instruction the user starts. Three copies in three system prompts will drift apart. Trick: tools = model, resources = application, prompts = user."
+    },
+    {
+      "id": 12,
+      "domain": 8,
+      "scenario": "A developer has an MCP server that runs on their laptop over stdio and works well in Claude Code. They now build a backend service that calls the Messages API with the MCP connector, listing the same server in mcp_servers. Requests fail because the server cannot be reached. Which explanation and fix is correct?",
+      "options": [
+        "The connector reaches servers from Anthropic's side, so expose the server over HTTP at a reachable URL",
+        "The connector needs the server's tools copied by hand into the tools array as custom tools with input_schema",
+        "The connector only loads servers listed in project scope, so the server must first be added to .mcp.json",
+        "The connector cannot start the subprocess in time, so the request needs a longer client timeout and retries"
+      ],
+      "correct": [0],
+      "explain": "With the Messages API MCP connector, Anthropic makes the MCP connection, so it works only with remote servers exposed over HTTP. A stdio server is a subprocess on your own machine; nothing outside can start or reach it. The options are to host the server over HTTP, or to run the MCP client yourself in your own code. The connector takes an mcp_toolset entry, not hand-copied schemas. Scopes and .mcp.json belong to Claude Code, not the API. No timeout makes a laptop subprocess reachable. Trick: API connector = remote HTTP only; stdio = you run the client."
+    },
+    {
+      "id": 13,
+      "domain": 8,
+      "scenario": "A team uses a tracker MCP server in Claude Code. They want Claude to keep reading and creating issues without extra prompts, but the delete_issue tool must never run, in any session, for anyone who clones the repository. The server's other tools must stay available. Which configuration BEST meets this?",
+      "options": [
+        "Remove the tracker server from .mcp.json and ask developers to add it again only when they need to read issues",
+        "Add a CLAUDE.md line saying that issues must never be deleted, and put it at the top of the file so it is seen",
+        "Add a deny rule for mcp__tracker__delete_issue in the committed project settings",
+        "Ask the server's maintainers to rewrite the delete_issue description to say it should be used only with great care"
+      ],
+      "correct": [2],
+      "explain": "Permission rules can target one MCP tool with the name format mcp__server__tool, and a deny rule always wins over an allow. In the committed project settings it applies to everyone who clones. Removing the server also removes the read and create tools the team needs. A CLAUDE.md line is a convention the model follows most of the time, not an enforced block. A softer description is still only text for the model. Trick: block one MCP tool = deny mcp__server__tool."
+    },
+    {
+      "id": 14,
+      "domain": 8,
+      "scenario": "A backend calls the Messages API with the MCP connector and one remote MCP server that exposes 60 tools. The feature only ever needs three of them. Usage data shows a large fixed input cost on every request, and traces show the model sometimes calls unrelated tools from the server. Which change most directly addresses both problems?",
+      "options": [
+        "In the mcp_toolset, disable tools by default and enable only the three that the feature needs",
+        "Keep all 60 tools, and add a system prompt paragraph that names the three tools the model is allowed to call",
+        "Keep all 60 tools, and place a cache breakpoint after the tool definitions so their tokens are billed at a lower rate",
+        "Keep all 60 tools, and move to a larger model tier that is better at ignoring tools it does not need for the task"
+      ],
+      "correct": [0],
+      "explain": "MCP tool definitions use context even when they are never called. The toolset's default_config can set enabled to false, and per-tool configs can turn on just the three needed tools - an allowlist. That removes both the token cost and the wrong choices. A system prompt paragraph leaves 60 definitions in context and is only a request. Caching lowers the price of the definitions but the model still sees and can call all 60. A bigger model costs more for the same clutter. Trick: the model cannot misuse a tool it never sees."
+    },
+    {
+      "id": 15,
+      "domain": 8,
+      "scenario": "A company has one ticketing system. Three things need to create and search tickets through Claude: developers in Claude Code, a customer-support web app built on the Messages API, and an internal chat bot. Today each one has its own hand-written tool schema and its own copy of the ticketing code, and the three copies have drifted apart. The platform team owns the ticketing system. Which mechanism BEST fits?",
+      "options": [
+        "A Skill that describes the ticketing API in detail, installed in all three places so the instructions stay the same",
+        "One MCP server for ticketing, maintained by the platform team and connected by all three clients",
+        "A shared Python package of custom tool schemas that each of the three teams copies into its own application code",
+        "The built-in web fetch tool in all three places, pointed at the ticketing system's public REST documentation"
+      ],
+      "correct": [1],
+      "explain": "Judge by where the capability must live, who maintains it, and how Claude discovers it. Several clients need the same capability and one team owns it - that is the case for an MCP server: built once, every client gets the same tools from one place. A Skill carries instructions only; it gives no access to the ticketing system. A copied package of custom tool schemas is what already drifted. Web fetch reads pages; it is not a maintained integration that creates tickets. Trick: many clients + one owner = MCP server."
+    },
+    {
+      "id": 16,
+      "domain": 8,
+      "scenario": "A documentation team has a 400-line procedure for writing release notes: tone rules, section order and a checklist. It is needed in roughly one of every twenty Claude Code sessions. Today the whole procedure sits in CLAUDE.md, and the team notices that other important rules in that file are being ignored more often. The procedure needs no new access to any system. Which mechanism BEST fits?",
+      "options": [
+        "An MCP server with a single tool, get_release_notes_procedure, that returns the 400 lines when the model calls it",
+        "A custom tool in a wrapper script that prints the procedure, registered so that it is available in every session",
+        "A Skill whose description says when it applies, so the body loads only for release-note tasks",
+        "Keep it in CLAUDE.md, but move the procedure to the very top of the file so that it is read before anything else"
+      ],
+      "correct": [2],
+      "explain": "A Skill packages task-specific instructions. Only its name and description sit in context; the full body loads when the request matches the description. That removes 400 lines from every session and stops them diluting the other rules. An MCP server or a custom tool is the mechanism for access to a system or an action, and here nothing needs access - it would add a server or code to maintain just to return text. Moving the text inside CLAUDE.md keeps the cost in every session. Trick: instructions for some tasks = Skill; always-on rules = CLAUDE.md."
+    },
+    {
+      "id": 17,
+      "domain": 8,
+      "scenario": "A small team builds a market-news assistant on the Messages API. It must answer questions about events from the last few days, which are after the model's training cutoff. The team has two engineers and does not want to build or host a crawler, a search index or any execution environment. Which capability mechanism BEST fits?",
+      "options": [
+        "A custom tool that calls a scraper the team writes and hosts, returning the cleaned text of selected news pages",
+        "A new MCP server that the team builds and hosts over HTTP, wrapping a search engine's API behind three tools",
+        "A Skill that explains to the model how to reason about recent events when it has no access to current sources",
+        "The built-in web search tool, which runs on Anthropic's side"
+      ],
+      "correct": [3],
+      "explain": "A built-in tool is the right choice for a general need when you do not want to run infrastructure. Web search is a server tool: you declare it, Anthropic executes the searches and returns results. A custom tool with your own scraper, or your own MCP server, both mean building and hosting exactly what the team wants to avoid. A Skill is instructions only; it cannot fetch news that the model has never seen. Trick: fresh public information + no infrastructure = built-in web search."
+    },
+    {
+      "id": 18,
+      "domain": 8,
+      "scenario": "A Django team is adding Claude to one internal app. Claude needs to call calculate_quote, a pricing function that already exists in the app's Python code and uses the app's database session. No other application will use it. The team wants exact control over the tool description and over which fields come back. Which mechanism is the BEST fit, and why?",
+      "options": [
+        "A custom tool defined and executed inside the app, because the capability lives in that one process",
+        "A new MCP server over HTTP, because every capability Claude uses should be exposed through the protocol",
+        "The built-in code execution tool, because Claude can then rewrite and run the pricing function in a sandbox",
+        "A Skill that contains the pricing formulas as text, because Skills load only when the request matches them"
+      ],
+      "correct": [0],
+      "explain": "The capability lives in one app, the logic is already in-process, one team maintains it, and they want precise control of the description and the result. That is a custom tool: your schema, your code runs it (client side). An MCP server adds a separate process, a transport and authentication for a capability nobody else needs. Code execution runs in Anthropic's sandbox with no access to the app's database, and a re-written copy of pricing logic will drift. A Skill holding formulas is text, not the real function. Trick: one app + in-process logic = custom tool."
+    },
+    {
+      "id": 19,
+      "domain": 8,
+      "scenario": "An analytics startup lets users upload a CSV file and ask Claude for statistics and charts. Claude must be able to run Python on the file. The team does not want to build, isolate or secure a place where model-written code runs, and the data does not need to stay inside their own network. Which choice BEST fits?",
+      "options": [
+        "A custom tool, run_python, that passes the model's code to exec() inside the Django worker process",
+        "The built-in bash tool, with commands executed directly on the application server by the team's harness",
+        "The built-in code execution tool, where Anthropic hosts the sandbox",
+        "A Skill with instructions for pandas, so the model can work out the statistics in its head without running code"
+      ],
+      "correct": [2],
+      "explain": "Code execution is a built-in server tool: Anthropic hosts the isolated container, so the team runs and secures nothing. A custom tool calling exec() in a web worker runs untrusted model output inside production - the exact risk they wanted to avoid. The bash tool is built in but client-executed: Anthropic defines the schema, yet your harness must run the commands and host the sandbox. A Skill adds instructions; it does not run code. Trick: built-in tool does not always mean server-side - bash is client, code execution is server."
+    },
+    {
+      "id": 20,
+      "domain": 8,
+      "multi": true,
+      "scenario": "An architect must justify choosing an MCP server instead of custom tools for a new inventory capability. Which TWO facts about the use case support choosing an MCP server? (Select TWO)",
+      "options": [
+        "Claude Code, a web app and a batch job all need the same inventory operations",
+        "The inventory team will maintain the integration and wants to update it in one place",
+        "The capability is called from one request handler and uses that handler's in-memory state",
+        "The team needs instructions that load only when a task is about stock counting",
+        "The team wants Anthropic to host and run the code in a managed sandbox"
+      ],
+      "correct": [0, 1],
+      "explain": "MCP fits when the capability must live outside any one app: several clients need it, and one owner maintains it once for all of them. A capability used by one handler with in-process state is the case for a custom tool. Instructions that load on demand describe a Skill. Wanting Anthropic to host and run code describes a built-in server tool such as code execution. Trick: where it lives (shared), who maintains it (one team), how Claude finds it (the client lists the server's tools) = MCP."
+    }
+  ]
+}
