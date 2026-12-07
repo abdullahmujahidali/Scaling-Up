@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Day 3 · Tools and MCP (part 1)</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>Day 3 · Tools and MCP (part 1)</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 10-question daily drill · Domain 8 · use Learn mode · about 10 minutes</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>10</b><span>questions</span></div>
+        <div class="exam-fact"><b>15</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~7</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-index.html">Back to the day plan</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">15:00</span></div>
+      <div class="meta">Day 3 · Tools and MCP (part 1)</div>
+      <div class="meta" id="answered-count">0 / 10 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit drill</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-day-03","title":"Day 3 · Tools and MCP (part 1)","minutes":15,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-index.html","backLabel":"Back to the day plan"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 8,
+  "scenario": "A clinic's booking agent has a tool, create_appointment. Its schema marks all six fields as required: patient_id, date, time, doctor_id, phone and insurance_number. Traces show that when the patient does not mention insurance, the model still calls the tool with an insurance_number that looks real but exists nowhere in the conversation. Which change most directly fixes the cause?",
+  "options": [
+   "Add a system prompt line telling the model that it must never invent an insurance number for any patient at all",
+   "Validate the number after the call and silently drop the booking when the insurance number is not in the database",
+   "Make insurance_number and phone optional in the schema, and say in their descriptions to leave them out when unknown",
+   "Set strict: true on the tool so that every argument the model sends is guaranteed to match the declared schema types"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "A required field forces the model to send a value, so it invents one. An optional field lets it leave out what it does not know. Trick: everything required = the model invents values.",
+  "whyUr": "Required field ka matlab hai model ko kuch na kuch bhejna hi hai, to woh number khud bana leta hai. Field optional ho to model usay chhor sakta hai. Yaad rakho: sab kuch required = model values khud banata hai."
+ },
+ {
+  "id": 2,
+  "domain": 8,
+  "scenario": "An operations agent has a tool, list_log_lines, that returns every log line for a service for the last 24 hours. For busy services that is about 40,000 lines in one result. After one call the agent's answers become vague, later tool choices get worse, and input token cost per run is very high. The team wants better response shaping. Which design BEST fixes the cause?",
+  "options": [
+   "Keep the full result, and add a system prompt instruction to read only the lines that contain the word ERROR",
+   "Add filter and limit parameters with a small default page, and say in the result how to request the next page",
+   "Keep the full result, and move the agent to a model tier with a larger context window so that all lines fit",
+   "Keep the full result, and raise max_tokens so the model has enough room to summarise the log lines it received"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The huge result fills the context and is billed again on every turn. A filter, a small default limit and a next-page note keep it small but still usable. Trick: big list tool = filter + limit + next page, not a bigger window.",
+  "whyUr": "40,000 lines context bhar deti hain aur har turn par dobara bill hoti hain. Filter, chhoti limit aur next page se result chhota rehta hai aur kaam ka bhi. Yaad rakho: bari list = filter + limit + next page, bari window nahi."
+ },
+ {
+  "id": 3,
+  "domain": 8,
+  "scenario": "A bank wants Claude to answer staff questions using a PostgreSQL reporting database. The database sits inside a private network with no public endpoint, and security will not open one. The team is deciding the execution side for the query capability. Which design BEST fits these constraints?",
+  "options": [
+   "Define a custom tool that the bank's application executes inside the private network, returning only shaped rows",
+   "Use the code execution tool and have Claude open a database connection from inside Anthropic's sandbox container",
+   "Use the Messages API MCP connector and point mcp_servers at the database host name used inside the private network",
+   "Use the web fetch tool and give Claude the internal URL of the reporting dashboard so that it can read the numbers"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Anthropic's servers cannot reach a private network. A custom tool runs in the bank's own application, which can reach the database. Trick: private data = client-side tool, your code runs it.",
+  "whyUr": "Database private network mein hai, Anthropic ke servers wahan nahi pohanch sakte. Custom tool bank ki apni app ke andar chalta hai, jo database tak pohanch sakti hai. Yaad rakho: private data = client side tool, tumhara code chalata hai."
+ },
+ {
+  "id": 4,
+  "domain": 8,
+  "multi": true,
+  "scenario": "A logistics agent calls get_shipment, which returns the carrier's raw payload: about 6,000 tokens with internal routing codes, repeated address blocks and an opaque database row number. The agent only needs the status, the expected delivery date and a way to ask follow-up questions about the same shipment. Which TWO changes give the model a minimal and actionable result? (Select TWO)",
+  "options": [
+   "Copy the full payload into the system prompt so that it is cached and cheaper on later turns",
+   "Return only the fields the model needs for its next step, such as status and expected delivery date",
+   "Include the stable shipment ID that the other shipment tools accept as their input",
+   "Return only an HTTP status code, so that the result is as small as it can possibly be",
+   "Return the full payload, and add a note at the top asking the model to skip the routing codes"
+  ],
+  "correct": [
+   1,
+   2
+  ],
+  "explain": "Only the needed fields keep the result small. A stable shipment ID lets the model make the next call about the same shipment. Trick: minimal = only needed fields; actionable = an ID for the next call.",
+  "whyUr": "Sirf zaroori fields se result chhota rehta hai. Pakka shipment ID ho to model agla call usi shipment par kar sakta hai. Yaad rakho: minimal = sirf zaroori fields, actionable = agle call ke liye ID."
+ },
+ {
+  "id": 5,
+  "domain": 8,
+  "scenario": "A company hosts a remote MCP server in front of its project tracker. Forty employees connect to it from Claude Code. Compliance requires that every action in the tracker is recorded under the name of the employee who caused it, and that access ends when the employee leaves. Which authentication design BEST meets the requirement?",
+  "options": [
+   "OAuth sign-in for each employee, so the server acts with that user's identity and the tracker records their name",
+   "One shared service API key, stored in each employee's environment variable and rotated by the admin every quarter",
+   "A personal access token for a shared bot account, written into the committed .mcp.json so every clone has it",
+   "No authentication on the server, with access limited by allowing only the office network to reach its URL"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "OAuth gives each employee their own token, so the tracker records the real person. Access ends when that person's account ends. Trick: per-user audit = OAuth; a service identity (CI, a bot) = a key in an environment variable.",
+  "whyUr": "OAuth mein har employee apne naam se sign in karta hai, to tracker mein asli banda record hota hai. Account band ho to access bhi band. Yaad rakho: har user ka apna record = OAuth, service ya bot = env var mein key."
+ },
+ {
+  "id": 6,
+  "domain": 8,
+  "scenario": "A reliability team has a carefully reviewed instruction template for writing incident reviews. Engineers use three different MCP clients. The team wants the template kept in one place, the same for every client, and started by the engineer by name when they choose to write a review. The team already runs an MCP server for its incident system. How should the template be exposed?",
+  "options": [
+   "As a paragraph copied into the system prompt of each of the three clients, maintained by each client's owner",
+   "As an MCP prompt on the existing incident server, which each engineer invokes by name from any MCP client",
+   "As an MCP tool called write_incident_review, so the model decides by itself when a review should be written",
+   "As an MCP resource with a fixed address, so each client application can place the text in context as data"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "An MCP prompt is a template kept on the server and started by the user by name. One copy serves every client. Trick: tools = model, resources = application, prompts = user.",
+  "whyUr": "MCP prompt server par rakha hua template hai jisay user naam se chalata hai. Ek hi copy teeno clients ko milti hai. Yaad rakho: tools = model, resources = application, prompts = user."
+ },
+ {
+  "id": 7,
+  "domain": 8,
+  "scenario": "A team uses a tracker MCP server in Claude Code. They want Claude to keep reading and creating issues without extra prompts, but the delete_issue tool must never run, in any session, for anyone who clones the repository. The server's other tools must stay available. Which configuration BEST meets this?",
+  "options": [
+   "Ask the server's maintainers to rewrite the delete_issue description to say it should be used only with great care",
+   "Remove the tracker server from .mcp.json and ask developers to add it again only when they need to read issues",
+   "Add a deny rule for mcp__tracker__delete_issue to the committed project settings, keeping the other tools allowed",
+   "Add a CLAUDE.md line saying that issues must never be deleted, and put it at the top of the file so it is seen"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "A deny rule can name one MCP tool, and deny always beats allow. In the committed project settings it applies to everyone who clones. Trick: block one MCP tool = deny mcp__server__tool.",
+  "whyUr": "Deny rule ek hi MCP tool ka naam le sakta hai, aur deny hamesha allow se jeetta hai. Project settings commit hoti hain, to yeh sab par lagta hai. Yaad rakho: ek MCP tool rokna ho = deny mcp__server__tool."
+ },
+ {
+  "id": 8,
+  "domain": 8,
+  "scenario": "A company has one ticketing system. Three things need to create and search tickets through Claude: developers in Claude Code, a customer-support web app built on the Messages API, and an internal chat bot. Today each one has its own hand-written tool schema and its own copy of the ticketing code, and the three copies have drifted apart. The platform team owns the ticketing system. Which mechanism BEST fits?",
+  "options": [
+   "A Skill that describes the ticketing API in detail, installed in all three places so the instructions stay the same",
+   "The built-in web fetch tool in all three places, pointed at the ticketing system's public REST documentation",
+   "A shared Python package of custom tool schemas that each of the three teams copies into its own application code",
+   "One MCP server for ticketing, maintained by the platform team and connected by all three of the clients above"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Three clients need the same capability and one team owns it. One MCP server is built once and gives every client the same tools. Trick: many clients + one owner = MCP server.",
+  "whyUr": "Teen clients ko wohi kaam chahiye aur ek team usay sambhalti hai. Ek MCP server ek dafa banta hai aur sab ko same tools deta hai. Yaad rakho: kai clients + ek owner = MCP server."
+ },
+ {
+  "id": 9,
+  "domain": 8,
+  "scenario": "A small team builds a market-news assistant on the Messages API. It must answer questions about events from the last few days, which are after the model's training cutoff. The team has two engineers and does not want to build or host a crawler, a search index or any execution environment. Which capability mechanism BEST fits?",
+  "options": [
+   "A Skill that explains to the model how to reason about recent events when it has no access to current sources",
+   "A new MCP server that the team builds and hosts over HTTP, wrapping a search engine's API behind three tools",
+   "A custom tool that calls a scraper the team writes and hosts, returning the cleaned text of selected news pages",
+   "The built-in web search tool, which Anthropic runs on its own side, so the team declares it and hosts nothing"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Web search is a built-in tool that Anthropic runs. The team gets fresh information without building or hosting anything. Trick: fresh public information + no infrastructure = built-in web search.",
+  "whyUr": "Web search built-in tool hai jo Anthropic khud chalata hai. Team ko taza khabrein mil jati hain aur kuch host nahi karna parta. Yaad rakho: taza public info + koi infrastructure nahi = built-in web search."
+ },
+ {
+  "id": 10,
+  "domain": 8,
+  "scenario": "An analytics startup lets users upload a CSV file and ask Claude for statistics and charts. Claude must be able to run Python on the file. The team does not want to build, isolate or secure a place where model-written code runs, and the data does not need to stay inside their own network. Which choice BEST fits?",
+  "options": [
+   "The built-in code execution tool, where Anthropic hosts the isolated sandbox that runs the model's Python code",
+   "A Skill with instructions for pandas, so the model can work out the statistics in its head without running code",
+   "A custom tool, run_python, that passes the model's code to exec() inside the Django worker process",
+   "The built-in bash tool, with commands executed directly on the application server by the team's harness"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Code execution is a built-in tool where Anthropic hosts the sandbox. The team does not have to isolate or secure model-written code itself. Trick: built-in tool does not always mean server-side - bash is client, code execution is server.",
+  "whyUr": "Code execution built-in tool hai aur sandbox Anthropic host karta hai. Team ko model ka likha code khud safe jagah par chalana nahi parta. Yaad rakho: bash = tumhara harness chalata hai, code execution = Anthropic chalata hai."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=21"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

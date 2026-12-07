@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCDV-F CCDV-F Full Mock Exam 1</title>
 <link rel="stylesheet" href="../assets/lesson.css?v=17">
-<link rel="stylesheet" href="../assets/exam-runner.css?v=21">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
 </head>
 <body>
 <div class="exam-shell">
@@ -94,7 +94,7 @@ var QUESTIONS = [
   "domain": 3,
   "scenario": "A developer notices that Claude Code sessions in one repo feel short: the conversation needs compaction after only a few turns. The repo has a large CLAUDE.md, several Rules files and five MCP servers. Before changing anything, the developer wants to see what is using the context window right now, including which memory files are loaded. Which built-in command shows this?",
   "options": [
-   "/context, which shows what is consuming the context window",
+   "/context, which shows what is consuming the context window, memory files included",
    "/status, which lists the version, model and the settings sources that were loaded",
    "/compact, which summarises the conversation so far to free space in the window",
    "/usage, which shows the session cost and how much of the plan limit is used"
@@ -190,7 +190,7 @@ var QUESTIONS = [
   "domain": 1,
   "scenario": "A market-research system uses an orchestrator and ten subagents, all on the most capable model. The ten subtasks are independent web lookups and the quality is good. Finance says the cost is too high. An evaluation shows a cheaper model does the lookups equally well, but plans the research worse. Which change BEST cuts cost while keeping quality?",
   "options": [
-   "Keep the capable model as the orchestrator and run the subagents on the cheaper model.",
+   "Keep the capable model as the orchestrator and run the ten lookup subagents on the cheaper model.",
    "Replace the design with a single agent on the cheaper model, which then does all ten lookups one by one.",
    "Keep the design but lower every subagent's turn limit to two, so that each lookup has to finish sooner.",
    "Move the orchestrator to the cheaper model and keep the ten subagents on the most capable one."
@@ -265,7 +265,7 @@ var QUESTIONS = [
   "domain": 1,
   "scenario": "An orchestrator spends twenty turns with the user finding a bug: the file, the error message and the agreed fix. It then delegates with the prompt \"fix the bug we discussed\". The subagent's trace shows it searching the whole repository and editing a different file. Which change most directly corrects this?",
   "options": [
-   "Put the file path, the error and the agreed fix in the delegation prompt; a subagent starts fresh.",
+   "Put the file path, the error and the agreed fix in the delegation prompt; a subagent always starts fresh.",
    "Preload the team's debugging skill into the subagent, so that it follows the same method as its parent.",
    "Use a model with a larger context window for the subagent, so the earlier discussion fits inside it.",
    "Raise the subagent's turn limit, so it has enough turns to search the repository and find the right file."
@@ -281,7 +281,7 @@ var QUESTIONS = [
   "scenario": "A fintech runs a contract-analysis feature on a pinned model version. A newer model version is available and the team wants its speed. They have a golden set of 120 cases with a recorded baseline score for the current version. A manager suggests switching production over and watching support tickets for a week. Which plan BEST controls the risk of behaviour change?",
   "options": [
    "Ask five engineers to try the new version on their favourite prompts and vote on whether it feels better",
-   "Run the golden set on the new version and promote only if it holds the pinned baseline",
+   "Run the golden set on the new version, compare it against the pinned baseline, and promote only if it holds",
    "Use the model alias instead of a version so that production always follows the newest release automatically",
    "Switch production to the new version now and roll back if the number of support tickets rises during the week"
   ],
@@ -310,7 +310,7 @@ var QUESTIONS = [
   "domain": 7,
   "scenario": "A sales pipeline has three parts: a research subagent that fetches company web pages, an orchestrator, and a CRM agent that can update customer records. The orchestrator pastes the research summary straight into the CRM agent's prompt as its instructions. Each part passed its own tests. A fetched page then caused the CRM agent to overwrite forty records. Where is the defect, and what fixes it?",
   "options": [
-   "At the seam; pass fetched text on as data, and give the CRM agent least privilege for its task.",
+   "At the seam; pass fetched text on as data, and give the CRM agent only the least privilege its task needs.",
    "In the orchestrator's loop; add an iteration cap so that fewer records can be changed in a single run.",
    "In the research subagent; give it a larger model tier so that it removes hostile text from its summaries.",
    "In the CRM agent's tool schema; mark every field as required so that it cannot send partial updates."
@@ -328,7 +328,7 @@ var QUESTIONS = [
    "Shorten the router prompt and its examples, because the router runs on every single request",
    "Lower the effort level on the answer step, because output tokens cost more than input tokens",
    "Move the answer step to the smallest tier, so that all 90 million input tokens are billed at a lower rate",
-   "Place the manual first in the answer step with a cache breakpoint after it"
+   "Place the manual first in the answer step with a cache breakpoint directly after the manual text"
   ],
   "correct": [
    3
@@ -342,7 +342,7 @@ var QUESTIONS = [
   "options": [
    "Add a line to the system prompt that tells the agent not to invent policies it has not looked up.",
    "Raise the effort level, so the agent thinks longer about which refund policy applies to the order.",
-   "Register a tool that fetches the current refund policy, because the agent has no way to read it.",
+   "Register a tool that fetches the current refund policy, because the agent has no way to read it yet.",
    "Clear old tool results earlier, so that the policy text is not crowded out of the agent's context."
   ],
   "correct": [
@@ -358,7 +358,7 @@ var QUESTIONS = [
    "Tell the agent in the system prompt to stop and wait whenever it sees that the policy service is not answering.",
    "Give the hook a much longer timeout, so the policy service has more time to answer before the hook gives up.",
    "Move the policy check into a PostToolUse hook, where a failure of the service can be logged for later review.",
-   "Make the guard fail closed: return a deny decision on any error, or set the matcher to block on failure."
+   "Make the guard fail closed: return a deny decision on any error, or set the matcher to block on any failure."
   ],
   "correct": [
    3
@@ -418,7 +418,7 @@ var QUESTIONS = [
    "Run the judge twice on every case and keep the lower of the two scores to make the grading stricter",
    "Widen the scale to 1 to 100 so that the judge has more room to separate good summaries from bad ones",
    "Move the judge to the same model that writes the summaries so that it understands the style better",
-   "Define each score band and have the judge write its reasoning before the score"
+   "Define what each score band means, and have the judge write its reasoning before it gives the score"
   ],
   "correct": [
    3
@@ -447,7 +447,7 @@ var QUESTIONS = [
   "options": [
    "A custom tool with a hand-written input_schema for view, create and replace, designed and tuned by the team itself",
    "A Skill that teaches the model a file-editing format, with the team's code parsing the edits out of the reply text",
-   "The Anthropic-defined text editor tool, executed by the team's own harness",
+   "The Anthropic-defined text editor tool, with each requested edit executed on the build servers by the team's own harness",
    "The built-in code execution tool, because it includes file editing and so can change the files on the build servers"
   ],
   "correct": [
@@ -475,7 +475,7 @@ var QUESTIONS = [
   "domain": 8,
   "scenario": "A knowledge assistant has two tools with the same parameter shape: search_wiki and search_tickets. The team already added a 'use this when' and a 'do not use this when' sentence to both. The model still mixes them up, and each fix makes the two descriptions longer; they are now about fifteen sentences each. Which change is the BEST next step?",
   "options": [
-   "Merge them into one search tool with a source parameter that takes the values wiki or tickets",
+   "Merge them into one search tool with a required source parameter whose allowed values are only wiki or tickets",
    "Keep both tools, and add ten example conversations to the system prompt that show the right tool for each case",
    "Keep both tools, and force search_wiki with tool_choice for the first call of every conversation as a safe default",
    "Add a third tool, search_everything, and tell the model in the system prompt to use it whenever it is not sure"
@@ -521,7 +521,7 @@ var QUESTIONS = [
   "scenario": "A team wants fully automatic key rotation. Their plan is a nightly job that uses the Admin API to create a fresh API key for each service and delete the old one. In testing they cannot find an endpoint that creates a key. Which statement and plan are correct?",
   "options": [
    "The Admin API cannot touch keys at all, so rotation must be done by archiving the whole workspace monthly.",
-   "The Admin API cannot create keys; make the new key in the Console, then set the old one inactive.",
+   "The Admin API cannot create keys; make the new key in the Console, then set the old key to inactive.",
    "The endpoint exists only for workspace-scoped keys, so the job should call it with the production key.",
    "Creating keys needs an admin key in each service, so every service should receive a copy of the admin key."
   ],
@@ -552,7 +552,7 @@ var QUESTIONS = [
   "options": [
    "Increase the number of retrieved passages from four to twelve so that the context is more likely to hold the answer",
    "Add an LLM-as-judge that scores every production answer for faithfulness and alerts when the score is low",
-   "Await retrieve() so real passages reach the prompt, and add an integration test for that seam",
+   "Await retrieve() so real passages reach the prompt, and add an integration test that drives that seam",
    "Add a system prompt rule that the model must answer only from the context section and never from memory"
   ],
   "correct": [
@@ -567,7 +567,7 @@ var QUESTIONS = [
   "options": [
    "stdio transport in project scope, by committing the server command to the .mcp.json file of every repository",
    "HTTP transport in user scope, by asking each developer to add the server's URL to their own personal settings",
-   "HTTP transport in enterprise scope, pushed through managed configuration",
+   "HTTP transport in enterprise scope, sent to all developers through managed configuration that admins control",
    "stdio transport in enterprise scope, so that each developer's machine starts its own copy of the audit server"
   ],
   "correct": [
@@ -598,7 +598,7 @@ var QUESTIONS = [
    "Add a second breakpoint halfway through the reference table, so that the first half is found sooner",
    "Serialise the reference table with sorted keys, so that all 200 requests produce the same bytes",
    "Set the 1-hour lifetime on the breakpoint, so that the entries written by the first requests live long enough",
-   "Send one request first, wait until its response starts, and only then send the other 199"
+   "Send one request first, wait until its response starts, and only then send the other 199 requests"
   ],
   "correct": [
    3
@@ -643,7 +643,7 @@ var QUESTIONS = [
   "domain": 3,
   "scenario": "A data team defined a custom subagent in .claude/agents/sql-reviewer.md to review queries in its own context window. The team also has a Skill named sql-style with its formatting rules. In the main conversation Claude applies sql-style correctly. Reviews that come back from the subagent ignore those rules. Which change most directly fixes the subagent?",
   "options": [
-   "List sql-style in the skills field of the subagent's frontmatter",
+   "List sql-style in the skills field of the subagent's frontmatter to preload it",
    "Make the subagent description longer so that Claude delegates SQL work more often",
    "Tell the main conversation to load sql-style first, right before it delegates",
    "Add context: fork to the sql-style Skill so that it always runs inside a subagent"
@@ -658,7 +658,7 @@ var QUESTIONS = [
   "domain": 3,
   "scenario": "A team moved its standalone setup into a plugin for distribution. The lint hook was copied from .claude/settings.json into the plugin's hooks/hooks.json, and the plugin was enabled in the same repo. Now every file edit triggers the linter two times, and builds are slower. Skills work, but appear both as /deploy and /team-kit:deploy. Which change fixes the double lint run?",
   "options": [
-   "Remove the original hooks object from .claude/settings.json",
+   "Remove the original hooks object from .claude/settings.json once the plugin works",
    "Rename the plugin so that its hook gets a different prefix from the settings hook",
    "Add disable-model-invocation: true to the Skills that the plugin provides",
    "Change the hook event in the plugin from PostToolUse to PreToolUse to avoid overlap"
@@ -706,7 +706,7 @@ var QUESTIONS = [
   "domain": 2,
   "scenario": "An education company must grade 40,000 essays with a long, fixed rubric in the system prompt. Teachers see the grades the next morning. The team plans a real-time pipeline with streaming so that \"results come faster\". Finance asks for the lowest cost. Which design BEST meets the requirements?",
   "options": [
-   "The Message Batches API with prompt caching on the rubric, and results matched by custom_id",
+   "The Message Batches API with prompt caching on the rubric, and results matched up by custom_id",
    "A larger model tier with the whole set of essays placed in one request to save on the overhead",
    "Real-time streaming requests, because streamed output is billed at a lower rate than normal output",
    "Real-time requests through the async client, with a retry loop for every rate limit response"
@@ -737,7 +737,7 @@ var QUESTIONS = [
   "scenario": "A startup's agent must read and update records in a popular SaaS CRM. The CRM vendor publishes an official, well-maintained remote MCP server that covers every operation the agent needs. An engineer proposes writing eleven custom tool schemas and API wrappers by hand instead, 'to keep things simple'. The team has no special needs for the wording of descriptions. Which choice is BEST, and why?",
   "options": [
    "Write a Skill that documents the CRM's REST API, because a Skill gives the agent access without any tool at all",
-   "Use the vendor's MCP server, because the vendor maintains the tools and their execution",
+   "Use the vendor's MCP server, because the vendor maintains the tools and their execution for all of its customers",
    "Hand-write the eleven custom tools, because the model always selects tools more accurately when schemas are local",
    "Use the built-in code execution tool and let the model write new HTTP calls to the CRM API on every single run"
   ],
@@ -752,8 +752,8 @@ var QUESTIONS = [
   "scenario": "A developer sends a Messages API request with one tool defined. The response has stop_reason \"tool_use\" and a tool_use block. The developer waits for a second response with the final answer, but nothing arrives. The developer concludes the API failed to run the tool. Which change fixes the harness?",
   "options": [
    "Set tool_choice to \"auto\", so that the API is allowed to execute the tool on the server side.",
-   "Raise max_tokens, because the response was cut off before the model could write the tool output.",
-   "Run the tool in your own code, then send a new request with the history plus a tool_result block.",
+   "Raise max_tokens, because the response was cut off before the model wrote the tool output.",
+   "Run the tool in your own code, then send a new request with the history plus a tool_result.",
    "Switch the request to streaming, so that the tool output and the final answer arrive as events."
   ],
   "correct": [
@@ -768,7 +768,7 @@ var QUESTIONS = [
   "options": [
    "Add --max-turns to step 1 so that it always ends before the other pipeline starts",
    "Add --fork-session to step 2 so that each pipeline writes to its own new session copy",
-   "Read session_id from step 1's JSON output and pass it to --resume in step 2",
+   "Read session_id from step 1's JSON output and pass that ID to --resume in step 2",
    "Add --output-format stream-json to both steps so that the events are kept in order"
   ],
   "correct": [
@@ -798,7 +798,7 @@ var QUESTIONS = [
   "options": [
    "Switch the request to streaming so that the reading starts to arrive sooner for the technician",
    "Upload each photo through the Files API so that the request carries a file_id instead of base64",
-   "Resize each photo to a smaller resolution in the app before it is sent to the API",
+   "Resize each photo to a much smaller resolution inside the app before it is sent on to the API",
    "Add a system prompt line that tells the model to look only at the digits on the meter display"
   ],
   "correct": [
@@ -812,7 +812,7 @@ var QUESTIONS = [
   "scenario": "A developer adds the web search tool to a Messages API request. Their loop is written for custom tools: it waits for a tool_use block, runs a local function with the same name and sends back a tool_result. They ask where to put their own search function for web_search, because their loop never receives a block it can execute. Which statement about the execution side is correct?",
   "options": [
    "Web search is a client tool, so the developer must write the search function and register it under the name web_search",
-   "Web search is a server tool: Anthropic runs it, so there is nothing for the loop to execute",
+   "Web search is a server tool: Anthropic runs the searches itself, so there is nothing for this loop to execute",
    "Web search is a server tool, but its results only arrive after the developer sends an empty tool_result to confirm it",
    "Web search is a client tool, but it can be moved to the server side by setting tool_choice to the tool's name"
   ],
@@ -903,7 +903,7 @@ var QUESTIONS = [
   "options": [
    "External memory with a faster database, so that the read before each file adds less waiting time.",
    "Summarized memory: condense the notes from all earlier files and inject the summary before each file.",
-   "Stateless: each file is its own task with no carried-over state, so remove the memory store.",
+   "Stateless: each file is its own task with no carried-over state, so remove the shared memory store.",
    "In-context memory: process all 4,000 files in one long session so the agent remembers every file."
   ],
   "correct": [
@@ -963,7 +963,7 @@ var QUESTIONS = [
   "options": [
    "Switch the agent to non-streaming requests so that a partial response can never be received by the harness",
    "Mark every field in the tool's input schema as required so that an incomplete tool call is rejected earlier",
-   "Discard the partial turn, append only after message_stop, and retry from the last complete turn",
+   "Discard the partial turn, append a turn only after message_stop, and then retry from the last complete turn",
    "Wrap the retry in exponential backoff with jitter so that the request succeeds once the network is stable"
   ],
   "correct": [
@@ -977,7 +977,7 @@ var QUESTIONS = [
   "scenario": "A leave-management agent has a tool, request_leave, with a required parameter start_date (string). The parameter has no description. Traces show the model often sends values such as 'next Friday'. The tool then returns only '400 Bad Request', and the agent tells the employee that the leave system is broken. Which revision most reliably corrects the behavior?",
   "options": [
    "Add a system prompt instruction that all dates sent to any tool must be in ISO format, and to apologise on failure",
-   "Describe start_date as a YYYY-MM-DD date with an example, and return an error that names that format",
+   "Describe start_date as a YYYY-MM-DD date with an example, and return an error message that names that exact format",
    "Add a second tool, request_leave_natural, that accepts free text so that either kind of value the model sends will work",
    "Set tool_choice to force request_leave on every turn so that the model cannot answer without calling the tool"
   ],
@@ -994,7 +994,7 @@ var QUESTIONS = [
    "Send the production workspace's key, because the prototype will have to run against production in the end.",
    "Create a new admin key just for the contractor, so that it can be told apart from the founder's own key.",
    "Send the admin key, but ask the contractor to store it in an environment variable and not in the code.",
-   "Give them a key scoped to a separate dev workspace with a low spend limit, and revoke it later."
+   "Give them a key scoped to a separate dev workspace with a low spend limit, and revoke it after two weeks."
   ],
   "correct": [
    3
@@ -1009,7 +1009,7 @@ var QUESTIONS = [
    "Keep the raw loop and add a second service that watches it and restarts it whenever compaction fails.",
    "Claude Managed Agents with a cloud environment, because Anthropic then runs both the loop and the container.",
    "The Message Batches API, because CI jobs are not urgent and batch requests are cheaper for each token.",
-   "The Claude Agent SDK, which runs the same agent loop as Claude Code inside the team's own process."
+   "The Claude Agent SDK, which runs the same agent loop as Claude Code inside the team's own CI process."
   ],
   "correct": [
    3
@@ -1022,7 +1022,7 @@ var QUESTIONS = [
   "scenario": "An Agent SDK app defines a subagent: AgentDefinition(description=\"helper\", prompt=\"You review SQL for missing indexes...\", tools=[\"Read\", \"Grep\"]). The Agent tool is available. The trace shows the main agent always reviews SQL itself and never delegates. Which change most directly fixes the agent definition?",
   "options": [
    "Copy the subagent's prompt into the main system prompt, so the main agent knows what it can do.",
-   "Write a description that says when to use it, for example: use for any SQL or query review.",
+   "Write a description that says when to use it, for example: use for any SQL or query review task.",
    "Give the subagent more tools, including Bash, so that it becomes more useful than the main agent.",
    "Set the subagent's model to the most capable tier, so the main agent prefers to hand work to it."
   ],
@@ -1054,7 +1054,7 @@ var QUESTIONS = [
    "Switch to a non-streaming request so that the complete answer arrives in a single payload",
    "Retry those calls with exponential backoff, because the service cut the response during a busy period",
    "Add a system prompt line that tells the model to keep every itinerary under 1,000 tokens",
-   "Raise max_tokens so the cap leaves room for the thinking as well as the reply"
+   "Raise max_tokens so that the cap leaves enough room for the thinking as well as the final reply"
   ],
   "correct": [
    3
@@ -1084,7 +1084,7 @@ var QUESTIONS = [
    "A switch to the stdio transport for the remote server, because stdio servers do not need any network authentication",
    "The same OAuth browser sign-in, with a longer timeout so that the flow has more time to finish during the night",
    "A developer's personal token written inline in the committed .mcp.json so that the runner always has a valid value",
-   "A service token injected by the pipeline as an environment variable, referenced from the MCP configuration"
+   "A service token injected by the pipeline as an environment variable, and only referenced from the MCP configuration"
   ],
   "correct": [
    3
@@ -1139,7 +1139,7 @@ var QUESTIONS = [
  }
 ];
 </script>
-<script src="../assets/exam-engine.js?v=20"></script>
+<script src="../assets/exam-engine.js?v=21"></script>
 <script src="../assets/i18n.js?v=17"></script>
 </body>
 </html>

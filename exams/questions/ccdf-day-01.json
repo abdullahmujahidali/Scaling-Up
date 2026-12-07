@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "id": "ccdf-day-01",
+  "cert": "ccdf",
+  "review": true,
+  "minutes": 15,
+  "title": "Day 1 · Claude Code (part 1)",
+  "kind": "10-question daily drill",
+  "noun": "drill",
+  "focus": "Domain 3 · use Learn mode · about 10 minutes",
+  "backTo": "ccdf-index.html",
+  "backLabel": "Back to the day plan"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "domain": 3,
+   "scenario": "A logistics team commits .claude/settings.json to its repo. The file sets the model for everyone. One engineer set a different model in ~/.claude/settings.json, but sessions in this repo still start on the team's model. The engineer wants a different model in this repo only, and teammates must see no change. Which change BEST meets the requirement, given settings.json precedence?",
+   "options": [
+    "Set the model key in .claude/settings.local.json inside this repo",
+    "Move the model key to the first line of ~/.claude/settings.json",
+    "Change the model key in the committed .claude/settings.json file",
+    "Add a line to CLAUDE.md that tells Claude which model to prefer here"
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "Local settings sit above project settings, and project sits above user. The local file is not committed, so only this engineer changes. Trick: local beats project, project beats user.",
+   "whyUr": "Settings mein project file user file se upar hai, is liye user wali value haar gayi. Local file project se bhi upar hai aur commit nahi hoti, to sirf is engineer ka model badalta hai. Yaad rakho: local > project > user."
+  },
+  {
+   "id": 2,
+   "domain": 3,
+   "scenario": "A team runs Claude Code in headless mode on a shared CI runner: claude -p \"Update the changelog from the merged PRs\". The run finishes, but the changelog is unchanged and the output reports that the file edit was denied. The job should be able to read files, edit files and run git log, and nothing else. Which change most directly fixes the run within that limit?",
+   "options": [
+    "Add --dangerously-skip-permissions so the runner never blocks a tool call again",
+    "Add --permission-mode acceptEdits so that every file edit is approved automatically",
+    "Add --permission-mode dontAsk and an --allowedTools list of Read, Edit and git log",
+    "Add a CLAUDE.md section that states Claude may edit the changelog during CI runs"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "In a headless run nobody can answer a prompt, so the edit was denied. dontAsk with a short allow list runs only the listed tools and denies the rest. Trick: locked-down CI = dontAsk + a short allow list.",
+   "whyUr": "Headless run mein prompt ka jawab dene wala koi nahi hota, is liye edit deny ho gaya. dontAsk mode sirf woh tools chalata hai jo allow list mein hain, baaqi sab deny. Yaad rakho: locked CI = dontAsk + chhoti allow list."
+  },
+  {
+   "id": 3,
+   "domain": 3,
+   "scenario": "A developer's ~/.claude/CLAUDE.md says \"Run tests with pytest -x\". The project CLAUDE.md says \"Run tests with make test\". The developer believes CLAUDE.md precedence works like settings, so the project file should always win. In practice Claude uses pytest -x in some sessions and make test in others. Which change most directly fixes the inconsistent behaviour?",
+   "options": [
+    "Copy the project line into .claude/settings.local.json so that it has higher precedence",
+    "Remove the conflicting line from the user file so only one instruction remains",
+    "Rename the project file to CLAUDE.local.md so that it is read after the user file",
+    "Write the project line in capital letters and repeat it at the end of the file"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "CLAUDE.md files are joined together, and none overrides another. With two opposite lines loaded, Claude may follow either, so one line must go. Trick: settings override, CLAUDE.md files add up.",
+   "whyUr": "CLAUDE.md files ek doosre ko override nahi kartin, sab jor di jati hain. Do ulti lines hon to Claude kisi ko bhi follow kar sakta hai, is liye ek line hatao. Yaad rakho: settings override karti hain, CLAUDE.md files jama hoti hain."
+  },
+  {
+   "id": 4,
+   "domain": 3,
+   "scenario": "An internal web dashboard starts Claude Code runs on a build server and should show the answer text as it is generated. The backend runs claude -p with --output-format json. Users see nothing for two minutes and then the whole answer appears at once. Which change gives the dashboard live streaming output?",
+   "options": [
+    "Keep json, and have the backend split the result field into small pieces before sending",
+    "Use --output-format stream-json with --verbose and --include-partial-messages",
+    "Keep json, and have the backend read the session transcript file every second",
+    "Use --output-format text and lower --max-turns so that each run ends sooner"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "The json format returns one object only after the run ends. stream-json sends one event per line while the run is still working. Trick: live output = stream-json + verbose + partial messages.",
+   "whyUr": "json format sab kuch run khatam hone ke baad ek saath deta hai. stream-json run ke dauran har line par ek event bhejta hai, is liye text live dikhta hai. Yaad rakho: live output = stream-json + verbose + partial messages."
+  },
+  {
+   "id": 5,
+   "domain": 3,
+   "scenario": "A developer spent three hours in one Claude Code session debugging a payment webhook. That work is merged. Now the developer wants to write documentation for an unrelated reporting module in the same terminal. Claude keeps mentioning webhook files, and the context window is almost full. Which built-in command fits BEST?",
+   "options": [
+    "/compact, because it keeps a summary of the webhook work for the next task",
+    "/rewind, because it returns the conversation and code to an earlier point",
+    "/clear, because the next task is unrelated and needs a new, empty context",
+    "/context, because it removes the largest items from the context window"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "The next task is unrelated, so the old context only distracts. /clear starts a new conversation with an empty context. Trick: new task = /clear, same task = /compact.",
+   "whyUr": "Agla task bilkul alag hai, purana context sirf tang karta hai. /clear nayi conversation khaali context ke saath shuru karta hai, purani /resume se wapas mil jati hai. Yaad rakho: naya task = /clear, same task = /compact."
+  },
+  {
+   "id": 6,
+   "domain": 3,
+   "multi": true,
+   "scenario": "A team's formatter hook works for every developer in the terminal CLI and in the IDE. When the same developers start Claude Code on the web for this single repo, the hook does not run. They find the hook is defined in each person's ~/.claude/settings.json. A cloud session runs on a fresh clone of the repo. Which TWO files from the list below are applied in that cloud session? (Select TWO)",
+   "options": [
+    "The CLAUDE.md file committed at the repo root",
+    "The ~/.claude/settings.json file on the developer's laptop",
+    "The .claude/settings.local.json file on the developer's laptop",
+    "The .claude/settings.json file committed in the repo",
+    "The managed-settings.json file installed on the developer's laptop"
+   ],
+   "correct": [
+    0,
+    3
+   ],
+   "explain": "A cloud session runs on a fresh clone, so it sees only committed files. User and local settings stay on the laptop. Trick: the cloud only knows what is in the clone.",
+   "whyUr": "Cloud session repo ke naye clone par chalta hai, is liye sirf commit hui files milti hain. Laptop ki user aur local settings wahan nahi pohanchtin. Yaad rakho: cloud sirf woh jaanta hai jo clone mein hai."
+  },
+  {
+   "id": 7,
+   "domain": 3,
+   "scenario": "A team's CLAUDE.md says: \"After you edit a Python file, run ruff format on it.\" Reviews show that about one edited file in ten reaches a commit unformatted. The team wants formatting to happen after every edit, with no dependence on what the model decides. Which mechanism fits BEST?",
+   "options": [
+    "A PreToolUse hook on Edit and Write that runs the formatter before each edit starts",
+    "A Skill named format-python whose description says to use it after every Python edit",
+    "A PostToolUse hook on Edit and Write that runs the formatter on the edited file",
+    "A Rules file with paths set to **/*.py that repeats the formatting instruction"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "A hook is code, so it runs after every edit without the model deciding. PostToolUse runs once the new content is already in the file. Trick: side effect after an edit = PostToolUse hook.",
+   "whyUr": "CLAUDE.md ki line sirf request hai, Claude kabhi kabhi skip kar deta hai. PostToolUse hook code hai, woh har edit ke baad khud chalta hai jab file mein naya content aa chuka hota hai. Yaad rakho: edit ke baad ka kaam = PostToolUse hook."
+  },
+  {
+   "id": 8,
+   "domain": 3,
+   "scenario": "A project CLAUDE.md has grown to 520 lines. About 300 of them are a release checklist that is used once every two weeks. Developers report that Claude now ignores short rules near the end of the file, such as \"do not touch vendor/\". Which change BEST fixes the cause?",
+   "options": [
+    "Move the release checklist into a Skill so that it loads only when a release is requested",
+    "Move the release checklist into a separate file and import it from CLAUDE.md with @path",
+    "Move the release checklist into a Rules file in .claude/rules with no paths frontmatter",
+    "Move the short rules to the top of CLAUDE.md and keep the release checklist below them"
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "Every always-loaded line weakens the others. A Skill keeps only its description in context and loads the checklist when it is needed. Trick: needed sometimes = Skill, needed always = CLAUDE.md.",
+   "whyUr": "CLAUDE.md ki har line har session mein load hoti hai aur baaqi lines ko kamzor karti hai. Skill ka sirf description context mein rehta hai, poora checklist zaroorat par load hota hai. Yaad rakho: kabhi kabhi chahiye = Skill, hamesha chahiye = CLAUDE.md."
+  },
+  {
+   "id": 9,
+   "domain": 3,
+   "scenario": "A team asks Claude Code to check whether a large pull request follows the naming conventions in the project CLAUDE.md. To keep the main context clean, the check is delegated to the built-in Explore subagent. The report comes back quickly and says nothing about the conventions, although several files break them. Which change most directly fixes this?",
+   "options": [
+    "Add a Stop hook that reminds the main conversation to read the conventions again",
+    "Run /compact before delegating so that the Explore subagent starts with more room",
+    "Mark the conventions section in CLAUDE.md as IMPORTANT so that Explore weights it more",
+    "Delegate the check to the general-purpose subagent or to a custom subagent instead"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "The built-in Explore subagent starts without CLAUDE.md, so it never saw the conventions. The general-purpose and custom subagents load project instructions. Trick: Explore and Plan skip CLAUDE.md.",
+   "whyUr": "Built-in Explore subagent CLAUDE.md load nahi karta, is liye usne conventions dekhi hi nahi. General-purpose ya custom subagent project ki instructions load karta hai. Yaad rakho: Explore aur Plan CLAUDE.md skip karte hain."
+  },
+  {
+   "id": 10,
+   "domain": 3,
+   "multi": true,
+   "scenario": "A team published its first plugin. On teammates' machines the plugin shows as installed, but two things fail. First, the hook command is /Users/sana/tools/check-secrets.sh and reports \"file not found\". Second, none of the plugin's Skills appear; the author placed the skills/ folder inside .claude-plugin/ next to plugin.json. Which TWO changes fix the plugin? (Select TWO)",
+   "options": [
+    "Change the hook command to ~/tools/check-secrets.sh so that it works in any home folder",
+    "Bundle the script in the plugin and call it through ${CLAUDE_PLUGIN_ROOT}",
+    "Raise the version number in plugin.json so that teammates receive a fresh install",
+    "Move the skills/ folder to the plugin root, beside the .claude-plugin/ folder",
+    "Rename the plugin so that its commands get a new prefix on every machine"
+   ],
+   "correct": [
+    1,
+    3
+   ],
+   "explain": "The author's absolute path exists on no other machine, so the script must ship inside the plugin. Only the manifest belongs in .claude-plugin, so skills must sit at the plugin root. Trick: bundle the script, use the plugin root variable, keep only the manifest in .claude-plugin.",
+   "whyUr": "Author ke laptop ka path kisi aur machine par nahi hota, is liye script plugin ke andar rakho aur CLAUDE_PLUGIN_ROOT se bulao. .claude-plugin folder mein sirf plugin.json hota hai, skills folder plugin root par hona chahiye. Yaad rakho: install hona aur chalna alag cheezein hain."
+  }
+ ]
+}

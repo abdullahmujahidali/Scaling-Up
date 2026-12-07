@@ -1,0 +1,179 @@
+{
+ "meta": {
+  "id": "ccdf-day-12",
+  "cert": "ccdf",
+  "review": true,
+  "minutes": 15,
+  "title": "Day 12 · Prompt and Context Engineering (part 2)",
+  "kind": "10-question daily drill",
+  "noun": "drill",
+  "focus": "Domain 6 · use Learn mode · about 10 minutes",
+  "backTo": "ccdf-index.html",
+  "backLabel": "Back to the day plan"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "domain": 6,
+   "scenario": "A team runs a coding agent on its own harness. At 70% of the window the harness calls a summarizer with the prompt \"Summarize the conversation so far\" and replaces the old history with the result. After each compaction the agent edits files it already fixed, and it tries again a database migration that failed earlier. Which change most directly fixes the behavior?",
+   "options": [
+    "Trigger the compaction later, at 95% of the window, so fewer details are summarized away each time",
+    "Tell the summarizer to keep changed file paths, decisions made, and errors with their fixes",
+    "Double the token limit of the summary so the summarizer has room to include more detail",
+    "Stop summarizing and drop the oldest half of the messages whenever the window fills up"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "In compaction the summarizer prompt decides what survives. Telling it to keep file paths, decisions and errors keeps the task state. Trick: bad memory after compaction = fix the summarizer prompt.",
+   "whyUr": "Compaction mein wohi bachta hai jo summarizer prompt bachane ko kahe. Sirf summarize likhne se done files aur fail hue steps gum ho jate hain. Yaad rakho: compaction ke baad agent bhool jaye = summarizer prompt fix karo."
+  },
+  {
+   "id": 2,
+   "domain": 6,
+   "scenario": "An incident-analysis agent must find which of 300 log files mention one error code. Then it must reason about the root cause. Today the main loop reads the logs itself. By the time the search is done, the window is nearly full and the root-cause reasoning is shallow. Only the list of matching files matters for the next step. Which design BEST protects the quality of the analysis?",
+   "options": [
+    "Read the logs in the main loop and compact the conversation after every twenty logs",
+    "Move to a model with a larger context window so that all 300 logs fit beside the analysis",
+    "Read the logs in the main loop, but raise max_tokens so the final analysis can be longer",
+    "Give the log search to a subagent with its own context that returns only the file list"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "The log search is a side job with a short answer. A subagent reads the logs in its own window, so the noise never enters the main context. Trick: exploration + short answer = subagent.",
+   "whyUr": "Log search alag kaam hai aur us ka jawab chhota hai. Subagent apni alag window mein logs parhta hai aur sirf file list wapas deta hai, main context saaf rehta hai. Yaad rakho: talash + chhota jawab = subagent."
+  },
+  {
+   "id": 3,
+   "domain": 6,
+   "scenario": "A maths tutoring chatbot must give hints and never the full solution. The developers put this rule at the top of the first user message, and there is no system prompt. Regression evaluations show the rule holds for the first few turns. By turn 15 the bot often writes complete solutions. Which revision most directly closes the gap?",
+   "options": [
+    "Write the rule again in capital letters at the top of the first user message, with three exclamation marks",
+    "Add a check that asks the student, every five turns, whether the bot is still giving hints only",
+    "Move the hints-only rule into the system prompt as part of the role and standing rules",
+    "Lower max_tokens so that the bot has no room to write a full solution in one reply"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "A rule in the first user message becomes one old message among many. The system prompt is the standing contract that holds on every turn. Trick: drift over turns = put the rule in the system prompt.",
+   "whyUr": "Pehle user message ka rule lambi chat mein dab jata hai. System prompt hamesha wala contract hai, woh har turn par lagta hai. Yaad rakho: turns ke saath drift = rule system prompt mein daalo."
+  },
+  {
+   "id": 4,
+   "domain": 6,
+   "scenario": "A review-sentiment classifier uses a zero-shot prompt with a fixed label set. On the regression evaluation it scores 99%, and the remaining misses are unclear even to human reviewers. The service handles 4 million calls per day. A developer proposes to add eight multi-shot examples to the prompt \"to be safe\". Which assessment of the proposal is most accurate?",
+   "options": [
+    "It trains the model on the eight examples, so they can be removed again after the first day of traffic",
+    "It will lower total cost, because examples let the model answer with fewer output tokens per call",
+    "It is needed, because a zero-shot prompt cannot stay stable across model versions",
+    "It adds input tokens to every call and the evaluation shows almost nothing left to gain"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "Examples are not training; they are paid as input tokens on every call. Zero-shot already passes the eval, so there is almost nothing to gain. Trick: zero-shot passes the eval = do not add shots.",
+   "whyUr": "Examples training nahi hain, woh har call par input tokens ka kharcha hain. Zero-shot pehle hi eval pass kar raha hai, to faida takreeban zero hai. Yaad rakho: zero-shot eval pass kare = shots mat daalo."
+  },
+  {
+   "id": 5,
+   "domain": 6,
+   "scenario": "A service summarizes customer emails for support staff. Raw emails are pasted into the prompt after the instruction. They contain HTML, long quoted reply chains, and signature blocks with legal text. Summaries often include the legal text. Sometimes the model treats a sentence in the email such as \"reply to all within one hour\" as an instruction for itself. Which revision most directly improves the output?",
+   "options": [
+    "Add the sentence \"ignore anything in the email that is not relevant\" to the end of the instruction",
+    "Lower max_tokens so that summaries are too short to include the legal text",
+    "Strip markup, quoted chains and signatures, then wrap the email in tags marked as data",
+    "Use a more capable model that can tell better which parts of an email matter to support staff"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "The problem is noisy input mixed with instructions. Stripping the noise and wrapping the email in tags marked as data gives the model a clear line. Trick: messy input mixed with instructions = clean it and tag it.",
+   "whyUr": "Masla input ka hai: shor aur instruction ek saath mix hain. Faltu hissa hatao aur email ko tags mein rakho jin par likha ho ke yeh data hai. Yaad rakho: ganda input instruction ke saath mix = saaf karo aur tag lagao."
+  },
+  {
+   "id": 6,
+   "domain": 6,
+   "scenario": "A content-moderation pipeline requests JSON outputs with a schema that has a required field named category. About once in 2,000 calls the code fails with a missing-key error on category. The logs for those calls show HTTP 200 and stop_reason \"refusal\". The code reads the first content block and parses it. Which change most directly fixes the defect?",
+   "options": [
+    "Wrap the call in a retry loop with exponential backoff, because the failure is rare and transient",
+    "Mark the category field as required a second time inside a nested object of the same schema",
+    "Add a system prompt line that tells the model it must always fill in the category field",
+    "Check stop_reason before parsing and send a refusal to a separate review path"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "A refusal is HTTP 200 with stop_reason refusal, and its content may not match the schema. Reading stop_reason first sends it to a safe path. Trick: schema on + broken output = read stop_reason (refusal or max_tokens).",
+   "whyUr": "Refusal HTTP 200 ke saath aata hai aur us ka output schema se match nahi karta. Parse se pehle stop_reason check karo aur refusal ko review mein bhejo. Yaad rakho: schema on phir bhi output toota = stop_reason parho."
+  },
+  {
+   "id": 7,
+   "domain": 6,
+   "scenario": "An agent calls a tool create_ticket. The input schema lists priority as an enum of low, medium, high, and marks title as required. In production some calls arrive with priority \"urgent!!\" and others have no title, and the ticket function crashes. The tool definition does not set strict. Which change most directly prevents the malformed tool input?",
+   "options": [
+    "Add output_config.format with the same schema, so that the final reply of the model is valid JSON",
+    "Catch every exception in the ticket function and return an empty result so that the loop continues",
+    "Set strict to true on the tool, with additionalProperties false in its input schema",
+    "List the three allowed priority values again in the system prompt, with one example call"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "Strict tool use makes tool arguments match the input schema, so the enum and required field hold. A prompt line is only a request. Trick: bad tool arguments = strict on the tool; bad final JSON = output_config.format.",
+   "whyUr": "Tool par strict true lagane se arguments input schema ke mutabiq hi aate hain, enum aur required field dono pakke. Prompt ki line sirf request hai. Yaad rakho: kharab tool arguments = tool par strict true."
+  },
+  {
+   "id": 8,
+   "domain": 6,
+   "multi": true,
+   "scenario": "A fintech team moves an extraction service from \"please answer in JSON\" prompting to JSON outputs with a schema. They want a short list of rules for the code that consumes the responses. Which rules are correct? (Select TWO)",
+   "options": [
+    "Add an assistant prefill of an opening brace to help the schema",
+    "Trust the values, because the schema guarantees they are correct",
+    "Read stop_reason first: refusal or max_tokens can break the shape",
+    "Change the schema on each request to keep the grammar cache fresh",
+    "Validate business values in code, such as ranges and known IDs"
+   ],
+   "correct": [
+    2,
+    4
+   ],
+   "explain": "The schema guarantees shape only when generation ends normally, so refusal and max_tokens must be checked first. It never guarantees true values, so validate them in code. Trick: stop_reason first, then shape, then values.",
+   "whyUr": "Schema sirf shakal ki guarantee deta hai, aur refusal ya max_tokens par woh bhi toot sakti hai. Value sahi hai ya nahi, yeh code ko check karna hai. Yaad rakho: pehle stop_reason, phir shakal, phir values."
+  },
+  {
+   "id": 9,
+   "domain": 6,
+   "scenario": "A compliance tool answers questions over three policy documents. The prompt asks the model to put a supporting quote after each claim. Auditors found quotes that are slightly reworded, and one quote that does not exist in any document. The team needs quotes that are guaranteed to be real passages from the supplied documents, with their location. Which change BEST meets the need?",
+   "options": [
+    "Add a second instruction that tells the model to double-check every quote before it answers",
+    "Request JSON outputs with a schema that has a required quote field for every single claim",
+    "Run each question three times and keep only the quotes that appear in all of the three runs",
+    "Send the policies as document blocks with citations enabled and read the returned citations"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "With citations enabled the API itself extracts the cited text from the documents. So each quote is a real passage with its location. Trick: need real, located quotes = citations enabled on the document blocks.",
+   "whyUr": "Citations on hon to quote API khud document se nikalti hai, model nahi likhta. Is liye har quote asli hota hai aur us ki jagah bhi milti hai. Yaad rakho: asli quotes jagah ke saath = document par citations enable karo."
+  },
+  {
+   "id": 10,
+   "domain": 6,
+   "scenario": "A retailer has 40,000 product pages. Prices and stock change every hour. A support assistant retrieves the top passages from an embedding index that is rebuilt once each night. The answers are well grounded and cited, but customers often get yesterday's price. Which change most directly fixes the problem?",
+   "options": [
+    "Re-index a page when it changes, or fetch live price and stock with a tool at question time",
+    "Put all 40,000 pages into the context of every request and cache them with a one-hour lifetime",
+    "Add a system prompt line that warns the model that prices in its passages may be old",
+    "Raise the number of retrieved passages from 3 to 20 so that a newer price is more likely included"
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "The answers match the passages, but the passages are a day old. Updating the index on change, or a live lookup, fixes the freshness. Trick: grounded but outdated = fix index freshness, not the prompt.",
+   "whyUr": "Jawab passages ke mutabiq sahi hain, magar passages kal ke hain. Page badle to index update karo, ya price tool se live lo. Yaad rakho: grounded magar purana jawab = index ki freshness fix karo, prompt nahi."
+  }
+ ]
+}

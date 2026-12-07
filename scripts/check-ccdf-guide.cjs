@@ -35,7 +35,7 @@ const has = (text, term) => text.includes(term.toLowerCase());
 // Every ccdf question, grouped by domain.
 const QDIR = path.join(ROOT, 'exams', 'questions');
 const byDomain = {}; const banks = {};
-fs.readdirSync(QDIR).filter(f => /^ccdf-.*\.json$/.test(f)).forEach(f => {
+fs.readdirSync(QDIR).filter(f => /^ccdf-.*\.json$/.test(f) && !/^ccdf-day-/.test(f)).forEach(f => {
   const data = JSON.parse(fs.readFileSync(path.join(QDIR, f), 'utf8'));
   banks[data.meta.id] = data.questions;
   data.questions.forEach(q => {

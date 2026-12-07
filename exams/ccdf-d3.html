@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCDV-F CCDV-F Domain 3 Quiz — Claude Code</title>
 <link rel="stylesheet" href="../assets/lesson.css?v=17">
-<link rel="stylesheet" href="../assets/exam-runner.css?v=21">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
 </head>
 <body>
 <div class="exam-shell">
@@ -80,7 +80,7 @@ var QUESTIONS = [
   "domain": 3,
   "scenario": "A logistics team commits .claude/settings.json to its repo. The file sets the model for everyone. One engineer set a different model in ~/.claude/settings.json, but sessions in this repo still start on the team's model. The engineer wants a different model in this repo only, and teammates must see no change. Which change BEST meets the requirement, given settings.json precedence?",
   "options": [
-   "Set the model key in .claude/settings.local.json in this repo",
+   "Set the model key in .claude/settings.local.json inside this repo",
    "Change the model key in the committed .claude/settings.json file",
    "Add a line to CLAUDE.md that tells Claude which model to prefer here",
    "Move the model key to the first line of ~/.claude/settings.json"
@@ -88,7 +88,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "Settings precedence from highest to lowest is: managed, command line, local, project, user. The user file lost because the project file sits above it. The local file sits above the project file and is not committed, so it changes only this engineer in this repo. The position of a key inside a JSON file means nothing. Editing the committed file changes every teammate. CLAUDE.md holds instructions, not settings, so it cannot set the model. Trick: local beats project, project beats user."
+  "explain": "Settings precedence from highest to lowest is: managed, command line, local, project, user. The user file lost because the project file sits above it. The local file sits above the project file and is not committed, so it changes only this engineer in this repo. The position of a key inside a JSON file means nothing. Editing the committed file changes every teammate. CLAUDE.md holds instructions, not settings, so it cannot set the model. Trick: local beats project, project beats user.",
+  "short": "Local settings sit above project settings, and project sits above user. The local file is not committed, so only this engineer changes.",
+  "whyUr": "Settings mein project file user file se upar hai, is liye user wali value haar gayi. Local file project se bhi upar hai aur commit nahi hoti, to sirf is engineer ka model badalta hai. Yaad rakho: local > project > user."
  },
  {
   "id": 2,
@@ -96,14 +98,16 @@ var QUESTIONS = [
   "scenario": "A bank's security team requires that Claude Code can never read .env.production on any developer laptop. The rule must hold even when a developer starts a session with --dangerously-skip-permissions, and developers must not be able to remove it. Which control BEST meets the requirement?",
   "options": [
    "A deny rule for that file in each developer's ~/.claude/settings.json file",
-   "A deny rule for that file in the managed settings the company deploys",
+   "A deny rule for that file in the managed settings that the company deploys",
    "A defaultMode of plan in the committed project .claude/settings.json file",
    "A managed CLAUDE.md that tells Claude never to open production env files"
   ],
   "correct": [
    1
   ],
-  "explain": "A deny rule blocks in every permission mode, including bypassPermissions, and managed settings sit at the top of the precedence order where no user or project file can override them. A deny rule in the user file works until the developer edits their own file. A managed CLAUDE.md is still only context: Claude follows it most of the time, and it is not enforcement. A default mode can be changed with a flag at launch, and plan mode is not a rule about one file. Trick: must hold for everyone + cannot be removed = managed deny rule."
+  "explain": "A deny rule blocks in every permission mode, including bypassPermissions, and managed settings sit at the top of the precedence order where no user or project file can override them. A deny rule in the user file works until the developer edits their own file. A managed CLAUDE.md is still only context: Claude follows it most of the time, and it is not enforcement. A default mode can be changed with a flag at launch, and plan mode is not a rule about one file. Trick: must hold for everyone + cannot be removed = managed deny rule.",
+  "short": "A deny rule blocks in every permission mode, even bypass. Managed settings sit at the top, so no developer can remove it.",
+  "whyUr": "Deny rule har mode mein block karta hai, bypass mode mein bhi. Managed settings sab se upar hain, developer inko hata nahi sakta. Yaad rakho: sab ke liye aur hatana mana = managed deny rule."
  },
  {
   "id": 3,
@@ -111,21 +115,23 @@ var QUESTIONS = [
   "scenario": "A team runs Claude Code in headless mode on a shared CI runner: claude -p \"Update the changelog from the merged PRs\". The run finishes, but the changelog is unchanged and the output reports that the file edit was denied. The job should be able to read files, edit files and run git log, and nothing else. Which change most directly fixes the run within that limit?",
   "options": [
    "Add a CLAUDE.md section that states Claude may edit the changelog during CI runs",
-   "Add --permission-mode dontAsk with --allowedTools for Read, Edit and git log",
+   "Add --permission-mode dontAsk and an --allowedTools list of Read, Edit and git log",
    "Add --dangerously-skip-permissions so the runner never blocks a tool call again",
    "Add --permission-mode acceptEdits so that every file edit is approved automatically"
   ],
   "correct": [
    1
   ],
-  "explain": "In a headless run nobody can answer a permission prompt, so a call that needs approval is denied. dontAsk runs only what is pre-approved and denies everything else, and the --allowedTools list names exactly the three things the job needs. Skipping all permissions on a shared runner allows every command, which breaks \"nothing else\". acceptEdits approves edits, but git log is still an unlisted shell command and other actions are not denied by design. CLAUDE.md is advice and grants no permission. Trick: locked-down CI = dontAsk + a short allow list."
+  "explain": "In a headless run nobody can answer a permission prompt, so a call that needs approval is denied. dontAsk runs only what is pre-approved and denies everything else, and the --allowedTools list names exactly the three things the job needs. Skipping all permissions on a shared runner allows every command, which breaks \"nothing else\". acceptEdits approves edits, but git log is still an unlisted shell command and other actions are not denied by design. CLAUDE.md is advice and grants no permission. Trick: locked-down CI = dontAsk + a short allow list.",
+  "short": "In a headless run nobody can answer a prompt, so the edit was denied. dontAsk with a short allow list runs only the listed tools and denies the rest.",
+  "whyUr": "Headless run mein prompt ka jawab dene wala koi nahi hota, is liye edit deny ho gaya. dontAsk mode sirf woh tools chalata hai jo allow list mein hain, baaqi sab deny. Yaad rakho: locked CI = dontAsk + chhoti allow list."
  },
  {
   "id": 4,
   "domain": 3,
   "scenario": "A monorepo has a root CLAUDE.md and a second file at services/billing/CLAUDE.md that holds the billing team's conventions. A developer starts Claude Code at the repo root and immediately asks, \"What are our rules for money rounding?\" Claude answers from general knowledge and does not mention the billing conventions. No file under services/billing has been opened yet. Which explanation is correct?",
   "options": [
-   "A subdirectory CLAUDE.md loads only when Claude reads a file in that subdirectory",
+   "A CLAUDE.md in a subdirectory loads only when Claude reads a file in that subdirectory",
    "Claude Code loads only one CLAUDE.md per session, and the root one was found first",
    "The billing file must be named CLAUDE.local.md to be loaded from a subdirectory at all",
    "The root CLAUDE.md overrides every CLAUDE.md below it, so the billing file is never used"
@@ -133,7 +139,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "CLAUDE.md files in the launch folder and in the folders above it load at launch. A CLAUDE.md in a subdirectory below loads on demand, when Claude reads or edits a file in that subdirectory. Nothing under services/billing was touched yet, so its file was not in context. CLAUDE.md files do not override each other; they are concatenated. CLAUDE.local.md is the personal, git-ignored variant and has nothing to do with subdirectories. More than one CLAUDE.md can load in a session. Trick: above = at launch, below = on demand."
+  "explain": "CLAUDE.md files in the launch folder and in the folders above it load at launch. A CLAUDE.md in a subdirectory below loads on demand, when Claude reads or edits a file in that subdirectory. Nothing under services/billing was touched yet, so its file was not in context. CLAUDE.md files do not override each other; they are concatenated. CLAUDE.local.md is the personal, git-ignored variant and has nothing to do with subdirectories. More than one CLAUDE.md can load in a session. Trick: above = at launch, below = on demand.",
+  "short": "A CLAUDE.md in a subfolder loads only when Claude reads a file in that subfolder. No billing file was opened yet, so its rules were not in context.",
+  "whyUr": "Subfolder ki CLAUDE.md tab load hoti hai jab Claude us folder ki koi file parhe. Abhi billing ki koi file khuli nahi thi, is liye rules context mein nahi the. Yaad rakho: upar wali files launch par, neeche wali zaroorat par."
  },
  {
   "id": 5,
@@ -148,7 +156,9 @@ var QUESTIONS = [
   "correct": [
    2
   ],
-  "explain": "CLAUDE.md files are concatenated into context; none overrides another. When two loaded instructions disagree, Claude may follow either one, so the fix is to remove the conflict. Settings files do not hold free-text instructions, so settings precedence does not apply to this line. Renaming the file changes who the file is for, not which instruction wins. Capital letters and repetition make advice louder, not exclusive. Trick: settings override, CLAUDE.md files add up."
+  "explain": "CLAUDE.md files are concatenated into context; none overrides another. When two loaded instructions disagree, Claude may follow either one, so the fix is to remove the conflict. Settings files do not hold free-text instructions, so settings precedence does not apply to this line. Renaming the file changes who the file is for, not which instruction wins. Capital letters and repetition make advice louder, not exclusive. Trick: settings override, CLAUDE.md files add up.",
+  "short": "CLAUDE.md files are joined together, and none overrides another. With two opposite lines loaded, Claude may follow either, so one line must go.",
+  "whyUr": "CLAUDE.md files ek doosre ko override nahi kartin, sab jor di jati hain. Do ulti lines hon to Claude kisi ko bhi follow kar sakta hai, is liye ek line hatao. Yaad rakho: settings override karti hain, CLAUDE.md files jama hoti hain."
  },
  {
   "id": 6,
@@ -158,12 +168,14 @@ var QUESTIONS = [
    "Add a prompt line that tells Claude to always start the answer with SUMMARY:",
    "Add --max-turns 1 so that the answer stays short and keeps one wording",
    "Add --verbose so that stdout carries more detail for the expression to match",
-   "Add --output-format json and read the summary from the result field"
+   "Add --output-format json and read the summary text from the result field"
   ],
   "correct": [
    3
   ],
-  "explain": "The defect is in how the script reads the output, not in the model. With --output-format json the run returns one JSON object, and the answer text is always in the result field, so no regular expression is needed. Limiting turns does not fix the parsing and can cut the work short. More verbose text makes plain-text parsing harder. A prompt line asking for a fixed prefix is advice; the wording can still change. Trick: a script reads JSON fields, never free text."
+  "explain": "The defect is in how the script reads the output, not in the model. With --output-format json the run returns one JSON object, and the answer text is always in the result field, so no regular expression is needed. Limiting turns does not fix the parsing and can cut the work short. More verbose text makes plain-text parsing harder. A prompt line asking for a fixed prefix is advice; the wording can still change. Trick: a script reads JSON fields, never free text.",
+  "short": "The bug is in how the script reads free text. JSON output always puts the answer in the result field, so wording changes cannot break it.",
+  "whyUr": "Masla model mein nahi, script ke text parhne ke tareeqe mein hai. JSON output mein jawab hamesha result field mein hota hai, wording badalne se kuch nahi tootta. Yaad rakho: script JSON field parhti hai, free text nahi."
  },
  {
   "id": 7,
@@ -178,7 +190,9 @@ var QUESTIONS = [
   "correct": [
    2
   ],
-  "explain": "The json format returns one object after the run ends, so nothing can be shown early. stream-json emits one JSON event per line while the run is in progress, and --verbose with --include-partial-messages adds the partial token events a live UI needs. Splitting a finished result only fakes streaming after the same two-minute wait. The transcript file format is internal and can change between versions, so polling it is fragile. Fewer turns only shortens the work. Trick: live output = stream-json + verbose + partial messages."
+  "explain": "The json format returns one object after the run ends, so nothing can be shown early. stream-json emits one JSON event per line while the run is in progress, and --verbose with --include-partial-messages adds the partial token events a live UI needs. Splitting a finished result only fakes streaming after the same two-minute wait. The transcript file format is internal and can change between versions, so polling it is fragile. Fewer turns only shortens the work. Trick: live output = stream-json + verbose + partial messages.",
+  "short": "The json format returns one object only after the run ends. stream-json sends one event per line while the run is still working.",
+  "whyUr": "json format sab kuch run khatam hone ke baad ek saath deta hai. stream-json run ke dauran har line par ek event bhejta hai, is liye text live dikhta hai. Yaad rakho: live output = stream-json + verbose + partial messages."
  },
  {
   "id": 8,
@@ -188,12 +202,14 @@ var QUESTIONS = [
    "Each engineer runs /compact first, so that the transcript is small before they start",
    "Each engineer passes --session-id with the same value to keep the two runs together",
    "Each engineer uses --continue instead, so that the newest conversation is loaded",
-   "Each engineer adds --fork-session when resuming, so each gets a new session ID"
+   "Each engineer adds --fork-session when resuming, so that each gets a new session ID"
   ],
   "correct": [
    3
   ],
-  "explain": "Two processes that resume the same session both write to one transcript, and messages can be lost. --fork-session copies the conversation so far into a new session ID, so both engineers start from the same history and write to separate transcripts. --continue loads the most recent conversation in the directory, which is still one shared session. /compact shrinks history and does not separate the writers. Using the same session ID on purpose is the cause of the problem. Trick: same start, different paths = fork the session."
+  "explain": "Two processes that resume the same session both write to one transcript, and messages can be lost. --fork-session copies the conversation so far into a new session ID, so both engineers start from the same history and write to separate transcripts. --continue loads the most recent conversation in the directory, which is still one shared session. /compact shrinks history and does not separate the writers. Using the same session ID on purpose is the cause of the problem. Trick: same start, different paths = fork the session.",
+  "short": "Two runs that resume one session write to the same transcript and lose messages. Forking gives each run its own session ID from the same history.",
+  "whyUr": "Jab do log ek hi session resume karte hain to dono ek hi transcript mein likhte hain aur messages gum ho jate hain. Fork se har ek ko nayi session ID milti hai, history wohi rehti hai. Yaad rakho: same start, alag raste = fork-session."
  },
  {
   "id": 9,
@@ -203,12 +219,14 @@ var QUESTIONS = [
    "/context, because it removes the largest items from the context window",
    "/compact, because it keeps a summary of the webhook work for the next task",
    "/rewind, because it returns the conversation and code to an earlier point",
-   "/clear, because the next task is unrelated and needs an empty context"
+   "/clear, because the next task is unrelated and needs a new, empty context"
   ],
   "correct": [
    3
   ],
-  "explain": "/clear starts a new conversation with an empty context, which is right when the next task has nothing to do with the last one. The old conversation is saved and can be opened again with /resume. /compact is for continuing the SAME task near the context limit; here the summary would keep webhook details that only distract. /rewind would also roll back code that is already merged. /context only shows what fills the window; it removes nothing. Trick: new task = /clear, same task = /compact."
+  "explain": "/clear starts a new conversation with an empty context, which is right when the next task has nothing to do with the last one. The old conversation is saved and can be opened again with /resume. /compact is for continuing the SAME task near the context limit; here the summary would keep webhook details that only distract. /rewind would also roll back code that is already merged. /context only shows what fills the window; it removes nothing. Trick: new task = /clear, same task = /compact.",
+  "short": "The next task is unrelated, so the old context only distracts. /clear starts a new conversation with an empty context.",
+  "whyUr": "Agla task bilkul alag hai, purana context sirf tang karta hai. /clear nayi conversation khaali context ke saath shuru karta hai, purani /resume se wapas mil jati hai. Yaad rakho: naya task = /clear, same task = /compact."
  },
  {
   "id": 10,
@@ -223,7 +241,9 @@ var QUESTIONS = [
   "correct": [
    2
   ],
-  "explain": "claude --teleport resumes a cloud session in the local terminal. --continue only looks at conversations stored locally for the current directory, so it cannot see a session that lives in the cloud. /desktop moves a terminal session to the desktop app, which is the wrong direction and the wrong surface. Remote Control lets a phone or browser drive a session that runs on the laptop; here the session runs in the cloud and must come down. Trick: cloud to terminal = teleport."
+  "explain": "claude --teleport resumes a cloud session in the local terminal. --continue only looks at conversations stored locally for the current directory, so it cannot see a session that lives in the cloud. /desktop moves a terminal session to the desktop app, which is the wrong direction and the wrong surface. Remote Control lets a phone or browser drive a session that runs on the laptop; here the session runs in the cloud and must come down. Trick: cloud to terminal = teleport.",
+  "short": "The session lives in the cloud, not on the laptop. Teleport pulls a cloud session down into the local terminal.",
+  "whyUr": "Session cloud mein chal raha hai, laptop par nahi, is liye --continue usko dekh nahi sakta. Teleport cloud session ko terminal mein le aata hai. Yaad rakho: cloud se terminal = teleport."
  },
  {
   "id": 11,
@@ -241,7 +261,9 @@ var QUESTIONS = [
    0,
    3
   ],
-  "explain": "A cloud session works on a fresh clone, so it sees what is committed: the repo's CLAUDE.md and the shared .claude/settings.json. User settings and project local settings stay on the laptop and are not read. A managed-settings.json file on a device also does not reach a cloud session; only server-managed settings do. The fix is to move the hook into the committed .claude/settings.json. Trick: the cloud only knows what is in the clone."
+  "explain": "A cloud session works on a fresh clone, so it sees what is committed: the repo's CLAUDE.md and the shared .claude/settings.json. User settings and project local settings stay on the laptop and are not read. A managed-settings.json file on a device also does not reach a cloud session; only server-managed settings do. The fix is to move the hook into the committed .claude/settings.json. Trick: the cloud only knows what is in the clone.",
+  "short": "A cloud session runs on a fresh clone, so it sees only committed files. User and local settings stay on the laptop.",
+  "whyUr": "Cloud session repo ke naye clone par chalta hai, is liye sirf commit hui files milti hain. Laptop ki user aur local settings wahan nahi pohanchtin. Yaad rakho: cloud sirf woh jaanta hai jo clone mein hai."
  },
  {
   "id": 12,
@@ -250,13 +272,15 @@ var QUESTIONS = [
   "options": [
    "Reference the file from CLAUDE.md with an @path import under a clear heading",
    "Add disable-model-invocation: true as frontmatter at the top of the file",
-   "Add YAML frontmatter with a paths glob such as db/migrations/**",
+   "Add YAML frontmatter with a paths glob such as db/migrations/** to the file",
    "Rename the file so that its name is the same as the folder it describes"
   ],
   "correct": [
    2
   ],
-  "explain": "A Rules file is scoped by the paths glob in its YAML frontmatter. With no paths it loads at launch in every session, with the same priority as CLAUDE.md. The file name plays no part in scoping. An @path import loads the file together with CLAUDE.md in every session, so it does not reduce context. disable-model-invocation is a Skill field; it does nothing for a Rules file. Trick: Rules scope lives in frontmatter, not in the folder or the name."
+  "explain": "A Rules file is scoped by the paths glob in its YAML frontmatter. With no paths it loads at launch in every session, with the same priority as CLAUDE.md. The file name plays no part in scoping. An @path import loads the file together with CLAUDE.md in every session, so it does not reduce context. disable-model-invocation is a Skill field; it does nothing for a Rules file. Trick: Rules scope lives in frontmatter, not in the folder or the name.",
+  "short": "A Rules file is scoped by the paths glob in its frontmatter. Without paths it loads in every session, like CLAUDE.md.",
+  "whyUr": "Rules file ka scope frontmatter ke paths glob se aata hai, file ke naam ya folder se nahi. paths na ho to file har session mein load hoti hai. Yaad rakho: Rules ka scope = paths frontmatter."
  },
  {
   "id": 13,
@@ -271,7 +295,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "\"Every time, not the model's decision\" means a hook. PostToolUse runs after the tool call has succeeded, so the file already holds the new content and the formatter can act on it. A PreToolUse hook runs before the edit, so it would format the old content and miss the new lines. A Skill and a Rules file are context: Claude follows them most of the time, which is exactly the current one-in-ten miss. Trick: side effect after an edit = PostToolUse hook."
+  "explain": "\"Every time, not the model's decision\" means a hook. PostToolUse runs after the tool call has succeeded, so the file already holds the new content and the formatter can act on it. A PreToolUse hook runs before the edit, so it would format the old content and miss the new lines. A Skill and a Rules file are context: Claude follows them most of the time, which is exactly the current one-in-ten miss. Trick: side effect after an edit = PostToolUse hook.",
+  "short": "A hook is code, so it runs after every edit without the model deciding. PostToolUse runs once the new content is already in the file.",
+  "whyUr": "CLAUDE.md ki line sirf request hai, Claude kabhi kabhi skip kar deta hai. PostToolUse hook code hai, woh har edit ke baad khud chalta hai jab file mein naya content aa chuka hota hai. Yaad rakho: edit ke baad ka kaam = PostToolUse hook."
  },
  {
   "id": 14,
@@ -279,14 +305,16 @@ var QUESTIONS = [
   "scenario": "A team wrote a PreToolUse hook for Write and Edit. The script reads the tool call from stdin, and when the path starts with deploy/prod/ it prints \"blocked: production config\" and runs exit 1. In testing, Claude Code shows the message but the file is still written. Which change most directly makes the hook block the write?",
   "options": [
    "Print the message to stdout as plain text instead of writing it to stderr",
-   "Exit with code 2 and write the reason to stderr",
+   "Exit with code 2 instead of 1 and write the reason for the block to stderr",
    "Register the same script under PostToolUse so it can undo the write afterwards",
    "Change the matcher to * so that the hook is attached to every tool Claude can call"
   ],
   "correct": [
    1
   ],
-  "explain": "For a command hook, exit code 2 is the blocking error: on PreToolUse it stops the tool call, and the stderr text is fed back to Claude. Any other non-zero code, such as 1, is a non-blocking error and the action goes ahead. PostToolUse runs after the tool has already written the file, so it cannot block. The matcher already covers Write and Edit, so widening it changes nothing. Where the message is printed does not create a block. Trick: block = PreToolUse + exit 2."
+  "explain": "For a command hook, exit code 2 is the blocking error: on PreToolUse it stops the tool call, and the stderr text is fed back to Claude. Any other non-zero code, such as 1, is a non-blocking error and the action goes ahead. PostToolUse runs after the tool has already written the file, so it cannot block. The matcher already covers Write and Edit, so widening it changes nothing. Where the message is printed does not create a block. Trick: block = PreToolUse + exit 2.",
+  "short": "Only exit code 2 is a blocking error for a PreToolUse hook. Exit 1 is a non-blocking error, so the write went ahead.",
+  "whyUr": "PreToolUse hook sirf exit code 2 par block karta hai. exit 1 non-blocking error hai, is liye file likh di gayi. Yaad rakho: block = PreToolUse + exit 2."
  },
  {
   "id": 15,
@@ -301,7 +329,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "The cause is dilution: every line that loads in every session weakens the others. A Skill keeps only its description in context and loads the full body on demand, so the 300 lines leave the always-on context. An @path import still loads the file with CLAUDE.md, so context does not shrink. A Rules file without paths loads at launch like CLAUDE.md. Reordering keeps all 520 lines in every session. Trick: needed sometimes = Skill, needed always = CLAUDE.md."
+  "explain": "The cause is dilution: every line that loads in every session weakens the others. A Skill keeps only its description in context and loads the full body on demand, so the 300 lines leave the always-on context. An @path import still loads the file with CLAUDE.md, so context does not shrink. A Rules file without paths loads at launch like CLAUDE.md. Reordering keeps all 520 lines in every session. Trick: needed sometimes = Skill, needed always = CLAUDE.md.",
+  "short": "Every always-loaded line weakens the others. A Skill keeps only its description in context and loads the checklist when it is needed.",
+  "whyUr": "CLAUDE.md ki har line har session mein load hoti hai aur baaqi lines ko kamzor karti hai. Skill ka sirf description context mein rehta hai, poora checklist zaroorat par load hota hai. Yaad rakho: kabhi kabhi chahiye = Skill, hamesha chahiye = CLAUDE.md."
  },
  {
   "id": 16,
@@ -316,7 +346,9 @@ var QUESTIONS = [
   "correct": [
    3
   ],
-  "explain": "disable-model-invocation: true stops Claude from loading the Skill on its own; a person can still run it with /deploy-prod. user-invocable: false is the opposite: it hides the Skill from people and leaves Claude as the only caller. A reworded description is still a matching hint that Claude can match. Files in .claude/commands can also be invoked by Claude without the user typing the command, so moving the file changes nothing. Trick: only a human may trigger it = disable-model-invocation."
+  "explain": "disable-model-invocation: true stops Claude from loading the Skill on its own; a person can still run it with /deploy-prod. user-invocable: false is the opposite: it hides the Skill from people and leaves Claude as the only caller. A reworded description is still a matching hint that Claude can match. Files in .claude/commands can also be invoked by Claude without the user typing the command, so moving the file changes nothing. Trick: only a human may trigger it = disable-model-invocation.",
+  "short": "This field stops Claude from loading the Skill by itself. A person can still run it by typing the command.",
+  "whyUr": "disable-model-invocation: true ke baad Claude yeh Skill khud nahi chala sakta. Insaan ab bhi /deploy-prod type karke chala sakta hai. Yaad rakho: sirf insaan chalaye = disable-model-invocation."
  },
  {
   "id": 17,
@@ -324,21 +356,23 @@ var QUESTIONS = [
   "scenario": "A team asks Claude Code to check whether a large pull request follows the naming conventions in the project CLAUDE.md. To keep the main context clean, the check is delegated to the built-in Explore subagent. The report comes back quickly and says nothing about the conventions, although several files break them. Which change most directly fixes this?",
   "options": [
    "Run /compact before delegating so that the Explore subagent starts with more room",
-   "Delegate to the general-purpose subagent or a custom subagent instead",
+   "Delegate the check to the general-purpose subagent or to a custom subagent instead",
    "Mark the conventions section in CLAUDE.md as IMPORTANT so that Explore weights it more",
    "Add a Stop hook that reminds the main conversation to read the conventions again"
   ],
   "correct": [
    1
   ],
-  "explain": "The built-in Explore and Plan subagents start without CLAUDE.md so that research stays fast and cheap. The conventions were never in the subagent's context. The general-purpose subagent and custom subagents load the project instructions. A Stop hook acts on the main conversation after it finishes, not on what the subagent saw. /compact changes the main context; a subagent has its own fresh window. Marking text as IMPORTANT cannot help in a file the subagent never loads. Trick: Explore and Plan skip CLAUDE.md."
+  "explain": "The built-in Explore and Plan subagents start without CLAUDE.md so that research stays fast and cheap. The conventions were never in the subagent's context. The general-purpose subagent and custom subagents load the project instructions. A Stop hook acts on the main conversation after it finishes, not on what the subagent saw. /compact changes the main context; a subagent has its own fresh window. Marking text as IMPORTANT cannot help in a file the subagent never loads. Trick: Explore and Plan skip CLAUDE.md.",
+  "short": "The built-in Explore subagent starts without CLAUDE.md, so it never saw the conventions. The general-purpose and custom subagents load project instructions.",
+  "whyUr": "Built-in Explore subagent CLAUDE.md load nahi karta, is liye usne conventions dekhi hi nahi. General-purpose ya custom subagent project ki instructions load karta hai. Yaad rakho: Explore aur Plan CLAUDE.md skip karte hain."
  },
  {
   "id": 18,
   "domain": 3,
   "scenario": "A platform group maintains four Skills, two hooks and one MCP server configuration for code review. Sixty engineers in eleven repos copy these files by hand, and versions have drifted. The group wants one install step, updates that carry a version, and the same setup for everyone. Which packaging choice BEST supports this distribution?",
   "options": [
-   "A plugin that bundles the components, published through a team marketplace",
+   "A plugin that bundles all the components, published through a team marketplace",
    "A setup script that writes the files into every engineer's ~/.claude/ directory",
    "A long section in each repo's CLAUDE.md that contains the text of all four Skills",
    "A shared wiki page with the files attached and copy instructions for each repo"
@@ -346,7 +380,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "A plugin is a versioned bundle of skills, hooks, subagents and MCP servers that installs as one unit, and a marketplace is the catalog a team installs and updates it from. A wiki page keeps the hand-copy step that caused the drift. CLAUDE.md cannot carry a hook or an MCP server config, and pasting Skills there loads them in every session. A script that writes into home directories has no version or update path and can overwrite personal files. Trick: share + version + one unit = plugin."
+  "explain": "A plugin is a versioned bundle of skills, hooks, subagents and MCP servers that installs as one unit, and a marketplace is the catalog a team installs and updates it from. A wiki page keeps the hand-copy step that caused the drift. CLAUDE.md cannot carry a hook or an MCP server config, and pasting Skills there loads them in every session. A script that writes into home directories has no version or update path and can overwrite personal files. Trick: share + version + one unit = plugin.",
+  "short": "Hand copies caused the drift. A plugin ships skills, hooks and MCP config as one versioned unit from a marketplace.",
+  "whyUr": "Masla haath se copy karne ka hai, is se versions alag ho gaye. Plugin skills, hooks aur MCP config ko ek version wale bundle mein deta hai, sab marketplace se install karte hain. Yaad rakho: share + version = plugin."
  },
  {
   "id": 19,
@@ -364,7 +400,9 @@ var QUESTIONS = [
    0,
    1
   ],
-  "explain": "Installing a plugin is not the same as it running. An absolute path from the author's laptop exists nowhere else; a script shipped inside the plugin is reached with ${CLAUDE_PLUGIN_ROOT}. Only plugin.json belongs inside .claude-plugin/; components saved there do not load, so skills/ must sit at the plugin root. A ~/ path still assumes every teammate has the script in their home folder. A new version or a new name ships the same broken layout again. Trick: bundle the script, use the plugin root variable, keep only the manifest in .claude-plugin."
+  "explain": "Installing a plugin is not the same as it running. An absolute path from the author's laptop exists nowhere else; a script shipped inside the plugin is reached with ${CLAUDE_PLUGIN_ROOT}. Only plugin.json belongs inside .claude-plugin/; components saved there do not load, so skills/ must sit at the plugin root. A ~/ path still assumes every teammate has the script in their home folder. A new version or a new name ships the same broken layout again. Trick: bundle the script, use the plugin root variable, keep only the manifest in .claude-plugin.",
+  "short": "The author's absolute path exists on no other machine, so the script must ship inside the plugin. Only the manifest belongs in .claude-plugin, so skills must sit at the plugin root.",
+  "whyUr": "Author ke laptop ka path kisi aur machine par nahi hota, is liye script plugin ke andar rakho aur CLAUDE_PLUGIN_ROOT se bulao. .claude-plugin folder mein sirf plugin.json hota hai, skills folder plugin root par hona chahiye. Yaad rakho: install hona aur chalna alag cheezein hain."
  },
  {
   "id": 20,
@@ -382,11 +420,13 @@ var QUESTIONS = [
    1,
    3
   ],
-  "explain": "Requirement A says \"every single time, whatever the model decides\", so it needs a hook: PreToolUse runs before the command and exit code 2 blocks it. A Skill and a subagent both depend on the model choosing to use them. Requirement B says \"only for some files\", which is a Rules file scoped by a paths glob in its frontmatter. A CLAUDE.md section loads in every session, whatever its heading says. Trick: must happen = hook, only some files = Rules with paths."
+  "explain": "Requirement A says \"every single time, whatever the model decides\", so it needs a hook: PreToolUse runs before the command and exit code 2 blocks it. A Skill and a subagent both depend on the model choosing to use them. Requirement B says \"only for some files\", which is a Rules file scoped by a paths glob in its frontmatter. A CLAUDE.md section loads in every session, whatever its heading says. Trick: must happen = hook, only some files = Rules with paths.",
+  "short": "A hook runs every time, whatever the model decides. A Rules file with a paths glob loads only for the matching files.",
+  "whyUr": "Jo kaam har baar zaroor hona hai uske liye hook chahiye, kyunke hook model ki marzi par nahi chalta. Jo guide sirf kuch files ke liye hai woh paths wali Rules file mein jati hai. Yaad rakho: every time = hook, kuch files = Rules with paths."
  }
 ];
 </script>
-<script src="../assets/exam-engine.js?v=20"></script>
+<script src="../assets/exam-engine.js?v=21"></script>
 <script src="../assets/i18n.js?v=17"></script>
 </body>
 </html>

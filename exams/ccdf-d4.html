@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCDV-F CCDV-F Domain 4 Quiz — Eval, Testing, and Debugging</title>
 <link rel="stylesheet" href="../assets/lesson.css?v=17">
-<link rel="stylesheet" href="../assets/exam-runner.css?v=21">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
 </head>
 <body>
 <div class="exam-shell">
@@ -88,7 +88,9 @@ var QUESTIONS = [
   "correct": [
    3
   ],
-  "explain": "Pick the grader by the SHAPE of the output. One correct label from a fixed set needs an exact match: it runs locally, costs almost nothing and can run on every commit. Sampling 10% keeps the wrong grader and loses coverage. A smaller judge is still one extra API call per case and still noisy. A pass/fail judge is still a judge doing a job that string comparison does perfectly. Trick: one right label = exact match; keep the judge for open-ended quality."
+  "explain": "Pick the grader by the SHAPE of the output. One correct label from a fixed set needs an exact match: it runs locally, costs almost nothing and can run on every commit. Sampling 10% keeps the wrong grader and loses coverage. A smaller judge is still one extra API call per case and still noisy. A pass/fail judge is still a judge doing a job that string comparison does perfectly. Trick: one right label = exact match; keep the judge for open-ended quality.",
+  "short": "The output is one label from a fixed set, so an exact match grades it correctly and almost for free. That lets the full set run on every commit.",
+  "whyUr": "Jawab sirf ek fixed label hai, to exact match kaafi hai aur takreeban muft hai. Judge yahan slow aur mehnga hai, is liye log eval chalana chhor dete hain. Yaad rakho: ek label = exact match."
  },
  {
   "id": 2,
@@ -103,7 +105,9 @@ var QUESTIONS = [
   "correct": [
    1
   ],
-  "explain": "An open-ended paragraph has many valid wordings, so exact match scores near zero even when the answer is good. Open-ended quality needs an LLM-as-judge with a rubric, and the lawyers' 40 grades are the human-labeled data to calibrate it against. Normalising case and punctuation still fails every paraphrase. Putting the references in the prompt leaks the expected answers into the test and measures copying. Word overlap rewards similar words, not accuracy. Trick: open-ended text = judge + rubric + calibration."
+  "explain": "An open-ended paragraph has many valid wordings, so exact match scores near zero even when the answer is good. Open-ended quality needs an LLM-as-judge with a rubric, and the lawyers' 40 grades are the human-labeled data to calibrate it against. Normalising case and punctuation still fails every paraphrase. Putting the references in the prompt leaks the expected answers into the test and measures copying. Word overlap rewards similar words, not accuracy. Trick: open-ended text = judge + rubric + calibration.",
+  "short": "An open-ended paragraph has many correct wordings, so exact match fails good answers. A judge with a rubric grades quality, and the lawyers' grades calibrate it.",
+  "whyUr": "Paragraph kai tareeqon se sahi likha ja sakta hai, is liye exact match achay jawab bhi fail kar deta hai. Judge rubric se quality check karta hai, aur lawyers ke grades se usay calibrate karte hain. Yaad rakho: khula jawab = judge + rubric + calibration."
  },
  {
   "id": 3,
@@ -112,20 +116,22 @@ var QUESTIONS = [
   "options": [
    "Accept the judge, because 62% agreement is above chance, and review the low scores by hand",
    "Replace the 60 officer-graded answers with 600 answers graded by the judge to get a larger sample",
-   "Tighten the rubric so a missing escalation number is a fail, add examples, and re-measure",
+   "Tighten the rubric so that a missing escalation number is a fail, add examples, and re-measure",
    "Switch the chatbot to a larger model tier so that fewer answers miss the escalation phone number"
   ],
   "correct": [
    2
   ],
-  "explain": "Calibration means measuring agreement between the judge and human-labeled cases. Low agreement means the RUBRIC is unclear, so you tighten what pass and fail mean, add a good and a bad example, and measure again. 62% is far too low to steer decisions. Grading 600 answers with the uncalibrated judge gives more of the same untrusted numbers. Changing the chatbot model changes the app, not the measuring tool. Trick: low judge agreement → fix the rubric, then re-measure."
+  "explain": "Calibration means measuring agreement between the judge and human-labeled cases. Low agreement means the RUBRIC is unclear, so you tighten what pass and fail mean, add a good and a bad example, and measure again. 62% is far too low to steer decisions. Grading 600 answers with the uncalibrated judge gives more of the same untrusted numbers. Changing the chatbot model changes the app, not the measuring tool. Trick: low judge agreement → fix the rubric, then re-measure.",
+  "short": "Low agreement with the human grades means the rubric is unclear. Tighten the rubric, add examples, then measure agreement again.",
+  "whyUr": "Judge aur officers sirf 62% par ek jaise hain, matlab rubric saaf nahi hai. Rubric mein likho ke missing number fail hai, examples do, phir dobara naapo. Yaad rakho: agreement kam = rubric fix karo."
  },
  {
   "id": 4,
   "domain": 4,
   "scenario": "An accounting firm built an invoice extractor. A developer tested it by hand on 12 clean invoices and it looked perfect, so it shipped. In production, invoices that show both a subtotal and a total often return the subtotal as the amount due. Schema validation passes on every response. Which step addresses the root cause of this gap?",
   "options": [
-   "Build a golden set from real invoices with edge cases and human-verified amounts",
+   "Build a golden set from real invoices, with edge cases and human-verified amounts, and grade on it",
    "Raise max_tokens so that the model has enough room to read the invoice fully before it answers",
    "Add a second model call that asks the model to double-check each extracted amount before returning it",
    "Add a stricter JSON schema so that the amount field must be a positive number with two decimals"
@@ -133,7 +139,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "Validation checks SHAPE, not correctness: the subtotal is a perfectly valid number. The root cause is that there was no graded set with edge cases, so nobody could see the failure. A golden set from real traffic with human-verified answers detects it and guards against it coming back; then a prompt change fixes it and the eval proves it. A stricter schema still accepts the wrong number. A second check call adds cost with no measurement. max_tokens is the output cap. Trick: 'worked on my 12 examples' = no golden set."
+  "explain": "Validation checks SHAPE, not correctness: the subtotal is a perfectly valid number. The root cause is that there was no graded set with edge cases, so nobody could see the failure. A golden set from real traffic with human-verified answers detects it and guards against it coming back; then a prompt change fixes it and the eval proves it. A stricter schema still accepts the wrong number. A second check call adds cost with no measurement. max_tokens is the output cap. Trick: 'worked on my 12 examples' = no golden set.",
+  "short": "Schema validation checks shape, not whether the amount is right. Only a golden set with edge cases and human-verified answers can show this failure and guard against it.",
+  "whyUr": "Validation sirf shakal check karta hai, subtotal bhi ek valid number hai. Asal masla yeh tha ke edge cases wala graded set tha hi nahi. Yaad rakho: 12 clean examples par chala = golden set nahi tha."
  },
  {
   "id": 5,
@@ -151,7 +159,9 @@ var QUESTIONS = [
    3
   ],
   "multi": true,
-  "explain": "A regression is something that worked before and is broken now. Running the whole golden set after every change against a pinned baseline is the regression test, and reading per-case results shows 'gift cards went from pass to fail' even when one fixed case and one broken case leave the average the same. Adding the reported bug as a case is good practice, but it guards the returns bug, not the gift-card break. A prompt line cannot promise old behaviour. A deploy day is not a test. Trick: regression test = same set, every change, per-case diff against the baseline."
+  "explain": "A regression is something that worked before and is broken now. Running the whole golden set after every change against a pinned baseline is the regression test, and reading per-case results shows 'gift cards went from pass to fail' even when one fixed case and one broken case leave the average the same. Adding the reported bug as a case is good practice, but it guards the returns bug, not the gift-card break. A prompt line cannot promise old behaviour. A deploy day is not a test. Trick: regression test = same set, every change, per-case diff against the baseline.",
+  "short": "Running the whole golden set after every prompt change catches what newly broke. The per-case view shows it even when the average stays the same.",
+  "whyUr": "Har prompt change ke baad poora golden set chalao aur baseline se milao, to jo toota woh foran dikhta hai. Per-case dekhne se gift card wala fail nazar aata hai chahe average wohi rahe. Yaad rakho: regression test = wohi set, har change, per-case."
  },
  {
   "id": 6,
@@ -166,7 +176,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "A steady average can hide three cases that got fixed and three that newly broke. Only the per-case view shows this, and the type of the new failures points to the fix. A second run confirms the same average and hides the same thing. More generated cases may help later but do not explain this change. The median hides broken cases even better than the mean. Trick: same average is not the same behaviour; read per case."
+  "explain": "A steady average can hide three cases that got fixed and three that newly broke. Only the per-case view shows this, and the type of the new failures points to the fix. A second run confirms the same average and hides the same thing. More generated cases may help later but do not explain this change. The median hides broken cases even better than the mean. Trick: same average is not the same behaviour; read per case.",
+  "short": "The same average can hide some cases fixed and others broken. Only the per-case results show which cases changed.",
+  "whyUr": "Average 84 hi reh sakta hai jab 3 cases theek hue aur 3 naye toot gaye. Yeh sirf per-case results mein dikhta hai. Yaad rakho: same average ka matlab same behaviour nahi."
  },
  {
   "id": 7,
@@ -181,7 +193,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "Identical inputs do not guarantee identical output, so an exact-text assertion is flaky by design. A behavioral check asserts the properties that must hold: name present, phone present, no diagnosis. Five stored strings will still miss the sixth valid wording. Allowing the test to fail removes the protection completely. Text in the prompt does not make sampling repeatable. Trick: non-determinism → assert the property, not the text."
+  "explain": "Identical inputs do not guarantee identical output, so an exact-text assertion is flaky by design. A behavioral check asserts the properties that must hold: name present, phone present, no diagnosis. Five stored strings will still miss the sixth valid wording. Allowing the test to fail removes the protection completely. Text in the prompt does not make sampling repeatable. Trick: non-determinism → assert the property, not the text.",
+  "short": "Model output changes between runs, so an exact-text test is flaky. Assert the properties that must hold: name, phone number, no diagnosis.",
+  "whyUr": "Model har baar thore alag lafz deta hai, is liye exact string wala test kabhi kabhi fail hoga. Check karo ke naam aur phone number hain aur diagnosis nahi hai. Yaad rakho: text nahi, property check karo."
  },
  {
   "id": 8,
@@ -196,7 +210,9 @@ var QUESTIONS = [
   "correct": [
    1
   ],
-  "explain": "A metric must match the quality goal. With 3% positives, a model that flags nothing gets 97% accuracy and catches zero fraud. Recall on the suspicious class shows the misses, precision shows the false alarms, and the false-positive rate shows the cost to clean merchants. A balanced copy no longer looks like real traffic. A judge score for explanations does not measure whether the flag was right. Latency and cost are useful side columns but do not fix the misleading accuracy. Trick: rare class → precision and recall, never accuracy alone."
+  "explain": "A metric must match the quality goal. With 3% positives, a model that flags nothing gets 97% accuracy and catches zero fraud. Recall on the suspicious class shows the misses, precision shows the false alarms, and the false-positive rate shows the cost to clean merchants. A balanced copy no longer looks like real traffic. A judge score for explanations does not measure whether the flag was right. Latency and cost are useful side columns but do not fix the misleading accuracy. Trick: rare class → precision and recall, never accuracy alone.",
+  "short": "With only 3% positives, a model that flags nothing still gets 97% accuracy. Precision and recall on the suspicious class show the misses and the false alarms.",
+  "whyUr": "Sirf 3% cases suspicious hain, to kuch bhi flag na karne wala model bhi 97% le aata hai. Precision aur recall dikhate hain ke kitna pakra aur kitna ghalat flag hua. Yaad rakho: rare class = precision aur recall, sirf accuracy nahi."
  },
  {
   "id": 9,
@@ -214,7 +230,9 @@ var QUESTIONS = [
    4
   ],
   "multi": true,
-  "explain": "A judge is defensible when it is calibrated (its agreement with human-labeled cases is measured) and when its rubric is specific, with reasoning written before the score so it does not drift to a safe middle number. Sharing the app's system prompt does not make the judge accurate. Judging only complained-about replies gives a one-sided set with no passing cases. Telling the judge which reply is the reference makes it defer to that label. Trick: judge = rubric + reasoning first + calibration on human labels."
+  "explain": "A judge is defensible when it is calibrated (its agreement with human-labeled cases is measured) and when its rubric is specific, with reasoning written before the score so it does not drift to a safe middle number. Sharing the app's system prompt does not make the judge accurate. Judging only complained-about replies gives a one-sided set with no passing cases. Telling the judge which reply is the reference makes it defer to that label. Trick: judge = rubric + reasoning first + calibration on human labels.",
+  "short": "A judge can be trusted only after its agreement with human-labeled cases is measured. A specific rubric with reasoning before the score stops it drifting to a safe middle number.",
+  "whyUr": "Judge par bharosa tab hai jab uska score human-labeled cases se mila kar dekh liya ho. Saaf rubric aur score se pehle reasoning se judge beech wala number dena band karta hai. Yaad rakho: judge = rubric + pehle reasoning + calibration."
  },
  {
   "id": 10,
@@ -229,7 +247,9 @@ var QUESTIONS = [
   "correct": [
    3
   ],
-  "explain": "A behavioral check must cover both directions. If every case expects 'escalate', an agent that always escalates gets 100%, and the eval pushes the prompt in one direction. Add cases where the right behaviour is to answer without escalating. A code check on the tool call is the right grader for this behaviour. Forty cases is a reasonable first size. More runs would give 100% every time on this one-sided set. Trick: test 'should do' AND 'should not do'."
+  "explain": "A behavioral check must cover both directions. If every case expects 'escalate', an agent that always escalates gets 100%, and the eval pushes the prompt in one direction. Add cases where the right behaviour is to answer without escalating. A code check on the tool call is the right grader for this behaviour. Forty cases is a reasonable first size. More runs would give 100% every time on this one-sided set. Trick: test 'should do' AND 'should not do'.",
+  "short": "Every case expected an escalation, so always escalating scored 100%. The eval needs cases where the agent should not escalate.",
+  "whyUr": "Sab 40 cases mein sahi jawab escalate tha, to hamesha escalate karne wala agent 100% le aaya. Aise cases bhi daalo jahan escalate nahi karna. Yaad rakho: karna chahiye aur nahi karna chahiye, dono test karo."
  },
  {
   "id": 11,
@@ -244,7 +264,9 @@ var QUESTIONS = [
   "correct": [
    1
   ],
-  "explain": "This hallucination originates in the integration layer. The model received an empty result with no error flag, and it treats empty as valid data, so 'no balance' is a reasonable reading of what it was given. Returning a tool_result with is_error: true lets the model say the lookup failed or try again. A prompt line cannot help when the input says nothing went wrong. A bigger model gets the same empty string. A judge step adds cost and also sees no error. Trick: tool failed → is_error: true, never a silent empty result."
+  "explain": "This hallucination originates in the integration layer. The model received an empty result with no error flag, and it treats empty as valid data, so 'no balance' is a reasonable reading of what it was given. Returning a tool_result with is_error: true lets the model say the lookup failed or try again. A prompt line cannot help when the input says nothing went wrong. A bigger model gets the same empty string. A judge step adds cost and also sees no error. Trick: tool failed → is_error: true, never a silent empty result.",
+  "short": "The model got an empty result with no error flag, so it read empty as no balance. An is_error tool_result tells it the lookup failed.",
+  "whyUr": "Tool fail hua lekin code ne khaali result bhej diya, model ne samjha balance zero hai. is_error true bhejo to model ko pata chalta hai ke lookup fail hua. Yaad rakho: tool fail = is_error true, khaali result kabhi nahi."
  },
  {
   "id": 12,
@@ -259,7 +281,9 @@ var QUESTIONS = [
   "correct": [
    1
   ],
-  "explain": "The request was correct, so this hallucination is in the model output: the documents did not contain the answer and the model had no permission to say so. Restricting answers to the supplied documents, asking for a supporting quote, and allowing a 'not covered' answer fixes that cause. Chunked retrieval would still return passages with no sabbatical rule. Temperature does not fix hallucination, and the newest Claude models reject non-default sampling parameters. A second copy doubles the tokens and adds no sabbatical section. Trick: answer absent from the documents → allow 'not found' and require quotes."
+  "explain": "The request was correct, so this hallucination is in the model output: the documents did not contain the answer and the model had no permission to say so. Restricting answers to the supplied documents, asking for a supporting quote, and allowing a 'not covered' answer fixes that cause. Chunked retrieval would still return passages with no sabbatical rule. Temperature does not fix hallucination, and the newest Claude models reject non-default sampling parameters. A second copy doubles the tokens and adds no sabbatical section. Trick: answer absent from the documents → allow 'not found' and require quotes.",
+  "short": "The handbook reached the model correctly but had no answer, and the model was never allowed to say so. Limiting it to the handbook with a not covered answer removes the reason to invent.",
+  "whyUr": "Handbook sahi pohanchi thi, lekin us mein jawab tha hi nahi aur model ko not covered kehne ki ijazat nahi thi. Usay kaho sirf handbook se jawab de, warna not covered kahe. Yaad rakho: jawab document mein nahi = not found ki ijazat do."
  },
  {
   "id": 13,
@@ -274,7 +298,9 @@ var QUESTIONS = [
   "correct": [
    2
   ],
-  "explain": "A refusal is a successful HTTP 200 with stop_reason \"refusal\". It is not an error, so the retry classifier does not catch it, and resending the identical request with backoff treats a deliberate stop as a transient failure. The defect is in the integration layer: the code reads content without checking stop_reason. Handle the refusal as a named outcome (log it, clear message, or a fallback path). More retries hammer the API. max_tokens is unrelated. An empty string hides the refusal and shows the user a blank post. Trick: refusal = 200 + stop_reason; check it, do not blind-retry it."
+  "explain": "A refusal is a successful HTTP 200 with stop_reason \"refusal\". It is not an error, so the retry classifier does not catch it, and resending the identical request with backoff treats a deliberate stop as a transient failure. The defect is in the integration layer: the code reads content without checking stop_reason. Handle the refusal as a named outcome (log it, clear message, or a fallback path). More retries hammer the API. max_tokens is unrelated. An empty string hides the refusal and shows the user a blank post. Trick: refusal = 200 + stop_reason; check it, do not blind-retry it.",
+  "short": "A refusal is a successful HTTP 200 with stop_reason refusal, so retries do not help and content may be empty. The code must check stop_reason first and handle the refusal as its own case.",
+  "whyUr": "Refusal error nahi hai, yeh HTTP 200 hai jis ka stop_reason refusal hota hai. Wohi request dobara bhejne se kuch nahi badalta, pehle stop_reason check karo. Yaad rakho: refusal = 200 + stop_reason, retry nahi."
  },
  {
   "id": 14,
@@ -283,20 +309,22 @@ var QUESTIONS = [
   "options": [
    "Set tool_choice so that update_ticket is forced on every turn, including turns where the user only asks a question",
    "Add a second tool, close_ticket, so that the model has a more specific tool available for this request",
-   "Rewrite the instruction: when a user asks for a ticket change, make it with update_ticket",
+   "Rewrite the instruction: when a user asks for a ticket change, the agent must make it with update_ticket",
    "Raise the effort setting and max_tokens so that the model plans more carefully before it replies"
   ],
   "correct": [
    2
   ],
-  "explain": "This is under-acting in the model output: the request reached the model correctly, the tool was available, and the model did what the prompt said, which was to suggest. Claude follows instructions precisely, so 'you can suggest' produces suggestions. State clearly that it must perform the change. Forcing the tool on every turn makes it update tickets when users only ask a question. A second tool does not change an instruction that asks for suggestions. More effort and tokens do not change what the instruction asks for. Trick: 'suggest' in the prompt → the agent suggests; say 'do it'."
+  "explain": "This is under-acting in the model output: the request reached the model correctly, the tool was available, and the model did what the prompt said, which was to suggest. Claude follows instructions precisely, so 'you can suggest' produces suggestions. State clearly that it must perform the change. Forcing the tool on every turn makes it update tickets when users only ask a question. A second tool does not change an instruction that asks for suggestions. More effort and tokens do not change what the instruction asks for. Trick: 'suggest' in the prompt → the agent suggests; say 'do it'.",
+  "short": "The prompt told the agent it can suggest updates, so it suggested. Telling it to make the change with the tool fixes the instruction that caused the behaviour.",
+  "whyUr": "Prompt mein likha tha suggest karo, to agent ne sirf suggest kiya. Saaf likho ke user kahe to update_ticket se change karo. Yaad rakho: prompt mein suggest = agent sirf suggest karega."
  },
  {
   "id": 15,
   "domain": 4,
   "scenario": "A team wrote their own agent loop for a booking assistant. Users see replies such as \"Let me check availability for you.\" and then nothing happens. The trace for one of these turns shows the response content has a text block followed by a tool_use block for check_availability, and stop_reason is \"tool_use\". The harness returns the first text block to the user and ends the request. Where is the defect, and what fixes it?",
   "options": [
-   "In the integration layer; on stop_reason tool_use, run the tool and call the model again",
+   "In the integration layer; on stop_reason tool_use, run the tool, return its result and call the model again",
    "In the model output; rewrite the check_availability description so that the model calls it more reliably",
    "In the model output; add a system prompt line that tells the model to call tools without announcing them first",
    "In the integration layer; raise max_tokens so that the tool call is not cut off before it is complete"
@@ -304,7 +332,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "The model did its job: it asked for the tool. The under-acting originates in the integration layer, because the harness treats the first text block as the final answer and never runs the tool. The loop must check stop_reason, execute every tool_use block, send the tool_result blocks back and continue until end_turn. A prompt line would only remove the text and the harness would still drop the tool call. The description already works, because the tool was called. The tool_use block was complete, so max_tokens is not the issue. Trick: stop_reason tool_use = the turn is not finished; your loop must continue."
+  "explain": "The model did its job: it asked for the tool. The under-acting originates in the integration layer, because the harness treats the first text block as the final answer and never runs the tool. The loop must check stop_reason, execute every tool_use block, send the tool_result blocks back and continue until end_turn. A prompt line would only remove the text and the harness would still drop the tool call. The description already works, because the tool was called. The tool_use block was complete, so max_tokens is not the issue. Trick: stop_reason tool_use = the turn is not finished; your loop must continue.",
+  "short": "The model did ask for the tool, but the harness returned the first text and stopped. The loop must run the tool on stop_reason tool_use and call the model again.",
+  "whyUr": "Model ne tool maanga tha, lekin harness ne pehla text user ko de kar kaam khatam kar diya. stop_reason tool_use ho to tool chalao aur model ko dobara call karo. Yaad rakho: tool_use = turn abhi khatam nahi hua."
  },
  {
   "id": 16,
@@ -319,7 +349,9 @@ var QUESTIONS = [
   "correct": [
    0
   ],
-  "explain": "In manual compaction the summarizer prompt decides what survives. 'Summarize the conversation' drops task state, so the agent forgets what it did. Naming what to keep (file paths, decisions, errors and their fixes) fixes the cause. A larger window delays the same loss. A longer summary of an unspecified kind can still leave out the file list. The agent cannot remember text that was removed from its context, whatever the system prompt says. Trick: forgets after compaction → fix the summarizer prompt."
+  "explain": "In manual compaction the summarizer prompt decides what survives. 'Summarize the conversation' drops task state, so the agent forgets what it did. Naming what to keep (file paths, decisions, errors and their fixes) fixes the cause. A larger window delays the same loss. A longer summary of an unspecified kind can still leave out the file list. The agent cannot remember text that was removed from its context, whatever the system prompt says. Trick: forgets after compaction → fix the summarizer prompt.",
+  "short": "The summarizer prompt decides what survives compaction. Naming file paths, decisions and errors keeps the task state the agent was losing.",
+  "whyUr": "Compaction mein wohi bachta hai jo summarizer prompt maangta hai. Usay kaho file paths, faislay aur errors zaroor rakhe. Yaad rakho: compaction ke baad bhoolta hai = summarizer prompt fix karo."
  },
  {
   "id": 17,
@@ -334,7 +366,9 @@ var QUESTIONS = [
   "correct": [
    3
   ],
-  "explain": "Tool selection that is good at first and gets worse after a fixed number of turns is the sign of context fill: unpruned tool outputs crowd out the system prompt and early instructions. That is context loss, and it only looks like a tool-selection problem. Check context fill before debugging the schema. Merging tools or sharpening descriptions fixes a problem that the first seven turns show does not exist. A bigger model meets the same full window a little later. Trick: wrong tools only after turn N → context, not schema."
+  "explain": "Tool selection that is good at first and gets worse after a fixed number of turns is the sign of context fill: unpruned tool outputs crowd out the system prompt and early instructions. That is context loss, and it only looks like a tool-selection problem. Check context fill before debugging the schema. Merging tools or sharpening descriptions fixes a problem that the first seven turns show does not exist. A bigger model meets the same full window a little later. Trick: wrong tools only after turn N → context, not schema.",
+  "short": "Tool choice that is good at first and bad after several turns means the context is full of old tool outputs. Pruning and compacting bring the early instructions back into focus.",
+  "whyUr": "Pehle 7 turns theek the, phir kharab hua, matlab context purane tool outputs se bhar gaya. Tool outputs prune karo aur pehle hi compact karo. Yaad rakho: N turns ke baad ghalat tool = context, schema nahi."
  },
  {
   "id": 18,
@@ -349,7 +383,9 @@ var QUESTIONS = [
   "correct": [
    2
   ],
-  "explain": "This is format drift caused by an unpinned deployment. An alias is a moving target: it advanced to a new model and the output shape changed with no change on the team's side. Pin the full model ID, keep the prior version so you can roll back, and let a new version go live only after the regression eval passes against the pinned baseline. A tolerant parser fixes today's symptom and breaks on the next change. A retry returns the same new shape. A prompt line helps the shape but leaves the model free to change again without warning. Trick: nothing changed but the output did → alias moved; pin and gate."
+  "explain": "This is format drift caused by an unpinned deployment. An alias is a moving target: it advanced to a new model and the output shape changed with no change on the team's side. Pin the full model ID, keep the prior version so you can roll back, and let a new version go live only after the regression eval passes against the pinned baseline. A tolerant parser fixes today's symptom and breaks on the next change. A retry returns the same new shape. A prompt line helps the shape but leaves the model free to change again without warning. Trick: nothing changed but the output did → alias moved; pin and gate.",
+  "short": "The alias moved to a new model, so the output shape changed with no code change. Pinning the model ID and gating new versions on a regression eval stops silent changes.",
+  "whyUr": "Alias khud naye model par chala gaya, is liye output ki shakal badal gayi. Full model ID pin karo aur naya version regression eval pass kar ke hi aane do. Yaad rakho: kuch nahi badla phir bhi output badla = alias, pin karo."
  },
  {
   "id": 19,
@@ -364,7 +400,9 @@ var QUESTIONS = [
   "correct": [
    3
   ],
-  "explain": "The cause is an under-specified task: the model was never told the label set or the output shape, so each run picks a reasonable but different wording. A fixed label set, an output constraint and two examples remove the ambiguity. On the newest Claude models, non-default sampling parameters return a 400, and even where temperature 0 is accepted it does not guarantee identical output. Voting over five runs costs five times more and can still return an unlisted label. A lookup table chases variants forever. Trick: inconsistent labels → fix the instruction and examples, not the temperature."
+  "explain": "The cause is an under-specified task: the model was never told the label set or the output shape, so each run picks a reasonable but different wording. A fixed label set, an output constraint and two examples remove the ambiguity. On the newest Claude models, non-default sampling parameters return a 400, and even where temperature 0 is accepted it does not guarantee identical output. Voting over five runs costs five times more and can still return an unlisted label. A lookup table chases variants forever. Trick: inconsistent labels → fix the instruction and examples, not the temperature.",
+  "short": "The task never named the allowed labels, so each run chose its own wording. A fixed label set, a label-only rule and two examples remove the ambiguity.",
+  "whyUr": "Prompt ne labels bataye hi nahi, is liye har run apna lafz chun leta hai. Chaar labels likho, sirf label maango, aur do examples do. Yaad rakho: alag alag labels = instruction fix karo, temperature nahi."
  },
  {
   "id": 20,
@@ -382,11 +420,13 @@ var QUESTIONS = [
    4
   ],
   "multi": true,
-  "explain": "The test is: was the request that reached the model correct? An empty documents block when retrieval found four passages is a broken handoff, and an empty tool_result from a swallowed exception is a silent tool failure; both are your code, so both are the integration layer. A correct passage with a contradicting answer is a model-output failure. A different result on a second run is inconsistent output, which says nothing about your code. A judge score says the answer is bad, not where it broke. Trick: wrong request in the trace = integration layer; right request, wrong answer = model output."
+  "explain": "The test is: was the request that reached the model correct? An empty documents block when retrieval found four passages is a broken handoff, and an empty tool_result from a swallowed exception is a silent tool failure; both are your code, so both are the integration layer. A correct passage with a contradicting answer is a model-output failure. A different result on a second run is inconsistent output, which says nothing about your code. A judge score says the answer is bad, not where it broke. Trick: wrong request in the trace = integration layer; right request, wrong answer = model output.",
+  "short": "Both findings show that the request sent to the model was already wrong. A broken handoff and a swallowed tool error are faults in your own code.",
+  "whyUr": "Dono mein model ko jo request gayi woh pehle se ghalat thi: documents khaali, tool result khaali. Yeh tumhare code ka masla hai, model ka nahi. Yaad rakho: request ghalat = integration layer; request theek, jawab ghalat = model output."
  }
 ];
 </script>
-<script src="../assets/exam-engine.js?v=20"></script>
+<script src="../assets/exam-engine.js?v=21"></script>
 <script src="../assets/i18n.js?v=17"></script>
 </body>
 </html>

@@ -14,18 +14,20 @@
     // deleted — a finished track just becomes 'done' and collapses.
     // ---- Claude certification (added 2026-11-29) -----------------------
     // AIF-C01 was passed on 2026-11-26; the team lead then asked for Claude
-    // Certified Developer – Foundations. Lessons are listed in STUDY order
-    // (heaviest exam domain first); the D-number is the exam guide's domain.
+    // Certified Developer – Foundations. The learner found long lessons too dry (2026-12-07), so the track
+    // is a day plan: short cards + 10-question drills. D-number = guide domain.
     { track: 'CCDF', label: 'Claude Developer', header: true, note: 'active' },
     { kind: 'ccdfhub' },
-    { file: '0068-ccdf-d2-applications-and-integration.html', num: 'D2', title: 'Applications & Integration' },
-    { file: '0069-ccdf-d1-agents-and-workflows.html',         num: 'D1', title: 'Agents & Workflows' },
-    { file: '0070-ccdf-d6-prompt-and-context-engineering.html', num: 'D6', title: 'Prompt & Context Engineering' },
-    { file: '0071-ccdf-d5-model-selection-and-optimization.html', num: 'D5', title: 'Model Selection & Optimization' },
-    { file: '0072-ccdf-d4-eval-testing-debugging.html',       num: 'D4', title: 'Eval, Testing & Debugging' },
-    { file: '0073-ccdf-d8-tools-and-mcp.html',                num: 'D8', title: 'Tools & MCP' },
-    { file: '0074-ccdf-d3-claude-code.html',                  num: 'D3', title: 'Claude Code' },
-    { file: '0075-ccdf-d7-security-and-safety.html',          num: 'D7', title: 'Security & Safety' },
+    // One-screen cards, in the order of the day plan. The long lessons
+    // (0068-0075) are linked from each card and from the hub, not listed here.
+    { file: '0076-ccdf-card-d3.html', num: 'D3', title: 'Claude Code' },
+    { file: '0077-ccdf-card-d8.html', num: 'D8', title: 'Tools & MCP' },
+    { file: '0078-ccdf-card-d7.html', num: 'D7', title: 'Security & Safety' },
+    { file: '0079-ccdf-card-d2.html', num: 'D2', title: 'Applications & Integration' },
+    { file: '0080-ccdf-card-d1.html', num: 'D1', title: 'Agents & Workflows' },
+    { file: '0081-ccdf-card-d6.html', num: 'D6', title: 'Prompt & Context Engineering' },
+    { file: '0082-ccdf-card-d5.html', num: 'D5', title: 'Model Selection & Optimization' },
+    { file: '0083-ccdf-card-d4.html', num: 'D4', title: 'Eval, Testing, & Debugging' },
     { ref: 'ccdf-triggers.html',                              num: '*',  title: 'CCDV-F Trigger Sheet' },
     { kind: 'ccdfquizzes' },
     { track: 'CLF', label: 'Cloud Practitioner', header: true, collapsed: true, note: 'later' },
@@ -196,7 +198,7 @@
     if (it.kind === 'ccdfquizzes') {
       var dcur2 = (here === 'ccdf-quizzes.html' || /\/exams\/ccdf-/.test(location.pathname)) ? ' cnav-current' : '';
       return '<a class="cnav-ref' + dcur2 + '" href="' + toRoot + 'ccdf-quizzes.html" ' +
-             'style="margin-top:0;border-top:none;padding-top:0.42rem;">8 quizzes + full mock</a>';
+             'style="margin-top:0;border-top:none;padding-top:0.42rem;">Quizzes + full mock</a>';
     }
     if (it.kind === 'clfhub') {
       var ccur = (here === 'clf-index.html') ? ' cnav-current' : '';

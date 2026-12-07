@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "id": "ccdf-day-15",
+  "cert": "ccdf",
+  "review": true,
+  "minutes": 15,
+  "title": "Day 15 · Eval, Testing, and Debugging (part 1)",
+  "kind": "10-question daily drill",
+  "noun": "drill",
+  "focus": "Domain 4 · use Learn mode · about 10 minutes",
+  "backTo": "ccdf-index.html",
+  "backLabel": "Back to the day plan"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "domain": 4,
+   "scenario": "A logistics team built a router that reads each support email and returns exactly one of five queue names. Their eval sends every output to an LLM-as-judge that scores it from 1 to 10. The eval takes 25 minutes and costs money on every commit, so developers have stopped running it. Which change BEST fits this eval to the task?",
+   "options": [
+    "Keep the judge but run it on a random 10% sample of the cases on each commit to save time and cost",
+    "Grade with an exact match against the expected queue name and run the full set on every commit",
+    "Move the judge to a smaller, faster model tier so that the full eval finishes in a few minutes",
+    "Ask the judge to return only pass or fail instead of a 1 to 10 score so that each call is shorter"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "The output is one label from a fixed set, so an exact match grades it correctly and almost for free. That lets the full set run on every commit. Trick: one right label = exact match; keep the judge for open-ended quality.",
+   "whyUr": "Jawab sirf ek fixed label hai, to exact match kaafi hai aur takreeban muft hai. Judge yahan slow aur mehnga hai, is liye log eval chalana chhor dete hain. Yaad rakho: ek label = exact match."
+  },
+  {
+   "id": 2,
+   "domain": 4,
+   "scenario": "A bank uses an LLM-as-judge to grade whether chatbot answers follow its complaints policy. Before trusting it, an engineer ran the judge on 60 answers that compliance officers had already graded. The judge agreed with the officers on 37 of 60. Most disagreements were answers the officers failed for a missing escalation phone number. What should the team do NEXT?",
+   "options": [
+    "Tighten the rubric so that a missing escalation number is a fail, add examples, and re-measure",
+    "Accept the judge, because 62% agreement is above chance, and review the low scores by hand",
+    "Replace the 60 officer-graded answers with 600 answers graded by the judge to get a larger sample",
+    "Switch the chatbot to a larger model tier so that fewer answers miss the escalation phone number"
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "Low agreement with the human grades means the rubric is unclear. Tighten the rubric, add examples, then measure agreement again. Trick: low judge agreement → fix the rubric, then re-measure.",
+   "whyUr": "Judge aur officers sirf 62% par ek jaise hain, matlab rubric saaf nahi hai. Rubric mein likho ke missing number fail hai, examples do, phir dobara naapo. Yaad rakho: agreement kam = rubric fix karo."
+  },
+  {
+   "id": 3,
+   "domain": 4,
+   "scenario": "A retailer's team fixed a reported bug in their returns assistant by editing the system prompt. The reported case now works. Two weeks later they find the edit broke answers about gift cards, which had worked before. They already have a golden set of 80 cases. Which TWO practices would have caught this before release? (Select TWO)",
+   "options": [
+    "Run the full golden set as a regression test on every prompt change and block the change if the score falls below the pinned baseline",
+    "Add the reported bug as a new case in the golden set before changing the prompt",
+    "Compare per-case results before and after the change instead of looking only at the average score",
+    "Ask the model in the system prompt to keep all of its previous behaviour when instructions change",
+    "Deploy prompt changes only on Mondays so that the team has the whole week to watch for complaints"
+   ],
+   "correct": [
+    0,
+    2
+   ],
+   "multi": true,
+   "explain": "Running the whole golden set after every prompt change catches what newly broke. The per-case view shows it even when the average stays the same. Trick: regression test = same set, every change, per-case diff against the baseline.",
+   "whyUr": "Har prompt change ke baad poora golden set chalao aur baseline se milao, to jo toota woh foran dikhta hai. Per-case dekhne se gift card wala fail nazar aata hai chahe average wohi rahe. Yaad rakho: regression test = wohi set, har change, per-case."
+  },
+  {
+   "id": 4,
+   "domain": 4,
+   "scenario": "A clinic's CI pipeline has a test that sends a fixed prompt to Claude and asserts the reply equals a stored string. The test fails randomly a few times a week and engineers simply re-run the pipeline. The feature must always produce a reminder that contains the patient's first name, the clinic's phone number and no diagnosis. Which test design is BEST?",
+   "options": [
+    "Keep the exact comparison but store five accepted strings and pass when the reply matches any one of them",
+    "Mark the test as allowed to fail so that it stops blocking the pipeline when the wording changes",
+    "A behavioral check that asserts the name and phone number are present and no diagnosis term appears",
+    "Send the request with a fixed seed value in the prompt text so that the model repeats its earlier wording"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "Model output changes between runs, so an exact-text test is flaky. Assert the properties that must hold: name, phone number, no diagnosis. Trick: non-determinism → assert the property, not the text.",
+   "whyUr": "Model har baar thore alag lafz deta hai, is liye exact string wala test kabhi kabhi fail hoga. Check karo ke naam aur phone number hain aur diagnosis nahi hai. Yaad rakho: text nahi, property check karo."
+  },
+  {
+   "id": 5,
+   "domain": 4,
+   "scenario": "A SaaS company wants to trust an LLM-as-judge that grades the tone and completeness of drafted customer replies. The judge will decide whether prompt changes can ship. Which TWO practices do the most to make its scores defensible? (Select TWO)",
+   "options": [
+    "Measure the judge's agreement with human-labeled replies before its scores are used for decisions",
+    "Give the judge the same system prompt as the reply-drafting model so that both share the same goals",
+    "Write a rubric of specific checkable criteria and have the judge give its reasoning before the score",
+    "Run the judge only on replies that customers have already complained about, to keep the eval cheap",
+    "Tell the judge which reply came from the current production prompt so it can use it as the reference"
+   ],
+   "correct": [
+    0,
+    2
+   ],
+   "multi": true,
+   "explain": "A judge can be trusted only after its agreement with human-labeled cases is measured. A specific rubric with reasoning before the score stops it drifting to a safe middle number. Trick: judge = rubric + reasoning first + calibration on human labels.",
+   "whyUr": "Judge par bharosa tab hai jab uska score human-labeled cases se mila kar dekh liya ho. Saaf rubric aur score se pehle reasoning se judge beech wala number dena band karta hai. Yaad rakho: judge = rubric + pehle reasoning + calibration."
+  },
+  {
+   "id": 6,
+   "domain": 4,
+   "scenario": "An insurance assistant has a tool, get_claim_balance. When the claims database times out, the tool wrapper catches the exception and returns an empty string. A trace shows: tool_use get_claim_balance → tool_result \"\" → assistant text: \"Good news, you have no outstanding balance on this claim.\" The customer actually owed 400 dollars. Which change most directly fixes the cause?",
+   "options": [
+    "Add a system prompt instruction that tells the model to never state a balance unless it is completely certain",
+    "Return a tool_result with is_error set to true and a message that says the lookup timed out",
+    "Move the assistant to a more capable model tier that is less likely to invent a balance",
+    "Add an LLM-as-judge step that reviews every answer about balances before it is sent to the customer"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "The model got an empty result with no error flag, so it read empty as no balance. An is_error tool_result tells it the lookup failed. Trick: tool failed → is_error: true, never a silent empty result.",
+   "whyUr": "Tool fail hua lekin code ne khaali result bhej diya, model ne samjha balance zero hai. is_error true bhejo to model ko pata chalta hai ke lookup fail hua. Yaad rakho: tool fail = is_error true, khaali result kabhi nahi."
+  },
+  {
+   "id": 7,
+   "domain": 4,
+   "scenario": "A content platform calls Claude to rewrite user posts. Some requests crash with IndexError on the line text = response.content[0].text. For the crashing requests the log shows: HTTP 200, stop_reason \"refusal\". The on-call engineer wrapped the call in a loop that resends the same request five times with exponential backoff, and the crashes continue. Which change is correct?",
+   "options": [
+    "Check stop_reason before reading content and handle a refusal as its own logged outcome",
+    "Increase the retry count to ten and add jitter, because refusals are a transient overload condition",
+    "Raise max_tokens so that the model has enough room to finish the rewrite it began",
+    "Catch the IndexError and return an empty string so that the page can still render"
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "A refusal is a successful HTTP 200 with stop_reason refusal, so retries do not help and content may be empty. The code must check stop_reason first and handle the refusal as its own case. Trick: refusal = 200 + stop_reason; check it, do not blind-retry it.",
+   "whyUr": "Refusal error nahi hai, yeh HTTP 200 hai jis ka stop_reason refusal hota hai. Wohi request dobara bhejne se kuch nahi badalta, pehle stop_reason check karo. Yaad rakho: refusal = 200 + stop_reason, retry nahi."
+  },
+  {
+   "id": 8,
+   "domain": 4,
+   "scenario": "A team wrote their own agent loop for a booking assistant. Users see replies such as \"Let me check availability for you.\" and then nothing happens. The trace for one of these turns shows the response content has a text block followed by a tool_use block for check_availability, and stop_reason is \"tool_use\". The harness returns the first text block to the user and ends the request. Where is the defect, and what fixes it?",
+   "options": [
+    "In the model output; add a system prompt line that tells the model to call tools without announcing them first",
+    "In the model output; rewrite the check_availability description so that the model calls it more reliably",
+    "In the integration layer; raise max_tokens so that the tool call is not cut off before it is complete",
+    "In the integration layer; on stop_reason tool_use, run the tool, return its result and call the model again"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "The model did ask for the tool, but the harness returned the first text and stopped. The loop must run the tool on stop_reason tool_use and call the model again. Trick: stop_reason tool_use = the turn is not finished; your loop must continue.",
+   "whyUr": "Model ne tool maanga tha, lekin harness ne pehla text user ko de kar kaam khatam kar diya. stop_reason tool_use ho to tool chalao aur model ko dobara call karo. Yaad rakho: tool_use = turn abhi khatam nahi hua."
+  },
+  {
+   "id": 9,
+   "domain": 4,
+   "scenario": "A research agent has five tools. In testing with short fixture data it chose tools well. In production it works for about seven turns, then starts calling search_web when it should call read_file, and it stops following the output rules in the system prompt. Production tool results are about four times longer than the fixtures and are never removed from history. What should the team check and fix FIRST?",
+   "options": [
+    "Tool overlap; merge search_web and read_file into a single tool with a type parameter to remove the confusion",
+    "Context fill; prune tool outputs after they are used and compact before the window is nearly full",
+    "Tool descriptions; add a sentence to each one that says when the tool must not be used by the agent",
+    "Model tier; move to a more capable model that can keep following the system prompt for longer"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "Tool choice that is good at first and bad after several turns means the context is full of old tool outputs. Pruning and compacting bring the early instructions back into focus. Trick: wrong tools only after turn N → context, not schema.",
+   "whyUr": "Pehle 7 turns theek the, phir kharab hua, matlab context purane tool outputs se bhar gaya. Tool outputs prune karo aur pehle hi compact karo. Yaad rakho: N turns ke baad ghalat tool = context, schema nahi."
+  },
+  {
+   "id": 10,
+   "domain": 4,
+   "scenario": "A ticket-triage service asks Claude: \"Classify this ticket.\" Running the same ticket ten times gives \"Billing\", \"billing issue\", \"Payments\" and once a full sentence. Downstream code needs one of four fixed queue names. An engineer proposes setting temperature to 0. The service runs on one of the newest Claude models. Which change BEST fixes this inconsistent output?",
+   "options": [
+    "Set temperature to 0 and top_p to a low value so that the model always picks its most likely token",
+    "Run each ticket five times and take the answer that appears most often as the final queue name",
+    "Map every label variant seen so far to a queue name with a lookup table in the downstream code",
+    "Name the four allowed labels in the system prompt, require only the label, and add two tagged examples"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "The task never named the allowed labels, so each run chose its own wording. A fixed label set, a label-only rule and two examples remove the ambiguity. Trick: inconsistent labels → fix the instruction and examples, not the temperature.",
+   "whyUr": "Prompt ne labels bataye hi nahi, is liye har run apna lafz chun leta hai. Chaar labels likho, sirf label maango, aur do examples do. Yaad rakho: alag alag labels = instruction fix karo, temperature nahi."
+  }
+ ]
+}

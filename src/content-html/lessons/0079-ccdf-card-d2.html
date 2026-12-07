@@ -1,0 +1,40 @@
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Claude CCDV-F · Card 4 of 8 · Domain 2 (20%)</p>
+    <h1>Applications and Integration</h1>
+    <div class="meta"><span>2 minute read</span><span>Days 7 and 8</span></div>
+  </header>
+
+  <div class="key">
+    <span class="callout-label" data-ur="Ek rule">The one rule</span>
+    <span data-ur="&lt;strong&gt;Har response batata hai ke woh KYUN ruka. Kuch karne se pehle woh parho.&lt;/strong&gt;"><strong>Every response tells you WHY it ended. Read that before you act.</strong></span>
+  </div>
+
+  <p data-ur="Phone call teen tarah khatam ho sakti hai: banda baat poori kar chuka, line kat gayi, ya us ne jawab dene se inkaar kar diya. Agar tum sirf khamoshi dekho to teeno ko ek jaisa samjho ge aur ghalti karo ge.">A phone call can end three ways: the person finished talking, the line dropped, or they refused to answer. If you only notice the silence, you treat all three the same and get it wrong.</p>
+
+  <div class="numbers">
+    <span class="callout-label" data-ur="Yaad rakho">Remember three things</span>
+    <ul>
+      <li data-ur="Streaming: &lt;code&gt;message_stop&lt;/code&gt; asli end hai. &lt;code&gt;content_block_stop&lt;/code&gt; sirf ek block band karta hai. Stop reason &lt;code&gt;message_delta&lt;/code&gt; mein hota hai.">Streaming: <code>message_stop</code> is the real end. <code>content_block_stop</code> only closes one block. The stop reason is in <code>message_delta</code>.</li>
+      <li data-ur="Errors: &lt;strong&gt;429, 529, 5xx&lt;/strong&gt; = ruk kar retry. &lt;strong&gt;400, 401, 403&lt;/strong&gt; = request theek karo, retry kabhi nahi.">Errors: <strong>429, 529, 5xx</strong> = wait and retry. <strong>400, 401, 403</strong> = fix the request, never retry.</li>
+      <li data-ur="Har &lt;code&gt;tool_use&lt;/code&gt; ko agle hi user message mein usi id wala &lt;code&gt;tool_result&lt;/code&gt; chahiye.">Every <code>tool_use</code> needs a <code>tool_result</code> with the same id in the very next user message.</li>
+    </ul>
+  </div>
+
+  <div class="warn">
+    <span class="callout-label" data-ur="Exam ka trap">The exam trap</span>
+    <span data-ur="“max_tokens barha do” aur “bas retry karo” sirf nishaani ka ilaaj hain. Dekho code ne kaunsa signal parha hi nahi.">“Raise max_tokens” and “just retry” treat the symptom. Find which signal the code never read.</span>
+  </div>
+
+  <div class="win">
+    <span class="callout-label" data-ur="Ab yeh karo">Now do this</span>
+    <span data-ur="&lt;a href=&amp;quot;../exams/ccdf-day-07.html&amp;quot;&gt;&lt;strong&gt;Day 7 drill&lt;/strong&gt;&lt;/a&gt; — 10 sawal, Learn mode. Kal: &lt;a href=&amp;quot;../exams/ccdf-day-08.html&amp;quot;&gt;&lt;strong&gt;Day 8 drill&lt;/strong&gt;&lt;/a&gt;."><a href="../exams/ccdf-day-07.html"><strong>Day 7 drill</strong></a> — 10 questions, Learn mode. Tomorrow: <a href="../exams/ccdf-day-08.html"><strong>Day 8 drill</strong></a>.</span>
+  </div>
+
+  <footer class="lesson-foot">
+    <p><a href="0078-ccdf-card-d7.html">← Previous card</a> · <a href="../ccdf-index.html">Day plan</a> · <a href="0080-ccdf-card-d1.html">Next card →</a></p>
+    <p data-ur="Zyada tafseel chahiye? <a href=&quot;0068-ccdf-d2-applications-and-integration.html&quot;>Poora lesson</a> (lamba hai — sirf tab kholo jab koi cheez samajh na aaye).">Want more detail? <a href="0068-ccdf-d2-applications-and-integration.html">The full lesson</a> (long — open it only when something is unclear).</p>
+  </footer>
+
+</div>

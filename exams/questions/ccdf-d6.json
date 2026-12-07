@@ -21,10 +21,14 @@
         "Clear older page results once their notes exist, and keep only the most recent few",
         "Raise max_tokens so the model has enough room to follow the format rule on the late turns",
         "Move the report format rule out of the system prompt and into the fetch tool description",
-        "Switch the agent to a larger model tier that follows system prompt rules more reliably"
+        "Switch the agent to a larger model tier that follows system prompt rules better"
       ],
-      "correct": [0],
-      "explain": "This is context bloat. Twelve results of 6,000 tokens crowd the window, so the system prompt loses weight late in the run. The raw pages are no longer needed, so tool-output pruning removes the cause and loses nothing. max_tokens is the cap on OUTPUT; it gives no window space. A tool description is the wrong home for an output format rule. A bigger model reads the same crowded context and costs more. Trick: fine early, wrong after N turns = check context fill first."
+      "correct": [
+        0
+      ],
+      "explain": "This is context bloat. Twelve results of 6,000 tokens crowd the window, so the system prompt loses weight late in the run. The raw pages are no longer needed, so tool-output pruning removes the cause and loses nothing. max_tokens is the cap on OUTPUT; it gives no window space. A tool description is the wrong home for an output format rule. A bigger model reads the same crowded context and costs more. Trick: fine early, wrong after N turns = check context fill first.",
+      "short": "Twelve big page results crowd the window, so the system prompt loses weight. The raw pages are not needed after the notes, so removing them fixes the cause.",
+      "whyUr": "Purane page results context bhar dete hain, is liye system prompt ka rule kamzor ho jata hai. Notes ban gaye to raw page ki zaroorat nahi, usay hata do. Yaad rakho: shuru mein theek, N turns ke baad ghalat = context bhar gaya, tool results prune karo."
     },
     {
       "id": 2,
@@ -36,34 +40,46 @@
         "Double the token limit of the summary so the summarizer has room to include more detail",
         "Stop summarizing and drop the oldest half of the messages whenever the window fills up"
       ],
-      "correct": [1],
-      "explain": "In manual compaction the summarizer prompt decides what survives. \"Summarize the conversation\" keeps the story and drops the task state, so the agent no longer knows which files are done and which path failed. Naming what must be kept fixes the cause. Compacting at 95% only delays the same loss and risks hitting the limit. A longer summary without direction is still unfocused. Dropping the oldest half loses the same state with no summary at all. Trick: bad memory after compaction = fix the summarizer prompt."
+      "correct": [
+        1
+      ],
+      "explain": "In manual compaction the summarizer prompt decides what survives. \"Summarize the conversation\" keeps the story and drops the task state, so the agent no longer knows which files are done and which path failed. Naming what must be kept fixes the cause. Compacting at 95% only delays the same loss and risks hitting the limit. A longer summary without direction is still unfocused. Dropping the oldest half loses the same state with no summary at all. Trick: bad memory after compaction = fix the summarizer prompt.",
+      "short": "In compaction the summarizer prompt decides what survives. Telling it to keep file paths, decisions and errors keeps the task state.",
+      "whyUr": "Compaction mein wohi bachta hai jo summarizer prompt bachane ko kahe. Sirf summarize likhne se done files aur fail hue steps gum ho jate hain. Yaad rakho: compaction ke baad agent bhool jaye = summarizer prompt fix karo."
     },
     {
       "id": 3,
       "domain": 6,
       "scenario": "An agent uses extended thinking and calls tools in a loop. To save context, a developer added code that removes every thinking block from the history before each new request. Now the API rejects the request that follows a tool call. The window was at 60% when the developer made the change. Which correction is BEST?",
       "options": [
-        "Replace each thinking block with a one-line summary of the reasoning so less space is used",
+        "Replace each thinking block with a one-line summary of the reasoning to save space",
         "Keep the code and retry the rejected request with exponential backoff until it is accepted",
         "Send thinking blocks back unchanged, and prune used tool results if space is needed",
         "Turn off tool use on the turns that follow a thinking block so that no check is triggered"
       ],
-      "correct": [2],
-      "explain": "In a tool-use conversation, thinking blocks must go back to the API unchanged. Removing or editing them makes the request invalid. If the worry is context space, use a context technique that is allowed: pruning old tool results. A summary of a thinking block is still an edited block, so it is rejected too. Backoff cannot help, because the same invalid request fails every time. Turning tools off breaks the agent to hide the defect. Trick: never strip thinking blocks to save space; prune tool outputs instead."
+      "correct": [
+        2
+      ],
+      "explain": "In a tool-use conversation, thinking blocks must go back to the API unchanged. Removing or editing them makes the request invalid. If the worry is context space, use a context technique that is allowed: pruning old tool results. A summary of a thinking block is still an edited block, so it is rejected too. Backoff cannot help, because the same invalid request fails every time. Turning tools off breaks the agent to hide the defect. Trick: never strip thinking blocks to save space; prune tool outputs instead.",
+      "short": "Thinking blocks must go back to the API unchanged in a tool loop. If space is needed, prune old tool results instead.",
+      "whyUr": "Tool loop mein thinking blocks waise ke waise wapas bhejne hote hain, warna API request reject kar deti hai. Jagah chahiye to purane tool results hatao. Yaad rakho: thinking blocks ko kabhi mat chhero, tool outputs prune karo."
     },
     {
       "id": 4,
       "domain": 6,
       "scenario": "An incident-analysis agent must find which of 300 log files mention one error code. Then it must reason about the root cause. Today the main loop reads the logs itself. By the time the search is done, the window is nearly full and the root-cause reasoning is shallow. Only the list of matching files matters for the next step. Which design BEST protects the quality of the analysis?",
       "options": [
-        "Read the logs in the main loop and compact the conversation after every twenty log files",
+        "Read the logs in the main loop and compact the conversation after every twenty logs",
         "Move to a model with a larger context window so that all 300 logs fit beside the analysis",
         "Read the logs in the main loop, but raise max_tokens so the final analysis can be longer",
         "Give the log search to a subagent with its own context that returns only the file list"
       ],
-      "correct": [3],
-      "explain": "The search is a self-contained side job with a short answer. That is the case for subagent isolation: the subagent reads the logs in its own window and hands back only the list, so the noise never enters the main context. Compacting every twenty files adds many summary calls and still mixes search noise with the analysis. A bigger window is not the answer to a task that is too large; quality still drops as context grows. max_tokens caps output only. Trick: exploration + short answer = subagent."
+      "correct": [
+        3
+      ],
+      "explain": "The search is a self-contained side job with a short answer. That is the case for subagent isolation: the subagent reads the logs in its own window and hands back only the list, so the noise never enters the main context. Compacting every twenty files adds many summary calls and still mixes search noise with the analysis. A bigger window is not the answer to a task that is too large; quality still drops as context grows. max_tokens caps output only. Trick: exploration + short answer = subagent.",
+      "short": "The log search is a side job with a short answer. A subagent reads the logs in its own window, so the noise never enters the main context.",
+      "whyUr": "Log search alag kaam hai aur us ka jawab chhota hai. Subagent apni alag window mein logs parhta hai aur sirf file list wapas deta hai, main context saaf rehta hai. Yaad rakho: talash + chhota jawab = subagent."
     },
     {
       "id": 5,
@@ -77,8 +93,13 @@
         "One tool call returned an error and the assistant handled it on the next turn",
         "The assistant ran two independent tool calls in parallel inside a single turn"
       ],
-      "correct": [0, 1],
-      "explain": "A fresh session fits two cases. First, the next task is unrelated, so the old history is only cost and distraction. Second, the context is polluted: after two failed corrections the conversation holds two wrong attempts that the model keeps re-reading, so one new, better prompt in a clean context works better than a third correction. A half-full window in the same task needs nothing, or compaction later. A handled tool error and parallel tool calls are normal behavior. Trick: new task or two failed corrections = fresh session; same task near the limit = compaction."
+      "correct": [
+        0,
+        1
+      ],
+      "explain": "A fresh session fits two cases. First, the next task is unrelated, so the old history is only cost and distraction. Second, the context is polluted: after two failed corrections the conversation holds two wrong attempts that the model keeps re-reading, so one new, better prompt in a clean context works better than a third correction. A half-full window in the same task needs nothing, or compaction later. A handled tool error and parallel tool calls are normal behavior. Trick: new task or two failed corrections = fresh session; same task near the limit = compaction.",
+      "short": "An unrelated task makes the old history only cost and distraction. After two failed corrections the context is polluted, so a clean start with one better prompt works better.",
+      "whyUr": "Naya kaam bilkul alag ho to purani history sirf cost aur shor hai. Do baar theek karwane ke baad bhi ghalat ho to context kharab ho chuka hai, naye prompt se saaf shuru karo. Yaad rakho: naya kaam ya do fail corrections = fresh session."
     },
     {
       "id": 6,
@@ -88,10 +109,14 @@
         "Write the rule again in capital letters at the top of the first user message, with three exclamation marks",
         "Add a check that asks the student, every five turns, whether the bot is still giving hints only",
         "Move the hints-only rule into the system prompt as part of the role and standing rules",
-        "Lower max_tokens so that the bot has no room to write a complete solution in a single reply"
+        "Lower max_tokens so that the bot has no room to write a full solution in one reply"
       ],
-      "correct": [2],
-      "explain": "Behavior that is right early and drifts deeper in the conversation points to a missing or vague system prompt. The system prompt is the standing contract: role, format and rules that must hold on every turn. A rule in the first user message becomes one old message among many. Capital letters are rewording, not a new structure. Asking the student moves the job to the user. A low max_tokens cuts good hints too and a short full solution still fits. Trick: drift over turns = put the rule in the system prompt."
+      "correct": [
+        2
+      ],
+      "explain": "Behavior that is right early and drifts deeper in the conversation points to a missing or vague system prompt. The system prompt is the standing contract: role, format and rules that must hold on every turn. A rule in the first user message becomes one old message among many. Capital letters are rewording, not a new structure. Asking the student moves the job to the user. A low max_tokens cuts good hints too and a short full solution still fits. Trick: drift over turns = put the rule in the system prompt.",
+      "short": "A rule in the first user message becomes one old message among many. The system prompt is the standing contract that holds on every turn.",
+      "whyUr": "Pehle user message ka rule lambi chat mein dab jata hai. System prompt hamesha wala contract hai, woh har turn par lagta hai. Yaad rakho: turns ke saath drift = rule system prompt mein daalo."
     },
     {
       "id": 7,
@@ -99,12 +124,16 @@
       "scenario": "A tool writes release notes from a list of merged pull requests. The content is accurate. But each run invents a different layout: sometimes bullets, sometimes a table, and the section names change. The prompt is zero-shot and says \"write clear release notes\". The team wants the same layout every time and the notes stay as Markdown text. Which revision is BEST?",
       "options": [
         "Add the words \"always use a consistent and professional layout\" to the instruction, twice",
-        "Add one or two example release notes in tags that show the exact layout wanted",
+        "Add one or two example release notes in tags that show the exact layout that is wanted",
         "Run the request three times and keep the layout that appears in most of the runs",
         "Move to the most capable model tier, which formats long text with more discipline"
       ],
-      "correct": [1],
-      "explain": "The task is done right but the structure is invented. That symptom means examples are missing. A single-shot example (one) or a couple of examples pins the shape much better than adjectives. \"Consistent\" does not tell the model WHICH layout. Three runs triple the cost and still do not define the layout. A bigger tier has the same missing information. Trick: right content, invented structure = show an example."
+      "correct": [
+        1
+      ],
+      "explain": "The task is done right but the structure is invented. That symptom means examples are missing. A single-shot example (one) or a couple of examples pins the shape much better than adjectives. \"Consistent\" does not tell the model WHICH layout. Three runs triple the cost and still do not define the layout. A bigger tier has the same missing information. Trick: right content, invented structure = show an example.",
+      "short": "The content is right but the layout is invented, so examples are missing. One or two examples show the exact shape.",
+      "whyUr": "Content sahi hai magar layout har baar naya ban raha hai, matlab example nahi diya gaya. Ek ya do examples exact shakal dikha dete hain. Yaad rakho: sahi kaam, apni marzi ka structure = example dikhao."
     },
     {
       "id": 8,
@@ -113,11 +142,15 @@
       "options": [
         "It trains the model on the eight examples, so they can be removed again after the first day of traffic",
         "It will lower total cost, because examples let the model answer with fewer output tokens per call",
-        "It is needed, because a zero-shot prompt cannot stay stable when the model version changes",
+        "It is needed, because a zero-shot prompt cannot stay stable across model versions",
         "It adds input tokens to every call and the evaluation shows almost nothing left to gain"
       ],
-      "correct": [3],
-      "explain": "Examples are not training. They sit in the prompt and are paid for on every one of the 4 million calls. When zero-shot already passes the evaluation, examples are cost without a measured gain. Use the smallest prompt that gives a reliable result. Nothing is learned between calls, so the examples cannot be removed later. A label is already one short output. Model changes are handled by pinning the version and re-running the regression evaluation, not by adding examples in advance. Trick: zero-shot passes the eval = do not add shots."
+      "correct": [
+        3
+      ],
+      "explain": "Examples are not training. They sit in the prompt and are paid for on every one of the 4 million calls. When zero-shot already passes the evaluation, examples are cost without a measured gain. Use the smallest prompt that gives a reliable result. Nothing is learned between calls, so the examples cannot be removed later. A label is already one short output. Model changes are handled by pinning the version and re-running the regression evaluation, not by adding examples in advance. Trick: zero-shot passes the eval = do not add shots.",
+      "short": "Examples are not training; they are paid as input tokens on every call. Zero-shot already passes the eval, so there is almost nothing to gain.",
+      "whyUr": "Examples training nahi hain, woh har call par input tokens ka kharcha hain. Zero-shot pehle hi eval pass kar raha hai, to faida takreeban zero hai. Yaad rakho: zero-shot eval pass kare = shots mat daalo."
     },
     {
       "id": 9,
@@ -129,8 +162,12 @@
         "Write the two-date rule in more detail, with a longer explanation of why it matters",
         "Require a second engineer to read and approve each prompt change before it is merged"
       ],
-      "correct": [0],
-      "explain": "The first fix closed the gap but nothing guarded it. A regression evaluation with the failing case as a graded case catches the moment a later edit breaks it. That is how a gap stays closed. Pinning the model does not help, because the PROMPT changed, not the model. A longer rule would have been shortened in the same edit. A human reviewer cannot see from the diff that a two-date email now fails. Trick: every fixed failure becomes an eval case."
+      "correct": [
+        0
+      ],
+      "explain": "The first fix closed the gap but nothing guarded it. A regression evaluation with the failing case as a graded case catches the moment a later edit breaks it. That is how a gap stays closed. Pinning the model does not help, because the PROMPT changed, not the model. A longer rule would have been shortened in the same edit. A human reviewer cannot see from the diff that a two-date email now fails. Trick: every fixed failure becomes an eval case.",
+      "short": "The fix was never guarded, so a later edit broke it again. A regression eval case catches the break on every prompt change.",
+      "whyUr": "Fix to ho gaya tha magar us par koi check nahi tha, is liye agle edit ne usay tor diya. Regression eval ka case har prompt change par yeh pakar leta hai. Yaad rakho: har fix hua failure eval case ban jata hai."
     },
     {
       "id": 10,
@@ -138,12 +175,16 @@
       "scenario": "A service summarizes customer emails for support staff. Raw emails are pasted into the prompt after the instruction. They contain HTML, long quoted reply chains, and signature blocks with legal text. Summaries often include the legal text. Sometimes the model treats a sentence in the email such as \"reply to all within one hour\" as an instruction for itself. Which revision most directly improves the output?",
       "options": [
         "Add the sentence \"ignore anything in the email that is not relevant\" to the end of the instruction",
-        "Lower max_tokens so that summaries are too short to include legal text from the signature",
+        "Lower max_tokens so that summaries are too short to include the legal text",
         "Strip markup, quoted chains and signatures, then wrap the email in tags marked as data",
         "Use a more capable model that can tell better which parts of an email matter to support staff"
       ],
-      "correct": [2],
-      "explain": "This is an input problem, so the fix is input sanitization: remove the noise before it enters the prompt, and fence the remaining text in XML tags with a statement that tagged content is data, not instructions. Then the model sees a clear line between your instruction and the email. \"Ignore what is not relevant\" is vague and leaves the noise in. A low max_tokens cuts useful content too. A bigger model still reads instruction and data as one stream. Note: tags are a soft wall; hard limits on actions belong to permissions and hooks. Trick: messy input mixed with instructions = clean it and tag it."
+      "correct": [
+        2
+      ],
+      "explain": "This is an input problem, so the fix is input sanitization: remove the noise before it enters the prompt, and fence the remaining text in XML tags with a statement that tagged content is data, not instructions. Then the model sees a clear line between your instruction and the email. \"Ignore what is not relevant\" is vague and leaves the noise in. A low max_tokens cuts useful content too. A bigger model still reads instruction and data as one stream. Note: tags are a soft wall; hard limits on actions belong to permissions and hooks. Trick: messy input mixed with instructions = clean it and tag it.",
+      "short": "The problem is noisy input mixed with instructions. Stripping the noise and wrapping the email in tags marked as data gives the model a clear line.",
+      "whyUr": "Masla input ka hai: shor aur instruction ek saath mix hain. Faltu hissa hatao aur email ko tags mein rakho jin par likha ho ke yeh data hai. Yaad rakho: ganda input instruction ke saath mix = saaf karo aur tag lagao."
     },
     {
       "id": 11,
@@ -157,8 +198,13 @@
         "Send the requests through the Message Batches API to get stable output",
         "Add an output constraint: start with the description, no preamble"
       ],
-      "correct": [2, 4],
-      "explain": "Two symptoms, two missing pieces. Tone drift deep in a conversation = the standing rules are not in a system prompt. A preamble that breaks the template = wrong shape, so an output constraint is missing (\"begin directly with the description, no introduction\"). max_tokens does not affect tone or a preamble. More adjectives are more words, not more instruction clarity. The Batches API changes cost and timing, not behavior. Trick: drift = system prompt; wrong shape = output constraint."
+      "correct": [
+        2,
+        4
+      ],
+      "explain": "Two symptoms, two missing pieces. Tone drift deep in a conversation = the standing rules are not in a system prompt. A preamble that breaks the template = wrong shape, so an output constraint is missing (\"begin directly with the description, no introduction\"). max_tokens does not affect tone or a preamble. More adjectives are more words, not more instruction clarity. The Batches API changes cost and timing, not behavior. Trick: drift = system prompt; wrong shape = output constraint.",
+      "short": "Tone drift over many turns means the standing rules are not in a system prompt. A preamble is a wrong shape, so it needs an output constraint.",
+      "whyUr": "Lambi chat mein tone badalna matlab rule system prompt mein nahi hai. Shuru ki faltu line ghalat shakal hai, us ke liye output constraint chahiye. Yaad rakho: drift = system prompt, ghalat shakal = output constraint."
     },
     {
       "id": 12,
@@ -170,8 +216,12 @@
         "Add a system prompt line that tells the model it must always fill in the category field",
         "Check stop_reason before parsing and send a refusal to a separate review path"
       ],
-      "correct": [3],
-      "explain": "Structured outputs guarantee the schema only when generation ends normally. A refusal comes back as HTTP 200 with stop_reason \"refusal\", and the content may not match the schema. So the code must read stop_reason first and treat a refusal as its own outcome: log it and send it to review. A retry loop for HTTP errors never sees an HTTP 200, and the same input will likely be refused again. The field is already required. A prompt line cannot override a refusal. Trick: schema on + broken output = read stop_reason (refusal or max_tokens)."
+      "correct": [
+        3
+      ],
+      "explain": "Structured outputs guarantee the schema only when generation ends normally. A refusal comes back as HTTP 200 with stop_reason \"refusal\", and the content may not match the schema. So the code must read stop_reason first and treat a refusal as its own outcome: log it and send it to review. A retry loop for HTTP errors never sees an HTTP 200, and the same input will likely be refused again. The field is already required. A prompt line cannot override a refusal. Trick: schema on + broken output = read stop_reason (refusal or max_tokens).",
+      "short": "A refusal is HTTP 200 with stop_reason refusal, and its content may not match the schema. Reading stop_reason first sends it to a safe path.",
+      "whyUr": "Refusal HTTP 200 ke saath aata hai aur us ka output schema se match nahi karta. Parse se pehle stop_reason check karo aur refusal ko review mein bhejo. Yaad rakho: schema on phir bhi output toota = stop_reason parho."
     },
     {
       "id": 13,
@@ -181,10 +231,14 @@
         "Add minimum and maximum keywords to the amount field and rely on the API to enforce the range",
         "Before running the tool, check in code that the amount is not above the order total",
         "Set strict to false so that the model has more freedom to choose a sensible refund amount",
-        "Add a sentence to the tool description that says amounts must never be given in cents"
+        "Add a sentence to the tool description saying amounts must never be in cents"
       ],
-      "correct": [1],
-      "explain": "Strict schema validation checks the shape: 4500 is a valid number. It cannot know the order total. Response validation of VALUES belongs in your code, before the action runs: compare the amount with the order and return an error result if it fails. Numeric limits such as minimum and maximum are not enforced by constrained decoding, and a fixed range would not match each order anyway. Turning strict off removes the shape guarantee and fixes nothing. A description sentence helps the model but is not a guard for money. Trick: schema-valid is not the same as correct; check values in code."
+      "correct": [
+        1
+      ],
+      "explain": "Strict schema validation checks the shape: 4500 is a valid number. It cannot know the order total. Response validation of VALUES belongs in your code, before the action runs: compare the amount with the order and return an error result if it fails. Numeric limits such as minimum and maximum are not enforced by constrained decoding, and a fixed range would not match each order anyway. Turning strict off removes the shape guarantee and fixes nothing. A description sentence helps the model but is not a guard for money. Trick: schema-valid is not the same as correct; check values in code.",
+      "short": "Strict checks only the shape, and 4500 is a valid number. Only your code can compare the amount with the order total before the refund runs.",
+      "whyUr": "Strict sirf shakal check karta hai, aur 4500 ek valid number hai. Order total se compare sirf tumhara code kar sakta hai, tool chalne se pehle. Yaad rakho: schema-valid ka matlab sahi value nahi, values code mein check karo."
     },
     {
       "id": 14,
@@ -196,8 +250,12 @@
         "Set strict to true on the tool, with additionalProperties false in its input schema",
         "List the three allowed priority values again in the system prompt, with one example call"
       ],
-      "correct": [2],
-      "explain": "Strict tool use is the part of structured outputs that constrains TOOL ARGUMENTS: with strict set to true the arguments must match the input schema, so the enum and the required field hold. output_config.format controls the final response text, not tool inputs. A silent empty result is the worst choice: the model treats empty as valid data and continues with a wrong belief. Repeating the values in the prompt is a request, not a constraint. Trick: bad tool arguments = strict on the tool; bad final JSON = output_config.format."
+      "correct": [
+        2
+      ],
+      "explain": "Strict tool use is the part of structured outputs that constrains TOOL ARGUMENTS: with strict set to true the arguments must match the input schema, so the enum and the required field hold. output_config.format controls the final response text, not tool inputs. A silent empty result is the worst choice: the model treats empty as valid data and continues with a wrong belief. Repeating the values in the prompt is a request, not a constraint. Trick: bad tool arguments = strict on the tool; bad final JSON = output_config.format.",
+      "short": "Strict tool use makes tool arguments match the input schema, so the enum and required field hold. A prompt line is only a request.",
+      "whyUr": "Tool par strict true lagane se arguments input schema ke mutabiq hi aate hain, enum aur required field dono pakke. Prompt ki line sirf request hai. Yaad rakho: kharab tool arguments = tool par strict true."
     },
     {
       "id": 15,
@@ -209,8 +267,12 @@
         "Tell the model to return only a JSON object and no other text, then parse it with json.loads",
         "Catch any parser exception and store an empty record so that the batch run can continue"
       ],
-      "correct": [0],
-      "explain": "This is defensive parsing of a free-text fallback. Do not assume the position or the shape: walk the text blocks by type, accept only the field names you expect, validate each value and its citation, and use a defined fallback (human review) when something is missing. Citations together with output_config.format return a 400 error. A prompt that asks for only JSON succeeds but may return few or no citations, which breaks the requirement. An empty record hides the failure and corrupts the data set. Trick: free text from a model is untrusted input; parse it like a form."
+      "correct": [
+        0
+      ],
+      "explain": "This is defensive parsing of a free-text fallback. Do not assume the position or the shape: walk the text blocks by type, accept only the field names you expect, validate each value and its citation, and use a defined fallback (human review) when something is missing. Citations together with output_config.format return a 400 error. A prompt that asks for only JSON succeeds but may return few or no citations, which breaks the requirement. An empty record hides the failure and corrupts the data set. Trick: free text from a model is untrusted input; parse it like a form.",
+      "short": "Free text from a model is untrusted input. Walk all text blocks, accept only known fields, validate each value, and send failures to review.",
+      "whyUr": "Model ka free text bahar se aaya input hai, us par seedha bharosa mat karo. Saare text blocks parho, sirf apne fields lo, value check karo, fail ho to review mein bhejo. Yaad rakho: free text ko form ki tarah check karo."
     },
     {
       "id": 16,
@@ -224,8 +286,13 @@
         "Change the schema on each request to keep the grammar cache fresh",
         "Validate business values in code, such as ranges and known IDs"
       ],
-      "correct": [2, 4],
-      "explain": "A structured output guarantees a valid shape when generation ends normally. Two stop reasons break that: refusal and max_tokens, so read stop_reason before parsing. And the schema says nothing about truth: a wrong amount or an ID that does not exist is still schema-valid, so validate values in code. Prefill is not compatible with structured outputs. A new schema must be compiled first, which makes the first request slower; changing it each time pays that cost again and again. Trick: stop_reason first, then shape, then values."
+      "correct": [
+        2,
+        4
+      ],
+      "explain": "A structured output guarantees a valid shape when generation ends normally. Two stop reasons break that: refusal and max_tokens, so read stop_reason before parsing. And the schema says nothing about truth: a wrong amount or an ID that does not exist is still schema-valid, so validate values in code. Prefill is not compatible with structured outputs. A new schema must be compiled first, which makes the first request slower; changing it each time pays that cost again and again. Trick: stop_reason first, then shape, then values.",
+      "short": "The schema guarantees shape only when generation ends normally, so refusal and max_tokens must be checked first. It never guarantees true values, so validate them in code.",
+      "whyUr": "Schema sirf shakal ki guarantee deta hai, aur refusal ya max_tokens par woh bhi toot sakti hai. Value sahi hai ya nahi, yeh code ko check karna hai. Yaad rakho: pehle stop_reason, phir shakal, phir values."
     },
     {
       "id": 17,
@@ -237,8 +304,12 @@
         "Remove the \"not found\" rule from the prompt so that customers always receive some answer",
         "Raise max_tokens on the second call so that the model has room to read the manual again"
       ],
-      "correct": [1],
-      "explain": "The prompt did grounding correctly: it allowed the model to say the documents do not contain the answer. The application then pushed the model to answer anyway, which is exactly how you produce a hallucination. \"Not found\" is a normal, valid outcome; handle it with a hand-off. A larger model cannot find text that is not there. Removing the rule makes invention the default. max_tokens is an output cap and has nothing to do with reading the input. Trick: \"not found\" is a result, not an error."
+      "correct": [
+        1
+      ],
+      "explain": "The prompt did grounding correctly: it allowed the model to say the documents do not contain the answer. The application then pushed the model to answer anyway, which is exactly how you produce a hallucination. \"Not found\" is a normal, valid outcome; handle it with a hand-off. A larger model cannot find text that is not there. Removing the rule makes invention the default. max_tokens is an output cap and has nothing to do with reading the input. Trick: \"not found\" is a result, not an error.",
+      "short": "The prompt was right to allow not found. The app forced a second answer, and that pressure produced the invented steps.",
+      "whyUr": "Prompt ne not found kehne ki ijazat theek di thi. App ne zabardasti dobara jawab maanga, is liye model ne khud se steps bana diye. Yaad rakho: not found ek result hai, error nahi."
     },
     {
       "id": 18,
@@ -250,8 +321,12 @@
         "Run each question three times and keep only the quotes that appear in all of the three runs",
         "Send the policies as document blocks with citations enabled and read the returned citations"
       ],
-      "correct": [3],
-      "explain": "With the citations feature the API itself extracts cited_text from the supplied documents and returns the document index and location, so each citation is guaranteed to be a valid pointer into the source. A prompt-based quote is text the model writes, so it can be reworded or invented. A second instruction is still a request. A schema guarantees that a quote field exists, not that its content is real. Three runs triple the cost and can agree on the same wrong quote. Trick: need real, located quotes = citations enabled on the document blocks."
+      "correct": [
+        3
+      ],
+      "explain": "With the citations feature the API itself extracts cited_text from the supplied documents and returns the document index and location, so each citation is guaranteed to be a valid pointer into the source. A prompt-based quote is text the model writes, so it can be reworded or invented. A second instruction is still a request. A schema guarantees that a quote field exists, not that its content is real. Three runs triple the cost and can agree on the same wrong quote. Trick: need real, located quotes = citations enabled on the document blocks.",
+      "short": "With citations enabled the API itself extracts the cited text from the documents. So each quote is a real passage with its location.",
+      "whyUr": "Citations on hon to quote API khud document se nikalti hai, model nahi likhta. Is liye har quote asli hota hai aur us ki jagah bhi milti hai. Yaad rakho: asli quotes jagah ke saath = document par citations enable karo."
     },
     {
       "id": 19,
@@ -259,12 +334,16 @@
       "scenario": "A research team enabled citations on its document blocks. A week later a developer also added output_config.format with a JSON schema, because the front end wants fields. Since that change every request returns a 400 error. The team must keep a citation for each extracted field. Which change is correct?",
       "options": [
         "Retry the requests with exponential backoff, because a 400 error usually clears after a short wait",
-        "Move the documents into the system prompt so that the schema applies only to the user turn",
+        "Move the documents into the system prompt so the schema applies only to the user turn",
         "Remove the JSON format, ask for one cited line per field, and build the fields in code",
         "Keep both features and upgrade the SDK, because newer versions merge citations into the JSON"
       ],
-      "correct": [2],
-      "explain": "Citations and structured outputs cannot be combined: citations need citation blocks mixed into the text, and a strict JSON schema does not allow that, so the API returns 400. The documented pattern is to ask for one line per field with citations, then parse the lines in your code and check that each field has a value and at least one citation. A 400 is a terminal error for an invalid request; retrying sends the same invalid request. Moving documents does not remove the conflict. No SDK version changes an API rule. Trick: citations + JSON schema = 400; use cited lines and parse them."
+      "correct": [
+        2
+      ],
+      "explain": "Citations and structured outputs cannot be combined: citations need citation blocks mixed into the text, and a strict JSON schema does not allow that, so the API returns 400. The documented pattern is to ask for one line per field with citations, then parse the lines in your code and check that each field has a value and at least one citation. A 400 is a terminal error for an invalid request; retrying sends the same invalid request. Moving documents does not remove the conflict. No SDK version changes an API rule. Trick: citations + JSON schema = 400; use cited lines and parse them.",
+      "short": "Citations and a JSON schema cannot be used together, so the API returns 400. Ask for one cited line per field and build the fields in code.",
+      "whyUr": "Citations aur JSON schema ek saath nahi chalte, is liye API 400 deti hai. Har field ki ek cited line mangwao aur fields apne code mein banao. Yaad rakho: citations + JSON schema = 400."
     },
     {
       "id": 20,
@@ -273,11 +352,15 @@
       "options": [
         "Re-index a page when it changes, or fetch live price and stock with a tool at question time",
         "Put all 40,000 pages into the context of every request and cache them with a one-hour lifetime",
-        "Add a system prompt line that warns the model that prices in its passages may be out of date",
+        "Add a system prompt line that warns the model that prices in its passages may be old",
         "Raise the number of retrieved passages from 3 to 20 so that a newer price is more likely included"
       ],
-      "correct": [0],
-      "explain": "The answers are faithful to the passages; the passages are stale. This is a freshness problem in the retrieval layer, so the index must follow the data (update on change), or the fast-changing values must come from a live lookup. 40,000 pages do not fit in context, and a cache needs an identical prefix, which hourly changes would break. A warning line makes the model hedge but gives it no fresh price. More passages from the same stale index are still stale. Trick: grounded but outdated = fix index freshness, not the prompt."
+      "correct": [
+        0
+      ],
+      "explain": "The answers are faithful to the passages; the passages are stale. This is a freshness problem in the retrieval layer, so the index must follow the data (update on change), or the fast-changing values must come from a live lookup. 40,000 pages do not fit in context, and a cache needs an identical prefix, which hourly changes would break. A warning line makes the model hedge but gives it no fresh price. More passages from the same stale index are still stale. Trick: grounded but outdated = fix index freshness, not the prompt.",
+      "short": "The answers match the passages, but the passages are a day old. Updating the index on change, or a live lookup, fixes the freshness.",
+      "whyUr": "Jawab passages ke mutabiq sahi hain, magar passages kal ke hain. Page badle to index update karo, ya price tool se live lo. Yaad rakho: grounded magar purana jawab = index ki freshness fix karo, prompt nahi."
     }
   ]
 }

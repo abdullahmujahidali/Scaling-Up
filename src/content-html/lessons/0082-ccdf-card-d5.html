@@ -1,0 +1,40 @@
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Claude CCDV-F · Card 7 of 8 · Domain 5 (12%)</p>
+    <h1>Model Selection and Optimization</h1>
+    <div class="meta"><span>2 minute read</span><span>Days 13 and 14</span></div>
+  </header>
+
+  <div class="key">
+    <span class="callout-label" data-ur="Ek rule">The one rule</span>
+    <span data-ur="&lt;strong&gt;Pehle sab se bara kharcha dhoondo, phir us ka ilaaj. Cache prefix match hai.&lt;/strong&gt;"><strong>Find the biggest cost first, then its lever. Caching is a prefix match.</strong></span>
+  </div>
+
+  <p data-ur="Printer form ke pehle pages tayyar rakhta hai aur har baar sirf aakhri page naya print karta hai. Pehle page par ek harf badlo to sab kuch dobara print karna parta hai.">A printer keeps the first pages of a form ready so it only prints the last page fresh each time. Change one letter on page one and it must print everything again.</p>
+
+  <div class="numbers">
+    <span class="callout-label" data-ur="Yaad rakho">Remember three things</span>
+    <ul>
+      <li data-ur="Cache hit nahi hota → &lt;strong&gt;breakpoint se pehle kuch badal raha hai&lt;/strong&gt; (timestamp, ID, user ka sawal).">Cache never hits → <strong>something changes before the breakpoint</strong> (a timestamp, an ID, the user's question).</li>
+      <li data-ur="Koi intezaar nahi kar raha → &lt;strong&gt;batch&lt;/strong&gt;. Koi intezaar kar raha hai → normal call, shayad streaming.">Nobody is waiting → <strong>batch</strong>. Someone is waiting → normal call, maybe streaming.</li>
+      <li data-ur="Model tier sirf tab badlo jab &lt;strong&gt;eval&lt;/strong&gt; kahe. Beech se shuru karo (Sonnet).">Change model tier only when an <strong>eval</strong> says so. Start in the middle (Sonnet).</li>
+    </ul>
+  </div>
+
+  <div class="warn">
+    <span class="callout-label" data-ur="Exam ka trap">The exam trap</span>
+    <span data-ur="“Without changing behaviour” ka matlab chhota model ya chhota prompt nahi chalega. Caching ya batch socho.">“Without changing behaviour” rules out a smaller model and a shorter prompt. Think caching or batch.</span>
+  </div>
+
+  <div class="win">
+    <span class="callout-label" data-ur="Ab yeh karo">Now do this</span>
+    <span data-ur="&lt;a href=&amp;quot;../exams/ccdf-day-13.html&amp;quot;&gt;&lt;strong&gt;Day 13 drill&lt;/strong&gt;&lt;/a&gt; — 10 sawal, Learn mode. Kal: &lt;a href=&amp;quot;../exams/ccdf-day-14.html&amp;quot;&gt;&lt;strong&gt;Day 14 drill&lt;/strong&gt;&lt;/a&gt;."><a href="../exams/ccdf-day-13.html"><strong>Day 13 drill</strong></a> — 10 questions, Learn mode. Tomorrow: <a href="../exams/ccdf-day-14.html"><strong>Day 14 drill</strong></a>.</span>
+  </div>
+
+  <footer class="lesson-foot">
+    <p><a href="0081-ccdf-card-d6.html">← Previous card</a> · <a href="../ccdf-index.html">Day plan</a> · <a href="0083-ccdf-card-d4.html">Next card →</a></p>
+    <p data-ur="Zyada tafseel chahiye? <a href=&quot;0071-ccdf-d5-model-selection-and-optimization.html&quot;>Poora lesson</a> (lamba hai — sirf tab kholo jab koi cheez samajh na aaye).">Want more detail? <a href="0071-ccdf-d5-model-selection-and-optimization.html">The full lesson</a> (long — open it only when something is unclear).</p>
+  </footer>
+
+</div>

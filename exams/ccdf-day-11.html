@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Day 11 · Prompt and Context Engineering (part 1)</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>Day 11 · Prompt and Context Engineering (part 1)</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 10-question daily drill · Domain 6 · use Learn mode · about 10 minutes</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>10</b><span>questions</span></div>
+        <div class="exam-fact"><b>15</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~7</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-index.html">Back to the day plan</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">15:00</span></div>
+      <div class="meta">Day 11 · Prompt and Context Engineering (part 1)</div>
+      <div class="meta" id="answered-count">0 / 10 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit drill</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-day-11","title":"Day 11 · Prompt and Context Engineering (part 1)","minutes":15,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-index.html","backLabel":"Back to the day plan"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 6,
+  "scenario": "A market-research agent fetches web pages with a tool. Each page result is about 6,000 tokens. The agent writes short notes after each page and never needs the raw page again. After about 12 fetches it stops following the report format that the system prompt defines. Early in a run the format is always correct. Which change most directly fixes the cause?",
+  "options": [
+   "Switch the agent to a larger model tier that follows system prompt rules better",
+   "Clear older page results once their notes exist, and keep only the most recent few",
+   "Move the report format rule out of the system prompt and into the fetch tool description",
+   "Raise max_tokens so the model has enough room to follow the format rule on the late turns"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "Twelve big page results crowd the window, so the system prompt loses weight. The raw pages are not needed after the notes, so removing them fixes the cause. Trick: fine early, wrong after N turns = check context fill first.",
+  "whyUr": "Purane page results context bhar dete hain, is liye system prompt ka rule kamzor ho jata hai. Notes ban gaye to raw page ki zaroorat nahi, usay hata do. Yaad rakho: shuru mein theek, N turns ke baad ghalat = context bhar gaya, tool results prune karo."
+ },
+ {
+  "id": 2,
+  "domain": 6,
+  "scenario": "An agent uses extended thinking and calls tools in a loop. To save context, a developer added code that removes every thinking block from the history before each new request. Now the API rejects the request that follows a tool call. The window was at 60% when the developer made the change. Which correction is BEST?",
+  "options": [
+   "Replace each thinking block with a one-line summary of the reasoning to save space",
+   "Turn off tool use on the turns that follow a thinking block so that no check is triggered",
+   "Send thinking blocks back unchanged, and prune used tool results if space is needed",
+   "Keep the code and retry the rejected request with exponential backoff until it is accepted"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Thinking blocks must go back to the API unchanged in a tool loop. If space is needed, prune old tool results instead. Trick: never strip thinking blocks to save space; prune tool outputs instead.",
+  "whyUr": "Tool loop mein thinking blocks waise ke waise wapas bhejne hote hain, warna API request reject kar deti hai. Jagah chahiye to purane tool results hatao. Yaad rakho: thinking blocks ko kabhi mat chhero, tool outputs prune karo."
+ },
+ {
+  "id": 3,
+  "domain": 6,
+  "multi": true,
+  "scenario": "A team writes guidance for developers who use a long-running coding assistant. They want clear criteria for when to start a fresh session instead of compacting the current one. Which situations are good reasons to start a fresh session? (Select TWO)",
+  "options": [
+   "The window is half full and the developer is in the middle of the same task",
+   "One tool call returned an error and the assistant handled it on the next turn",
+   "The next task has nothing to do with the work that fills the current context",
+   "The assistant ran two independent tool calls in parallel inside a single turn",
+   "The same correction was given twice and the assistant still repeats the mistake"
+  ],
+  "correct": [
+   2,
+   4
+  ],
+  "explain": "An unrelated task makes the old history only cost and distraction. After two failed corrections the context is polluted, so a clean start with one better prompt works better. Trick: new task or two failed corrections = fresh session; same task near the limit = compaction.",
+  "whyUr": "Naya kaam bilkul alag ho to purani history sirf cost aur shor hai. Do baar theek karwane ke baad bhi ghalat ho to context kharab ho chuka hai, naye prompt se saaf shuru karo. Yaad rakho: naya kaam ya do fail corrections = fresh session."
+ },
+ {
+  "id": 4,
+  "domain": 6,
+  "scenario": "A tool writes release notes from a list of merged pull requests. The content is accurate. But each run invents a different layout: sometimes bullets, sometimes a table, and the section names change. The prompt is zero-shot and says \"write clear release notes\". The team wants the same layout every time and the notes stay as Markdown text. Which revision is BEST?",
+  "options": [
+   "Add one or two example release notes in tags that show the exact layout that is wanted",
+   "Add the words \"always use a consistent and professional layout\" to the instruction, twice",
+   "Run the request three times and keep the layout that appears in most of the runs",
+   "Move to the most capable model tier, which formats long text with more discipline"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The content is right but the layout is invented, so examples are missing. One or two examples show the exact shape. Trick: right content, invented structure = show an example.",
+  "whyUr": "Content sahi hai magar layout har baar naya ban raha hai, matlab example nahi diya gaya. Ek ya do examples exact shakal dikha dete hain. Yaad rakho: sahi kaam, apni marzi ka structure = example dikhao."
+ },
+ {
+  "id": 5,
+  "domain": 6,
+  "scenario": "A prompt extracts the meeting date from emails. It failed on an email that contains two dates. An engineer added a rule to the prompt, checked that one email by hand, and shipped. Three weeks later another engineer shortened the prompt for cost reasons, and the two-date failure came back in production. Which practice would have kept the gap closed?",
+  "options": [
+   "Write the two-date rule in more detail, with a longer explanation of why it matters",
+   "Require a second engineer to read and approve each prompt change before it is merged",
+   "Pin the model version so that the behavior of the extraction prompt can never change",
+   "Add the two-date email to the regression evaluation that runs on every prompt change"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "The fix was never guarded, so a later edit broke it again. A regression eval case catches the break on every prompt change. Trick: every fixed failure becomes an eval case.",
+  "whyUr": "Fix to ho gaya tha magar us par koi check nahi tha, is liye agle edit ne usay tor diya. Regression eval ka case har prompt change par yeh pakar leta hai. Yaad rakho: har fix hua failure eval case ban jata hai."
+ },
+ {
+  "id": 6,
+  "domain": 6,
+  "multi": true,
+  "scenario": "A product-description assistant works in a long chat with a marketing editor. Two failures appear in the regression evaluation. First, after many turns the tone drifts from formal to casual. Second, some replies start with \"Sure! Here is your description:\" and that line breaks the page template. The prompt has one long user message and no system prompt. Which revisions address the causes? (Select TWO)",
+  "options": [
+   "Put the role and the formal-tone rule in a system prompt",
+   "Send the requests through the Message Batches API to get stable output",
+   "Add ten more adjectives that describe the formal tone to the user message",
+   "Add an output constraint: start with the description, no preamble",
+   "Raise max_tokens so that the assistant can finish long descriptions"
+  ],
+  "correct": [
+   0,
+   3
+  ],
+  "explain": "Tone drift over many turns means the standing rules are not in a system prompt. A preamble is a wrong shape, so it needs an output constraint. Trick: drift = system prompt; wrong shape = output constraint.",
+  "whyUr": "Lambi chat mein tone badalna matlab rule system prompt mein nahi hai. Shuru ki faltu line ghalat shakal hai, us ke liye output constraint chahiye. Yaad rakho: drift = system prompt, ghalat shakal = output constraint."
+ },
+ {
+  "id": 7,
+  "domain": 6,
+  "scenario": "A support agent has a tool issue_refund with strict set to true. The schema says amount is a number and order_id is a string. For an order of 45.00 the agent called the tool with amount 4500, and the refund was paid. The call passed schema validation. Which change BEST protects the downstream system?",
+  "options": [
+   "Add minimum and maximum keywords to the amount field and rely on the API to enforce the range",
+   "Add a sentence to the tool description saying amounts must never be in cents",
+   "Before running the tool, check in code that the amount is not above the order total",
+   "Set strict to false so that the model has more freedom to choose a sensible refund amount"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Strict checks only the shape, and 4500 is a valid number. Only your code can compare the amount with the order total before the refund runs. Trick: schema-valid is not the same as correct; check values in code.",
+  "whyUr": "Strict sirf shakal check karta hai, aur 4500 ek valid number hai. Order total se compare sirf tumhara code kar sakta hai, tool chalne se pehle. Yaad rakho: schema-valid ka matlab sahi value nahi, values code mein check karo."
+ },
+ {
+  "id": 8,
+  "domain": 6,
+  "scenario": "A due-diligence service needs every extracted contract value to carry a citation, so it cannot use JSON outputs. It asks for one line per field in the form \"field: value\". The parser takes content[0].text, splits each line at the colon, and writes the result to a database. It crashes when the first block is not the expected text, and it stores a closing remark of the model as a field. Which change is BEST?",
+  "options": [
+   "Read all text blocks, skip lines that are not known fields, validate each value, else send to review",
+   "Tell the model to return only a JSON object and no other text, then parse it with json.loads",
+   "Catch any parser exception and store an empty record so that the batch run can continue",
+   "Turn on output_config.format as well, so that the lines arrive as one validated JSON object"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Free text from a model is untrusted input. Walk all text blocks, accept only known fields, validate each value, and send failures to review. Trick: free text from a model is untrusted input; parse it like a form.",
+  "whyUr": "Model ka free text bahar se aaya input hai, us par seedha bharosa mat karo. Saare text blocks parho, sirf apne fields lo, value check karo, fail ho to review mein bhejo. Yaad rakho: free text ko form ki tarah check karo."
+ },
+ {
+  "id": 9,
+  "domain": 6,
+  "scenario": "An appliance maker runs a manual-based assistant. The prompt says to answer only from the supplied manual and to reply \"not found\" when the manual does not cover the question. The application code treats \"not found\" as a failure. It calls the model again with \"try harder, the answer must be there\". After that second call, customers receive confident repair steps that are not in the manual. Which change fixes the cause?",
+  "options": [
+   "Remove the \"not found\" rule from the prompt so that customers always receive some answer",
+   "Accept \"not found\" as a valid result and pass the question to a human support agent",
+   "Raise max_tokens on the second call so that the model has room to read the manual again",
+   "Send the second call to a larger model tier, which can search the same manual more carefully"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The prompt was right to allow not found. The app forced a second answer, and that pressure produced the invented steps. Trick: \"not found\" is a result, not an error.",
+  "whyUr": "Prompt ne not found kehne ki ijazat theek di thi. App ne zabardasti dobara jawab maanga, is liye model ne khud se steps bana diye. Yaad rakho: not found ek result hai, error nahi."
+ },
+ {
+  "id": 10,
+  "domain": 6,
+  "scenario": "A research team enabled citations on its document blocks. A week later a developer also added output_config.format with a JSON schema, because the front end wants fields. Since that change every request returns a 400 error. The team must keep a citation for each extracted field. Which change is correct?",
+  "options": [
+   "Move the documents into the system prompt so the schema applies only to the user turn",
+   "Retry the requests with exponential backoff, because a 400 error usually clears after a short wait",
+   "Keep both features and upgrade the SDK, because newer versions merge citations into the JSON",
+   "Remove the JSON format, ask for one cited line per field, and build the fields in code"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Citations and a JSON schema cannot be used together, so the API returns 400. Ask for one cited line per field and build the fields in code. Trick: citations + JSON schema = 400; use cited lines and parse them.",
+  "whyUr": "Citations aur JSON schema ek saath nahi chalte, is liye API 400 deti hai. Har field ki ek cited line mangwao aur fields apne code mein banao. Yaad rakho: citations + JSON schema = 400."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=21"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

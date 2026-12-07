@@ -53,7 +53,7 @@ function page(meta, questions) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${cert.code} ${meta.title}</title>
 <link rel="stylesheet" href="../assets/lesson.css?v=17">
-<link rel="stylesheet" href="../assets/exam-runner.css?v=21">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
 </head>
 <body>
 <div class="exam-shell">
@@ -128,7 +128,7 @@ var EXAM_META = ${JSON.stringify({
 })};
 var QUESTIONS = ${JSON.stringify(questions, null, 1)};
 </script>
-<script src="../assets/exam-engine.js?v=20"></script>
+<script src="../assets/exam-engine.js?v=21"></script>
 <script src="../assets/i18n.js?v=17"></script>
 </body>
 </html>
@@ -295,6 +295,19 @@ function longestRate(qs) {
   return singles.length ? hits / singles.length : 0;
 }
 
+// The mirror-image tell: writers told to avoid "longest is correct" drifted to
+// making the correct answer the SHORTEST (measured 29-88% in the first CCDV-F
+// banks). Hard banks must keep that at 30% or less too.
+function shortestRate(qs) {
+  const singles = qs.filter(q => (q.type || (q.multi ? 'multi' : 'single')) === 'single');
+  const hits = singles.filter(q => {
+    const L = q.options.map(o => o.length);
+    const c = L[q.correct[0]];
+    return L.every((l, i) => i === q.correct[0] || l > c);
+  }).length;
+  return singles.length ? hits / singles.length : 0;
+}
+
 // Track every scenario across every exam so a question can never silently appear
 // in two papers — the learner explicitly asked that all questions be unique.
 const seenScenarios = new Map();
@@ -333,6 +346,12 @@ fs.readdirSync(QDIR).filter(f => f.endsWith('.json')).sort().forEach(f => {
   const longest = longestRate(data.questions);
   if (data.meta.hard && longest > 0.3) {
     errs.push(`correct answer is the longest option in ${Math.round(longest * 100)}% of questions (max 30% for a hard bank)`);
+  }
+  // Only CCDV-F banks are held to the shortest rule: the older AIF/CLF banks
+  // were written before it existed and the learner has finished with them.
+  const shortest = shortestRate(data.questions);
+  if (data.meta.hard && data.meta.cert === 'ccdf' && shortest > 0.3) {
+    errs.push(`correct answer is the shortest option in ${Math.round(shortest * 100)}% of questions (max 30% for a hard bank)`);
   }
   // AIF has five domains, DVA and CLF four — report whichever the bank uses.
   const dist = Object.keys(byDomain).map(Number).sort((a, b) => a - b)

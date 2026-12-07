@@ -23,8 +23,12 @@
         "Retry the failed request with exponential backoff, because a 400 response at this point is usually transient",
         "Switch the call to streaming so that the long prompt is processed in smaller pieces by the API"
       ],
-      "correct": [0],
-      "explain": "The context window is a fixed budget and the API never silently drops old turns. When the input is already larger than the window, the request is rejected before generation starts. Managing history is the application's job: measure with count_tokens and trim or summarise. max_tokens is the output cap, so raising it leaves even less room. A 400 is a terminal error: the same request fails again. Streaming changes how output arrives, not how much input fits. Trick: window full = YOUR app trims; the API does not."
+      "correct": [
+        0
+      ],
+      "explain": "The context window is a fixed budget and the API never silently drops old turns. When the input is already larger than the window, the request is rejected before generation starts. Managing history is the application's job: measure with count_tokens and trim or summarise. max_tokens is the output cap, so raising it leaves even less room. A 400 is a terminal error: the same request fails again. Streaming changes how output arrives, not how much input fits. Trick: window full = YOUR app trims; the API does not.",
+      "short": "The API never drops old turns by itself. The application must count tokens and trim or summarise history before each call.",
+      "whyUr": "API purani turns khud kabhi nahi girata. Window bhar jaye to request reject hoti hai, is liye history kaatna tumhari app ka kaam hai. Yaad rakho: window full = app khud trim kare."
     },
     {
       "id": 2,
@@ -36,8 +40,12 @@
         "Send only the archive sections the report needs, so the input leaves room in the window for the output",
         "Lower max_tokens so that the model plans a shorter report and finishes before the limit is reached"
       ],
-      "correct": [2],
-      "explain": "Input and output share one context window. The input fits, but generation hits the window ceiling, so the model stops and returns what it has with model_context_window_exceeded. The cause is the oversized input, so send less: only the relevant sections. Retrying the same request hits the same ceiling; this is not a capacity problem. A follow-up with the same archive plus the partial report is even larger. The model never sees max_tokens, so lowering it does not make the report shorter; it only cuts earlier. Trick: window exceeded during output = shrink the INPUT."
+      "correct": [
+        2
+      ],
+      "explain": "Input and output share one context window. The input fits, but generation hits the window ceiling, so the model stops and returns what it has with model_context_window_exceeded. The cause is the oversized input, so send less: only the relevant sections. Retrying the same request hits the same ceiling; this is not a capacity problem. A follow-up with the same archive plus the partial report is even larger. The model never sees max_tokens, so lowering it does not make the report shorter; it only cuts earlier. Trick: window exceeded during output = shrink the INPUT.",
+      "short": "Input and output share one context window. The input fills it, so sending less input leaves room for the report.",
+      "whyUr": "Input aur output ek hi window mein aate hain. Input ne 96% jagah le li, to output ke liye jagah nahi bachi. Yaad rakho: output beech mein ruke aur window exceeded aaye = input chhota karo."
     },
     {
       "id": 3,
@@ -49,8 +57,12 @@
         "Remove the sampling parameters and steer consistency with the prompt, examples and a structured output schema",
         "Add budget_tokens to the thinking configuration so that the model has a fixed amount of reasoning per call"
       ],
-      "correct": [2],
-      "explain": "The newest models do not accept non-default sampling parameters; sending temperature, top_p or top_k returns a 400. The fix is to remove them and get consistency from the prompt, a few examples and structured outputs. A 400 is terminal, so retrying sends the same bad request five times. Temperature 0 is still a non-default sampling value, so it is still rejected. budget_tokens is deprecated and also returns a 400 on the newest models. Trick: new model + temperature = 400; steer with the prompt, not the dial."
+      "correct": [
+        2
+      ],
+      "explain": "The newest models do not accept non-default sampling parameters; sending temperature, top_p or top_k returns a 400. The fix is to remove them and get consistency from the prompt, a few examples and structured outputs. A 400 is terminal, so retrying sends the same bad request five times. Temperature 0 is still a non-default sampling value, so it is still rejected. budget_tokens is deprecated and also returns a 400 on the newest models. Trick: new model + temperature = 400; steer with the prompt, not the dial.",
+      "short": "The newest models reject non-default sampling parameters with a 400. Consistency must come from the prompt, examples and a schema.",
+      "whyUr": "Naye models temperature aur top_p nahi lete, request 400 deti hai. Ek jaisa output prompt, examples aur schema se milta hai. Yaad rakho: naya model + temperature = 400."
     },
     {
       "id": 4,
@@ -62,8 +74,12 @@
         "Put a cache breakpoint on the system prompt so that the instructions are read at the cached rate",
         "Tell the model in the prompt to use shorter field names so that the JSON answer has fewer tokens"
       ],
-      "correct": [1],
-      "explain": "The answer is 150 tokens but 2,300 output tokens are billed. The difference is thinking, which is billed as output. Field extraction is a mechanical task, so lower the effort and check accuracy on the eval. max_tokens counts thinking plus text and the model does not see it, so a cap of 200 cuts the response off before the JSON is complete. Caching helps input, and input is only 900 tokens here. Shorter field names save a few of the 150 visible tokens, not the 2,150 thinking tokens. Trick: big output, small answer = thinking; turn the effort knob."
+      "correct": [
+        1
+      ],
+      "explain": "The answer is 150 tokens but 2,300 output tokens are billed. The difference is thinking, which is billed as output. Field extraction is a mechanical task, so lower the effort and check accuracy on the eval. max_tokens counts thinking plus text and the model does not see it, so a cap of 200 cuts the response off before the JSON is complete. Caching helps input, and input is only 900 tokens here. Shorter field names save a few of the 150 visible tokens, not the 2,150 thinking tokens. Trick: big output, small answer = thinking; turn the effort knob.",
+      "short": "The extra output tokens are thinking, and thinking is billed as output. Lower effort means less thinking on a simple extraction task.",
+      "whyUr": "Jawab 150 tokens ka hai lekin bill 2,300 ka, baaqi sab thinking hai. Thinking output ki tarah bill hoti hai, aur effort kam karne se woh kam hoti hai. Yaad rakho: output bara, jawab chhota = effort kam karo."
     },
     {
       "id": 5,
@@ -77,8 +93,13 @@
         "Prompt caching would return the stored first answer for the second identical request",
         "Raising the effort level to max removes the variation between two identical requests"
       ],
-      "correct": [0, 1],
-      "explain": "The model samples each next token from a probability distribution, so non-determinism is normal and not a bug. Tests must check properties (it parses, fields exist, values in range) and quality is judged by an eval, not by exact text. Pinning the model ID stops the model from changing under you, but it does not remove sampling. Prompt caching stores the processed prompt prefix, never the answer; the model still generates a fresh response. Effort changes how much the model works, not whether it samples. Trick: caching saves the prefix, not the reply."
+      "correct": [
+        0,
+        1
+      ],
+      "explain": "The model samples each next token from a probability distribution, so non-determinism is normal and not a bug. Tests must check properties (it parses, fields exist, values in range) and quality is judged by an eval, not by exact text. Pinning the model ID stops the model from changing under you, but it does not remove sampling. Prompt caching stores the processed prompt prefix, never the answer; the model still generates a fresh response. Effort changes how much the model works, not whether it samples. Trick: caching saves the prefix, not the reply.",
+      "short": "The model samples each token, so identical inputs can give different text. Tests check properties, and an eval scores meaning.",
+      "whyUr": "Model har token sampling se chunta hai, is liye wohi prompt do baar alag text de sakta hai. Yeh bug nahi hai. Test mein property check karo aur matlab ke liye eval chalao. Yaad rakho: cache prefix bachata hai, jawab nahi."
     },
     {
       "id": 6,
@@ -88,10 +109,14 @@
         "Double budget_tokens to 16,000, because the new model needs a larger minimum thinking budget to accept the request",
         "Disable thinking entirely and add the sentence 'think step by step before you answer' to the system prompt",
         "Keep budget_tokens and raise max_tokens above it, because the budget must always be smaller than the output cap",
-        "Use adaptive thinking and set an effort level, so the model decides when and how much to think"
+        "Use adaptive thinking and set an effort level, so the model itself decides when and how much to think on each step"
       ],
-      "correct": [3],
-      "explain": "On current models thinking is adaptive: the model decides when and how much to think, and you tune the depth with an effort level. The fixed budget_tokens setting is deprecated and returns a 400 on the newest models, whatever its value and whatever max_tokens is. Disabling thinking removes the depth the team wants for hard steps, and on some current models disabling it is itself rejected. Trick: new models = adaptive thinking + effort; budget_tokens is the old way."
+      "correct": [
+        3
+      ],
+      "explain": "On current models thinking is adaptive: the model decides when and how much to think, and you tune the depth with an effort level. The fixed budget_tokens setting is deprecated and returns a 400 on the newest models, whatever its value and whatever max_tokens is. Disabling thinking removes the depth the team wants for hard steps, and on some current models disabling it is itself rejected. Trick: new models = adaptive thinking + effort; budget_tokens is the old way.",
+      "short": "On current models thinking is adaptive and depth is set with an effort level. The old budget_tokens setting is rejected with a 400.",
+      "whyUr": "Naye models par thinking adaptive hai, model khud faisla karta hai kab aur kitna sochna hai. Gehrai effort se set hoti hai, budget_tokens ab 400 deta hai. Yaad rakho: naya model = adaptive thinking + effort."
     },
     {
       "id": 7,
@@ -103,8 +128,12 @@
         "Use a popular open-source tokenizer library from another model vendor, which is more exact than a ratio",
         "Send each request once with max_tokens set to 1 and read input_tokens from the usage block"
       ],
-      "correct": [0],
-      "explain": "Token counts are model-specific: the tokenizer differs between generations and non-English text and tables break any rule of thumb. The count_tokens endpoint takes the same body as a real request, uses the target model's tokenizer and runs no inference, so it is the right gate. A fixed margin is still a guess and is wrong in both directions. Another vendor's tokenizer undercounts Claude tokens. A real call with max_tokens 1 works only for requests that fit, bills the full input, and cannot block an oversize request in advance. Trick: need a number of tokens = count_tokens with the SAME model."
+      "correct": [
+        0
+      ],
+      "explain": "Token counts are model-specific: the tokenizer differs between generations and non-English text and tables break any rule of thumb. The count_tokens endpoint takes the same body as a real request, uses the target model's tokenizer and runs no inference, so it is the right gate. A fixed margin is still a guess and is wrong in both directions. Another vendor's tokenizer undercounts Claude tokens. A real call with max_tokens 1 works only for requests that fit, bills the full input, and cannot block an oversize request in advance. Trick: need a number of tokens = count_tokens with the SAME model.",
+      "short": "Token counts depend on the model's tokenizer. count_tokens uses the target model and runs no inference, so it gives the real number before sending.",
+      "whyUr": "Token ki ginti model par depend karti hai, andaza ghalat nikalta hai. count_tokens usi model se ginta hai aur inference nahi chalata. Yaad rakho: token ginne hain = count_tokens, wohi model ID."
     },
     {
       "id": 8,
@@ -112,12 +141,16 @@
       "scenario": "A law firm's tool reviews contracts in several dependent steps. It runs on the Sonnet tier. The team's eval of 200 contracts shows that the tool passes easy and medium cases but fails most of the hardest 12 percent, where clauses refer to each other. A missed clause can cost a client a lot of money. Traffic is about 300 contracts a day. Which decision is BEST justified?",
       "options": [
         "Split each contract across five parallel Sonnet subagents and let an orchestrator merge their separate findings",
-        "Move this step up one tier and confirm on the same eval that the hardest cases now pass",
+        "Move this review step up one tier, then confirm on the same eval that the hardest cases now pass",
         "Move down to the Haiku tier and run every contract three times, taking the majority answer",
         "Keep Sonnet and add twenty more few-shot examples of easy contracts to the system prompt"
       ],
-      "correct": [1],
-      "explain": "The rule is: move up a tier only when an eval shows the current tier misses the bar, and a wrong answer is costly. Both are true here, and volume is low, so quality is the binding constraint. Then re-run the same eval to prove the step up worked. Parallel subagents suit independent pieces; cross-referring clauses are tightly coupled, so splitting hides exactly the links that fail, at many times the tokens. A smaller tier voting three times repeats the same weakness. Examples of easy cases do not teach the hard ones and add tokens to every call. Trick: eval fails on the hard tail + mistakes are expensive = step UP, then re-run the eval."
+      "correct": [
+        1
+      ],
+      "explain": "The rule is: move up a tier only when an eval shows the current tier misses the bar, and a wrong answer is costly. Both are true here, and volume is low, so quality is the binding constraint. Then re-run the same eval to prove the step up worked. Parallel subagents suit independent pieces; cross-referring clauses are tightly coupled, so splitting hides exactly the links that fail, at many times the tokens. A smaller tier voting three times repeats the same weakness. Examples of easy cases do not teach the hard ones and add tokens to every call. Trick: eval fails on the hard tail + mistakes are expensive = step UP, then re-run the eval.",
+      "short": "The eval shows the current tier fails the hardest cases, and a mistake is expensive. That is the condition for moving up a tier, then re-running the eval.",
+      "whyUr": "Eval dikhata hai ke Sonnet mushkil cases mein fail hota hai, aur ghalti mehngi hai. Yahi ooper jane ki shart hai, phir wohi eval dobara chalao. Yaad rakho: eval fail + ghalti mehngi = ek tier ooper."
     },
     {
       "id": 9,
@@ -129,8 +162,12 @@
         "Use the smaller tier at low effort and stream the response so speech can start on the first tokens",
         "Keep the most capable tier, and raise max_tokens so the model does not stop to check its limit"
       ],
-      "correct": [2],
-      "explain": "Latency is the binding constraint, and the eval says the smaller tier holds quality. A smaller tier at low effort thinks less and answers sooner, and streaming lets speech begin on the first tokens. Caching speeds up input processing a little, but the four seconds come mostly from a large model thinking at maximum effort. Batch is asynchronous and can take up to 24 hours; it is wrong for anyone who is waiting. The model does not see max_tokens, so raising it changes nothing about speed. Trick: find the binding constraint first; here it is the clock, not the IQ."
+      "correct": [
+        2
+      ],
+      "explain": "Latency is the binding constraint, and the eval says the smaller tier holds quality. A smaller tier at low effort thinks less and answers sooner, and streaming lets speech begin on the first tokens. Caching speeds up input processing a little, but the four seconds come mostly from a large model thinking at maximum effort. Batch is asynchronous and can take up to 24 hours; it is wrong for anyone who is waiting. The model does not see max_tokens, so raising it changes nothing about speed. Trick: find the binding constraint first; here it is the clock, not the IQ.",
+      "short": "Latency is the binding constraint and the eval says the smaller tier is good enough. A small tier at low effort with streaming starts speaking soonest.",
+      "whyUr": "Yahan sab se zaroori cheez time hai, ek second mein bolna shuru karna hai. Chhota tier kam effort par jaldi jawab deta hai aur streaming se pehle tokens foran aate hain. Yaad rakho: pehle binding constraint dhoondo."
     },
     {
       "id": 10,
@@ -142,8 +179,12 @@
         "Run an orchestrator on the capable tier that plans every request and hands the work to smaller workers",
         "Keep everything on the capable tier but lower max_tokens for requests that the form marks as lookups"
       ],
-      "correct": [1],
-      "explain": "This is mixed traffic with a cheap, reliable signal (the form). Routing fits: a default model for the common easy case and an override for the hard class, each confirmed by the eval. Sending analyses to the smaller tier is known to fail, and waiting for complaints makes users the test suite. An orchestrator adds a planning call to every one-step lookup, so 90 percent of traffic gets more expensive. Lowering max_tokens does not lower the per-token price or the thinking; it only risks truncation. Trick: mixed traffic + cheap signal = route; uniform traffic = pin one model."
+      "correct": [
+        1
+      ],
+      "explain": "This is mixed traffic with a cheap, reliable signal (the form). Routing fits: a default model for the common easy case and an override for the hard class, each confirmed by the eval. Sending analyses to the smaller tier is known to fail, and waiting for complaints makes users the test suite. An orchestrator adds a planning call to every one-step lookup, so 90 percent of traffic gets more expensive. Lowering max_tokens does not lower the per-token price or the thinking; it only risks truncation. Trick: mixed traffic + cheap signal = route; uniform traffic = pin one model.",
+      "short": "Traffic is mixed and the form gives a cheap, reliable signal. A small default model with an override for analyses pays the high price only where it is needed.",
+      "whyUr": "Traffic mila jula hai aur form pehle hi bata deta hai ke request kaunsi hai. Asaan lookups chhote model par, mushkil analysis bare model par. Yaad rakho: mixed traffic + sasta signal = routing."
     },
     {
       "id": 11,
@@ -157,8 +198,13 @@
         "Add unit tests that compare each summary with the exact text produced by the old model",
         "Set the highest effort level on the new model for the first month to be on the safe side"
       ],
-      "correct": [0, 1],
-      "explain": "Release planning has two halves. Pinning the full model ID makes a model change a deliberate choice, and keeping the prior version gives a rollback. Regression evaluations on a fixed set of cases, compared with the pinned baseline, show behaviour changes before customers do. An alias is a moving target: it is exactly how last quarter's surprise happened. Exact-text tests fail on every run because of non-determinism, old model or new. Maximum effort raises cost and latency and does not tell you whether behaviour changed. Trick: pin + regression eval + rollback = a release plan; an alias = a surprise."
+      "correct": [
+        0,
+        1
+      ],
+      "explain": "Release planning has two halves. Pinning the full model ID makes a model change a deliberate choice, and keeping the prior version gives a rollback. Regression evaluations on a fixed set of cases, compared with the pinned baseline, show behaviour changes before customers do. An alias is a moving target: it is exactly how last quarter's surprise happened. Exact-text tests fail on every run because of non-determinism, old model or new. Maximum effort raises cost and latency and does not tell you whether behaviour changed. Trick: pin + regression eval + rollback = a release plan; an alias = a surprise.",
+      "short": "Pinning the model ID makes a model change your own decision and keeps a rollback. Regression evaluations show behaviour changes before customers see them.",
+      "whyUr": "Model ID pin karne se model tumhari marzi ke baghair nahi badalta, aur purana version wapas jane ke liye rehta hai. Regression evaluations farq customers se pehle dikha dete hain. Yaad rakho: pin + regression eval + rollback."
     },
     {
       "id": 12,
@@ -166,12 +212,16 @@
       "scenario": "A media company moved its tagging service to a newer model generation in the same tier. The quality eval passed, so the change was promoted. A month later the bill for this service is clearly higher, with the same traffic and the same prompts. Per-call logs show input_tokens is higher for the same article text, and output_tokens rose because the new model's default effort level is different. Which step was missing from the release plan?",
       "options": [
         "A retry policy with backoff, so that the new model's failed calls were not billed twice during the first week",
-        "A cost baseline on the new model: re-count tokens with its tokenizer and re-check the effort level on the eval",
+        "A cost baseline on the new model: re-count tokens with its tokenizer and re-check effort on the eval",
         "A longer cache lifetime, so that entries written by the old model stayed readable by the new one",
         "A larger max_tokens value, so that the new model could finish each answer in a single response"
       ],
-      "correct": [1],
-      "explain": "A new generation can change cost as well as quality. Its tokenizer may split the same text into more tokens, and its default effort level may differ, so both input and output usage move. A release plan must compare cost per task as well as the quality score: count tokens with the new model ID and sweep effort on the eval from the new default. Nothing in the logs shows failed calls, so retries are not the cause. Caches are tied to the model; no lifetime makes an old model's entries readable by a new one. max_tokens does not change what is billed for a complete answer. Trick: new model = re-measure quality AND tokens."
+      "correct": [
+        1
+      ],
+      "explain": "A new generation can change cost as well as quality. Its tokenizer may split the same text into more tokens, and its default effort level may differ, so both input and output usage move. A release plan must compare cost per task as well as the quality score: count tokens with the new model ID and sweep effort on the eval from the new default. Nothing in the logs shows failed calls, so retries are not the cause. Caches are tied to the model; no lifetime makes an old model's entries readable by a new one. max_tokens does not change what is billed for a complete answer. Trick: new model = re-measure quality AND tokens.",
+      "short": "A new model generation can count tokens differently and use a different default effort. The release plan must re-measure cost as well as quality.",
+      "whyUr": "Naya model wohi text ko zyada tokens mein gin sakta hai aur uska default effort alag ho sakta hai. Is liye release se pehle quality ke saath cost bhi dobara naapo. Yaad rakho: naya model = quality aur tokens dono check karo."
     },
     {
       "id": 13,
@@ -183,8 +233,12 @@
         "Model A is about one third cheaper, because failed attempts are billed at a reduced rate",
         "Model B is about one third cheaper, because one attempt at 2 units beats three attempts at 1 unit"
       ],
-      "correct": [3],
-      "explain": "Measure cost per completed task, not per token. Call one Model A attempt 1 unit. Model A needs three attempts: 3 units per solved task. Model B costs 2 units per attempt and needs one: 2 units. So B is one third cheaper (2 against 3), and it is also faster. Failed attempts are billed in full; there is no reduced rate for failure. A lower sticker price says nothing until you count retries. Trick: price x attempts, not price alone."
+      "correct": [
+        3
+      ],
+      "explain": "Measure cost per completed task, not per token. Call one Model A attempt 1 unit. Model A needs three attempts: 3 units per solved task. Model B costs 2 units per attempt and needs one: 2 units. So B is one third cheaper (2 against 3), and it is also faster. Failed attempts are billed in full; there is no reduced rate for failure. A lower sticker price says nothing until you count retries. Trick: price x attempts, not price alone.",
+      "short": "Cost is measured per completed task. One attempt at double price costs 2 units, while three attempts at normal price cost 3.",
+      "whyUr": "Cost poore kaam ki dekho, ek token ki nahi. Model B ek baar mein 2 units leta hai, Model A teen baar mein 3 units. Yaad rakho: price x attempts."
     },
     {
       "id": 14,
@@ -196,8 +250,12 @@
         "Rewrite the system prompt to half its length, so that fewer tokens are sent on each of the 40 turns",
         "Move the chat to a smaller model tier, so the 57,000 uncached tokens are billed at a lower rate"
       ],
-      "correct": [1],
-      "explain": "The usage block tells the story: only the 3,000-token system prompt is read from cache, and 57,000 tokens of earlier conversation are billed at full price on every turn. A rolling breakpoint on the newest turn (or automatic caching, which moves it for you) makes each request read all earlier turns from cache and write only the new piece. The system prefix already hits and turns are under a minute apart, so a longer lifetime changes nothing. Halving the system prompt saves 1,500 of 60,000 tokens. A smaller tier changes behaviour. Trick: long chat + big input_tokens every turn = the breakpoint is not rolling."
+      "correct": [
+        1
+      ],
+      "explain": "The usage block tells the story: only the 3,000-token system prompt is read from cache, and 57,000 tokens of earlier conversation are billed at full price on every turn. A rolling breakpoint on the newest turn (or automatic caching, which moves it for you) makes each request read all earlier turns from cache and write only the new piece. The system prefix already hits and turns are under a minute apart, so a longer lifetime changes nothing. Halving the system prompt saves 1,500 of 60,000 tokens. A smaller tier changes behaviour. Trick: long chat + big input_tokens every turn = the breakpoint is not rolling.",
+      "short": "Only the system prompt is cached, so the whole history is billed at full price every turn. A rolling breakpoint lets each turn read the earlier conversation from cache.",
+      "whyUr": "Sirf system prompt cache se aa raha hai, baaqi 57,000 tokens har turn poore rate par ja rahe hain. Rolling breakpoint se pichhli baat cheet cache se parhi jati hai. Yaad rakho: lambi chat + bara input_tokens = rolling breakpoint."
     },
     {
       "id": 15,
@@ -209,8 +267,12 @@
         "A changing value early in the system prompt makes the prefix different on every request",
         "The breakpoint is on the wrong block and must be moved to the user message to take effect"
       ],
-      "correct": [1],
-      "explain": "Read both numbers. A write of 0 AND a read of 0 means nothing was cached at all. Each model has a minimum cacheable prefix length (from 512 up to 4,096 tokens depending on the model); a shorter prefix is skipped with no error. An expired lifetime or a changing prefix would both show a WRITE on every request (creation greater than 0) with reads at 0, which is not what the data shows, and the prompt is stated to be identical with requests seconds apart. Moving the breakpoint after the changing user message would make every prefix unique. Trick: creation 0 + read 0 = too short to cache; creation big + read 0 = prefix breaks."
+      "correct": [
+        1
+      ],
+      "explain": "Read both numbers. A write of 0 AND a read of 0 means nothing was cached at all. Each model has a minimum cacheable prefix length (from 512 up to 4,096 tokens depending on the model); a shorter prefix is skipped with no error. An expired lifetime or a changing prefix would both show a WRITE on every request (creation greater than 0) with reads at 0, which is not what the data shows, and the prompt is stated to be identical with requests seconds apart. Moving the breakpoint after the changing user message would make every prefix unique. Trick: creation 0 + read 0 = too short to cache; creation big + read 0 = prefix breaks.",
+      "short": "A write of 0 and a read of 0 means nothing was cached. The 700-token prefix is below the model's minimum cacheable length.",
+      "whyUr": "Write bhi 0 aur read bhi 0, matlab kuch cache hi nahi hua. 700 tokens ka prefix model ke minimum se chhota hai, is liye chup chaap skip ho jata hai. Yaad rakho: dono 0 = prefix bohot chhota."
     },
     {
       "id": 16,
@@ -222,8 +284,12 @@
         "Set the 1-hour lifetime on the breakpoint, because the gaps are longer than the default lifetime",
         "Submit the engineers' questions through the Message Batches API to receive the batch discount"
       ],
-      "correct": [2],
-      "explain": "The prefix is correct and long enough, yet every request writes. The reason is time: the default lifetime is 5 minutes from the last read, and the gaps are 20 to 30 minutes, so the entry has expired each time. The 1-hour lifetime costs a 2x write instead of 1.25x, but now the next questions are reads at about 0.1x. A second breakpoint expires just the same. A breakpoint after the question makes every prefix unique. Batch is asynchronous, and the engineers are waiting for answers. Trick: correct prefix + gaps of 5 to 60 minutes = the 1-hour lifetime."
+      "correct": [
+        2
+      ],
+      "explain": "The prefix is correct and long enough, yet every request writes. The reason is time: the default lifetime is 5 minutes from the last read, and the gaps are 20 to 30 minutes, so the entry has expired each time. The 1-hour lifetime costs a 2x write instead of 1.25x, but now the next questions are reads at about 0.1x. A second breakpoint expires just the same. A breakpoint after the question makes every prefix unique. Batch is asynchronous, and the engineers are waiting for answers. Trick: correct prefix + gaps of 5 to 60 minutes = the 1-hour lifetime.",
+      "short": "The prefix is correct, but the default 5-minute lifetime expires during the 20 to 30 minute gaps. The 1-hour lifetime keeps the entry alive for the next question.",
+      "whyUr": "Prefix theek hai, masla time ka hai. Default cache 5 minute ka hai aur sawalon ke beech 20 se 30 minute ka gap hai. Yaad rakho: prefix sahi + gap 5 se 60 minute = 1-hour lifetime."
     },
     {
       "id": 17,
@@ -233,10 +299,14 @@
         "About 50 percent lower, because half of the requests read from the cache",
         "About 10 percent lower, because only the tenth part of the prefix is cached",
         "About 25 percent higher, because every request pays the cache write premium",
-        "About 88 percent lower, because one write is followed by 49 cheap reads"
+        "About 88 percent lower, because one write is followed by 49 cheaper reads"
       ],
-      "correct": [3],
-      "explain": "Count in units of 'one full prefix at base price'. Without caching: 50 requests x 1 = 50 units. With caching: the first request writes (1.25 units) and the next 49 read (49 x 0.1 = 4.9 units), total 6.15 units. 6.15 / 50 is about 12 percent of the old cost, so about 88 percent lower. Each read refreshes the 5-minute lifetime, so all 49 hit. Only the first request pays the write premium. Fifty percent is the batch discount, not the caching result. Trick: 1.25 once, then 0.1 each time."
+      "correct": [
+        3
+      ],
+      "explain": "Count in units of 'one full prefix at base price'. Without caching: 50 requests x 1 = 50 units. With caching: the first request writes (1.25 units) and the next 49 read (49 x 0.1 = 4.9 units), total 6.15 units. 6.15 / 50 is about 12 percent of the old cost, so about 88 percent lower. Each read refreshes the 5-minute lifetime, so all 49 hit. Only the first request pays the write premium. Fifty percent is the batch discount, not the caching result. Trick: 1.25 once, then 0.1 each time.",
+      "short": "One write at 1.25 plus 49 reads at 0.1 is 6.15 units, against 50 units without caching. That is about 88 percent lower.",
+      "whyUr": "Pehli request write karti hai (1.25), baaqi 49 read karti hain (49 x 0.1 = 4.9). Total 6.15 units, cache ke baghair 50 units. Yaad rakho: ek baar 1.25, phir har baar 0.1."
     },
     {
       "id": 18,
@@ -250,21 +320,30 @@
         "Run the loop with an async client and forty calls in parallel",
         "Move the scoring step to the smallest model tier available"
       ],
-      "correct": [0, 1],
-      "explain": "No user is waiting, so batch processing gives 50 percent off all tokens and removes the rate-limit waiting. The rubric is the same 5,000 tokens in every request, so caching it stacks with the batch discount. Neither changes what the model produces. Streaming changes when tokens arrive, not their price, and nobody watches at night. An async client is still the same 80,000 calls at the standard price. A smaller tier may be cheaper but it changes behaviour, which the question forbids, and it would need an eval. Trick: nobody waiting + shared prefix = batch AND cache."
+      "correct": [
+        0,
+        1
+      ],
+      "explain": "No user is waiting, so batch processing gives 50 percent off all tokens and removes the rate-limit waiting. The rubric is the same 5,000 tokens in every request, so caching it stacks with the batch discount. Neither changes what the model produces. Streaming changes when tokens arrive, not their price, and nobody watches at night. An async client is still the same 80,000 calls at the standard price. A smaller tier may be cheaper but it changes behaviour, which the question forbids, and it would need an eval. Trick: nobody waiting + shared prefix = batch AND cache.",
+      "short": "Nobody is waiting, so batch gives 50 percent off. The rubric is the same in every request, so caching it stacks on top.",
+      "whyUr": "Raat ko koi wait nahi kar raha, to batch se cost aadhi ho jati hai. Rubric har request mein wohi hai, is liye cache ka faida bhi saath milta hai. Yaad rakho: koi wait nahi + wohi prefix = batch aur cache dono."
     },
     {
       "id": 19,
       "domain": 5,
       "scenario": "A research agent's bill is dominated by output tokens. To impose a token budget, a developer set max_tokens to 300 on every call. Now many responses end in the middle of a tool call's JSON with stop_reason max_tokens, the loop retries them, and total cost has gone up. The model uses adaptive thinking at a high effort level. Which change correctly controls the output spend?",
       "options": [
-        "Restore a generous max_tokens as a backstop and lower the effort level, checking the result on the eval",
+        "Restore a generous max_tokens as a backstop and lower the effort level, checking it on the eval",
         "Lower max_tokens further to 150, so that each truncated response wastes fewer tokens before the retry",
         "Keep max_tokens at 300 and add a system prompt line telling the model that it has only 300 tokens",
         "Keep max_tokens at 300 and retry truncated responses with exponential backoff until one fits the cap"
       ],
-      "correct": [0],
-      "explain": "max_tokens is a hard cap that the model cannot see, and thinking counts toward it. It does not make the model economical; it only cuts the response off, and a cut-off tool call is a failed attempt that gets paid for and retried. The real controls for output spend are the effort level (less thinking, fewer tool calls) and a clear output shape, validated on the eval; where it is supported, an advisory task budget lets the model pace a whole loop. A lower cap truncates more. A prompt line does not change thinking volume reliably and the cap still cuts. Backoff is for transient errors; this stop is deterministic. Trick: max_tokens is a seat belt, not a brake."
+      "correct": [
+        0
+      ],
+      "explain": "max_tokens is a hard cap that the model cannot see, and thinking counts toward it. It does not make the model economical; it only cuts the response off, and a cut-off tool call is a failed attempt that gets paid for and retried. The real controls for output spend are the effort level (less thinking, fewer tool calls) and a clear output shape, validated on the eval; where it is supported, an advisory task budget lets the model pace a whole loop. A lower cap truncates more. A prompt line does not change thinking volume reliably and the cap still cuts. Backoff is for transient errors; this stop is deterministic. Trick: max_tokens is a seat belt, not a brake.",
+      "short": "The model cannot see max_tokens, so a low cap only cuts responses off. Effort is the control that really reduces thinking and tool calls.",
+      "whyUr": "Model max_tokens ko dekhta hi nahi, to chhoti had se sirf jawab beech mein katta hai aur retry ka kharcha barhta hai. Output kam karne ka asal knob effort hai. Yaad rakho: max_tokens seat belt hai, brake nahi."
     },
     {
       "id": 20,
@@ -276,8 +355,12 @@
         "Move each customer's style guide in front of the tool definitions, so that it is cached first",
         "Join all 300 style guides into one shared document, so that every customer has the same prefix"
       ],
-      "correct": [1],
-      "explain": "A cache read can only land where an earlier request wrote a breakpoint. With one breakpoint after the style guide, the only stored prefix is 'shared part + this customer's guide', so a different customer matches nothing and writes all 20,000 tokens. Layered breakpoints follow the change cadence: one after the part that never changes (read by all 300 customers) and one after the weekly style guide (read by that customer's diffs). A breakpoint after the diff makes every prefix unique. Putting per-customer content first destroys the shared prefix, and tools always render first anyway. Joining 300 guides makes a 3.6-million-token prefix, which does not even fit in the context window. Trick: different change speeds = one checkpoint per layer, stable first."
+      "correct": [
+        1
+      ],
+      "explain": "A cache read can only land where an earlier request wrote a breakpoint. With one breakpoint after the style guide, the only stored prefix is 'shared part + this customer's guide', so a different customer matches nothing and writes all 20,000 tokens. Layered breakpoints follow the change cadence: one after the part that never changes (read by all 300 customers) and one after the weekly style guide (read by that customer's diffs). A breakpoint after the diff makes every prefix unique. Putting per-customer content first destroys the shared prefix, and tools always render first anyway. Joining 300 guides makes a 3.6-million-token prefix, which does not even fit in the context window. Trick: different change speeds = one checkpoint per layer, stable first.",
+      "short": "A cache read only lands where a breakpoint was written. A breakpoint after the shared part lets all customers reuse it, and the second one serves each customer's style guide.",
+      "whyUr": "Cache sirf wahan se parha jata hai jahan pehle breakpoint likha gaya ho. Shared hisse ke baad ek breakpoint lagao to woh sab customers ke kaam aata hai, doosra style guide ke baad. Yaad rakho: alag raftaar se badalne wale hisse = layered breakpoints."
     }
   ]
 }

@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "exams": "node exams/build.cjs",
+    "exams": "node scripts/make-ccdf-days.cjs && node exams/build.cjs",
     "check:clf": "node scripts/check-clf-coverage.cjs",
     "check:aif": "node scripts/check-clf-coverage.cjs aif",
     "check:aif-guide": "node scripts/check-aif-guide.cjs",

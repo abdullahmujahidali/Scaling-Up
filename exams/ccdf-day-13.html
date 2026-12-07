@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Day 13 · Model Selection and Optimization (part 1)</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>Day 13 · Model Selection and Optimization (part 1)</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 10-question daily drill · Domain 5 · use Learn mode · about 10 minutes</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>10</b><span>questions</span></div>
+        <div class="exam-fact"><b>15</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~7</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-index.html">Back to the day plan</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">15:00</span></div>
+      <div class="meta">Day 13 · Model Selection and Optimization (part 1)</div>
+      <div class="meta" id="answered-count">0 / 10 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit drill</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-day-13","title":"Day 13 · Model Selection and Optimization (part 1)","minutes":15,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-index.html","backLabel":"Back to the day plan"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 5,
+  "scenario": "A logistics company runs a long-lived dispatch agent. Around turn 60 of a session, every request starts to fail with a 400 validation error that says the prompt is too long. The team is surprised: they believed the API would drop the oldest turns when the context window filled up. The agent appends every tool result to the history and never removes anything. Which change most directly fixes the defect?",
+  "options": [
+   "Retry the failed request with exponential backoff, because a 400 response at this point is usually transient",
+   "Raise max_tokens to the model's maximum so that the request has more room before the validation error appears",
+   "Count tokens before each call and trim or summarise old history in the application when a limit is near",
+   "Switch the call to streaming so that the long prompt is processed in smaller pieces by the API"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The API never drops old turns by itself. The application must count tokens and trim or summarise history before each call. Trick: window full = YOUR app trims; the API does not.",
+  "whyUr": "API purani turns khud kabhi nahi girata. Window bhar jaye to request reject hoti hai, is liye history kaatna tumhari app ka kaam hai. Yaad rakho: window full = app khud trim kare."
+ },
+ {
+  "id": 2,
+  "domain": 5,
+  "scenario": "A fintech team upgrades its reconciliation service to the newest model in the same tier. The request code sets temperature to 0.2 and top_p to 0.9, as it has for a year. After the upgrade every request returns a 400 invalid request error and no tokens are billed. The team needs consistent, well-formed JSON from the service. Which change most directly fixes the integration?",
+  "options": [
+   "Add budget_tokens to the thinking configuration so that the model has a fixed amount of reasoning per call",
+   "Remove the sampling parameters and steer consistency with the prompt, examples and a structured output schema",
+   "Wrap the call in a retry with backoff and jitter, and fall back to the old model after five failed attempts",
+   "Set temperature to exactly 0 and remove top_p, because only one sampling parameter may be sent at a time"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The newest models reject non-default sampling parameters with a 400. Consistency must come from the prompt, examples and a schema. Trick: new model + temperature = 400; steer with the prompt, not the dial.",
+  "whyUr": "Naye models temperature aur top_p nahi lete, request 400 deti hai. Ek jaisa output prompt, examples aur schema se milta hai. Yaad rakho: naya model + temperature = 400."
+ },
+ {
+  "id": 3,
+  "domain": 5,
+  "multi": true,
+  "scenario": "A junior engineer reports a bug: the same prompt, sent twice to the same pinned model, returned two differently worded answers. She proposes blocking the release until both runs return identical text. Which TWO statements are correct? (Select TWO)",
+  "options": [
+   "Raising the effort level to max removes the variation between two identical requests",
+   "Sampling means identical inputs can give different outputs, even at the least random setting",
+   "Pinning the full model ID guarantees byte-identical output for an identical request",
+   "Prompt caching would return the stored first answer for the second identical request",
+   "Tests should assert on properties, and meaning should be scored with a graded eval"
+  ],
+  "correct": [
+   1,
+   4
+  ],
+  "explain": "The model samples each token, so identical inputs can give different text. Tests check properties, and an eval scores meaning. Trick: caching saves the prefix, not the reply.",
+  "whyUr": "Model har token sampling se chunta hai, is liye wohi prompt do baar alag text de sakta hai. Yeh bug nahi hai. Test mein property check karo aur matlab ke liye eval chalao. Yaad rakho: cache prefix bachata hai, jawab nahi."
+ },
+ {
+  "id": 4,
+  "domain": 5,
+  "scenario": "A legal-tech pipeline accepts user uploads of any size. To predict cost and to block oversize requests, the code estimates tokens as characters divided by four. After the team moved to a newer model generation, the estimates are far too low for contracts that mix Urdu text and tables, some requests are rejected as too large, and the monthly forecast is wrong. Which change most directly fixes the estimate?",
+  "options": [
+   "Call the count_tokens endpoint with the target model ID on the real request before sending it",
+   "Use a popular open-source tokenizer library from another model vendor, which is more exact than a ratio",
+   "Keep the characters-divided-by-four rule and add a fixed 30 percent safety margin to every estimate",
+   "Send each request once with max_tokens set to 1 and read input_tokens from the usage block"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Token counts depend on the model's tokenizer. count_tokens uses the target model and runs no inference, so it gives the real number before sending. Trick: need a number of tokens = count_tokens with the SAME model.",
+  "whyUr": "Token ki ginti model par depend karti hai, andaza ghalat nikalta hai. count_tokens usi model se ginta hai aur inference nahi chalata. Yaad rakho: token ginne hain = count_tokens, wohi model ID."
+ },
+ {
+  "id": 5,
+  "domain": 5,
+  "scenario": "A bank builds a phone voice assistant. The binding constraint is that the assistant must begin speaking within about one second, or callers hang up. The first version uses the most capable tier at maximum effort and its 95th-percentile time to first word is four seconds. An eval shows that a smaller tier at low effort still meets the accuracy bar for these short account questions. Which design BEST meets the constraint?",
+  "options": [
+   "Use the smaller tier at low effort and stream the response so speech can start on the first tokens",
+   "Keep the most capable tier, and cache the system prompt so that the request is processed faster",
+   "Keep the most capable tier, and raise max_tokens so the model does not stop to check its limit",
+   "Send the questions through the Message Batches API, which gives higher throughput at half the price"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Latency is the binding constraint and the eval says the smaller tier is good enough. A small tier at low effort with streaming starts speaking soonest. Trick: find the binding constraint first; here it is the clock, not the IQ.",
+  "whyUr": "Yahan sab se zaroori cheez time hai, ek second mein bolna shuru karna hai. Chhota tier kam effort par jaldi jawab deta hai aur streaming se pehle tokens foran aate hain. Yaad rakho: pehle binding constraint dhoondo."
+ },
+ {
+  "id": 6,
+  "domain": 5,
+  "multi": true,
+  "scenario": "A health-records startup wants to adopt each new model release quickly but safely. Last quarter a release changed the tone and the JSON field order of its summaries, and the team found out from customers. Which TWO practices belong in its release plan? (Select TWO)",
+  "options": [
+   "Pin the full model ID in configuration and keep the previous pinned version for rollback",
+   "Call the model through a tier alias so that improvements arrive without any code change",
+   "Run regression evaluations against the pinned baseline before the new version takes traffic",
+   "Set the highest effort level on the new model for the first month to be on the safe side",
+   "Add unit tests that compare each summary with the exact text produced by the old model"
+  ],
+  "correct": [
+   0,
+   2
+  ],
+  "explain": "Pinning the model ID makes a model change your own decision and keeps a rollback. Regression evaluations show behaviour changes before customers see them. Trick: pin + regression eval + rollback = a release plan; an alias = a surprise.",
+  "whyUr": "Model ID pin karne se model tumhari marzi ke baghair nahi badalta, aur purana version wapas jane ke liye rehta hai. Regression evaluations farq customers se pehle dikha dete hain. Yaad rakho: pin + regression eval + rollback."
+ },
+ {
+  "id": 7,
+  "domain": 5,
+  "scenario": "A team automates code fixes. A test suite tells them whether each fix works. Model A is on a lower tier. Model B's per-token prices are exactly twice Model A's. On the team's own tasks both models use about the same number of tokens per attempt. Model A needs three attempts on average before the tests pass. Model B passes on the first attempt. Which statement about cost per completed task is correct?",
+  "options": [
+   "Model A is about one third cheaper, because failed attempts are billed at a reduced rate",
+   "Model A is cheaper, because its per-token price is half and price per token decides the bill",
+   "Both cost the same, because three cheap attempts equal the price of one expensive attempt",
+   "Model B is about one third cheaper, because one attempt at 2 units beats three attempts at 1 unit"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "Cost is measured per completed task. One attempt at double price costs 2 units, while three attempts at normal price cost 3. Trick: price x attempts, not price alone.",
+  "whyUr": "Cost poore kaam ki dekho, ek token ki nahi. Model B ek baar mein 2 units leta hai, Model A teen baar mein 3 units. Yaad rakho: price x attempts."
+ },
+ {
+  "id": 8,
+  "domain": 5,
+  "scenario": "A small team adds a cache breakpoint to the last block of its system prompt. The system prompt is 700 tokens, there are no tools, and it is byte-identical on every request. Requests arrive every few seconds. The usage block on every request shows cache_creation_input_tokens 0 and cache_read_input_tokens 0. No error is returned. Which explanation BEST fits the usage data?",
+  "options": [
+   "The cache lifetime expires between requests, so every request has to write a new entry",
+   "A changing value early in the system prompt makes the prefix different on every request",
+   "The breakpoint is on the wrong block and must be moved to the user message to take effect",
+   "The prefix is below the model's minimum cacheable length, so it is silently not cached"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "A write of 0 and a read of 0 means nothing was cached. The 700-token prefix is below the model's minimum cacheable length. Trick: creation 0 + read 0 = too short to cache; creation big + read 0 = prefix breaks.",
+  "whyUr": "Write bhi 0 aur read bhi 0, matlab kuch cache hi nahi hua. 700 tokens ka prefix model ke minimum se chhota hai, is liye chup chaap skip ho jata hai. Yaad rakho: dono 0 = prefix bohot chhota."
+ },
+ {
+  "id": 9,
+  "domain": 5,
+  "scenario": "A team sends 50 requests, one after another, within four minutes. Every request starts with the same 20,000-token prefix, followed by a short question. The team adds one breakpoint at the end of the prefix with the default 5-minute lifetime. On this model a cache write costs 1.25 times the base input price and a cache read costs 0.1 times. Compared with no caching, what is the expected change in input cost for the prefix?",
+  "options": [
+   "About 50 percent lower, because half of the requests read from the cache",
+   "About 88 percent lower, because one write is followed by 49 cheaper reads",
+   "About 25 percent higher, because every request pays the cache write premium",
+   "About 10 percent lower, because only the tenth part of the prefix is cached"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "One write at 1.25 plus 49 reads at 0.1 is 6.15 units, against 50 units without caching. That is about 88 percent lower. Trick: 1.25 once, then 0.1 each time.",
+  "whyUr": "Pehli request write karti hai (1.25), baaqi 49 read karti hain (49 x 0.1 = 4.9). Total 6.15 units, cache ke baghair 50 units. Yaad rakho: ek baar 1.25, phir har baar 0.1."
+ },
+ {
+  "id": 10,
+  "domain": 5,
+  "scenario": "A research agent's bill is dominated by output tokens. To impose a token budget, a developer set max_tokens to 300 on every call. Now many responses end in the middle of a tool call's JSON with stop_reason max_tokens, the loop retries them, and total cost has gone up. The model uses adaptive thinking at a high effort level. Which change correctly controls the output spend?",
+  "options": [
+   "Lower max_tokens further to 150, so that each truncated response wastes fewer tokens before the retry",
+   "Keep max_tokens at 300 and retry truncated responses with exponential backoff until one fits the cap",
+   "Restore a generous max_tokens as a backstop and lower the effort level, checking it on the eval",
+   "Keep max_tokens at 300 and add a system prompt line telling the model that it has only 300 tokens"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The model cannot see max_tokens, so a low cap only cuts responses off. Effort is the control that really reduces thinking and tool calls. Trick: max_tokens is a seat belt, not a brake.",
+  "whyUr": "Model max_tokens ko dekhta hi nahi, to chhoti had se sirf jawab beech mein katta hai aur retry ka kharcha barhta hai. Output kam karne ka asal knob effort hai. Yaad rakho: max_tokens seat belt hai, brake nahi."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=21"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

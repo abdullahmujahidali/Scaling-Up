@@ -23,8 +23,12 @@
         "Rewrite both tool descriptions so that Claude understands the two searches depend on each other",
         "Retry the failed request with exponential backoff, because a 400 at this step is often transient"
       ],
-      "correct": [1],
-      "explain": "Every tool_use block in an assistant turn must be answered by a tool_result with the same id in the IMMEDIATELY following user message. Two separate user messages break that rule, so the API rejects the history. Putting both results in one user message fixes the cause. Disabling parallel tool use avoids the case but makes the agent slower and does not fix the code. The descriptions are not the problem: Claude called the right tools. A 400 invalid request is terminal, so a retry sends the same broken history again. Trick: one assistant turn with N tool calls = ONE user message with N results."
+      "correct": [
+        1
+      ],
+      "explain": "Every tool_use block in an assistant turn must be answered by a tool_result with the same id in the IMMEDIATELY following user message. Two separate user messages break that rule, so the API rejects the history. Putting both results in one user message fixes the cause. Disabling parallel tool use avoids the case but makes the agent slower and does not fix the code. The descriptions are not the problem: Claude called the right tools. A 400 invalid request is terminal, so a retry sends the same broken history again. Trick: one assistant turn with N tool calls = ONE user message with N results.",
+      "short": "Every tool call in one assistant turn must be answered in the very next user message, with the same ids. Two separate user messages break the history, so the API rejects it.",
+      "whyUr": "Claude ne ek turn mein do tool maange the, to dono results ek hi user message mein jane chahiye, wohi ids ke saath. Do alag messages se history toot jati hai aur 400 error aata hai. Yaad rakho: ek turn ke N tool calls = ek user message mein N results."
     },
     {
       "id": 2,
@@ -33,11 +37,15 @@
       "options": [
         "Lower the effort setting so that the model produces shorter thinking blocks in each turn",
         "Replace each thinking block with a one-line summary so the history stays small but complete",
-        "Send every thinking block back unchanged, and reduce context with pruning or compaction",
+        "Send every thinking block back unchanged, and reduce context with pruning or compaction instead",
         "Turn thinking off for all requests in the loop, because tool use and thinking cannot be combined"
       ],
-      "correct": [2],
-      "explain": "In a tool use conversation, each thinking block carries a signature and must be sent back UNCHANGED on the next call. Dropping, editing or summarising it makes the API reject the request. So keep the blocks and control size another way (prune old tool outputs, compact). Lower effort makes blocks shorter but the stripping step still breaks the request. A summary is an edited block, so it fails the same way. Thinking and tool use work together well; turning thinking off throws away quality to hide a history bug. Trick: thinking blocks go back exactly as they came."
+      "correct": [
+        2
+      ],
+      "explain": "In a tool use conversation, each thinking block carries a signature and must be sent back UNCHANGED on the next call. Dropping, editing or summarising it makes the API reject the request. So keep the blocks and control size another way (prune old tool outputs, compact). Lower effort makes blocks shorter but the stripping step still breaks the request. A summary is an edited block, so it fails the same way. Thinking and tool use work together well; turning thinking off throws away quality to hide a history bug. Trick: thinking blocks go back exactly as they came.",
+      "short": "Each thinking block has a signature and must go back unchanged on the next call. Removing it breaks the request, so save context by pruning or compaction instead.",
+      "whyUr": "Har thinking block par signature hota hai, is liye usay bina badle wapas bhejna zaroori hai. Block nikaal doge to API request reject kar deta hai. Yaad rakho: thinking blocks jaise aaye waise wapas bhejo."
     },
     {
       "id": 3,
@@ -49,8 +57,12 @@
         "Add strict: true to the schema so that constrained decoding can no longer produce partial JSON",
         "Wrap json.loads in a retry loop that sends the same request again up to three times with backoff"
       ],
-      "correct": [1],
-      "explain": "Structured output guarantees the SHAPE of what is written, not that the writing finished. When the output limit is reached, the stop reason is max_tokens and the JSON is cut in the middle. The code must read the stop reason first and treat max_tokens as incomplete, then re-run with more room or a smaller chunk. A system prompt line cannot help: the model did not forget the bracket, it was stopped. strict: true is for tool inputs and has the same truncation limit. Retrying the same request with the same limit is deterministic: it is cut again. Trick: schema = shape; stop reason = finished or not."
+      "correct": [
+        1
+      ],
+      "explain": "Structured output guarantees the SHAPE of what is written, not that the writing finished. When the output limit is reached, the stop reason is max_tokens and the JSON is cut in the middle. The code must read the stop reason first and treat max_tokens as incomplete, then re-run with more room or a smaller chunk. A system prompt line cannot help: the model did not forget the bracket, it was stopped. strict: true is for tool inputs and has the same truncation limit. Retrying the same request with the same limit is deterministic: it is cut again. Trick: schema = shape; stop reason = finished or not.",
+      "short": "The schema only fixes the shape. The output hit the limit, so the JSON was cut, and only the stop reason tells you that.",
+      "whyUr": "Structured output sirf shape pakki karta hai, yeh nahi ke jawab poora likha gaya. Yahan output limit lag gayi aur JSON beech mein kat gaya. Yaad rakho: parse karne se pehle stop reason parho, max_tokens = adhoora."
     },
     {
       "id": 4,
@@ -62,8 +74,12 @@
         "Keep the loop and turn on streaming, so that each classification starts to arrive much earlier",
         "Keep the loop and move every request to a larger model tier that has a bigger context window"
       ],
-      "correct": [0],
-      "explain": "Nobody is waiting and the volume is large, so this is batch processing: the Message Batches API costs 50% less, has its own processing and returns results (in any order, matched by custom_id) well inside the night. The async client gives concurrency, but it is the same calls at the same price and it hits the rate limit faster. Streaming only helps when a person watches the text arrive. A bigger context window is not a batching tool and a bigger tier costs more. Trick: no human waiting + big volume = Batches, and chunked loops are NOT batch."
+      "correct": [
+        0
+      ],
+      "explain": "Nobody is waiting and the volume is large, so this is batch processing: the Message Batches API costs 50% less, has its own processing and returns results (in any order, matched by custom_id) well inside the night. The async client gives concurrency, but it is the same calls at the same price and it hits the rate limit faster. Streaming only helps when a person watches the text arrive. A bigger context window is not a batching tool and a bigger tier costs more. Trick: no human waiting + big volume = Batches, and chunked loops are NOT batch.",
+      "short": "Nobody is waiting and the volume is large, so this is batch work. The Batches API is half the price and custom_id matches each result to its form.",
+      "whyUr": "Koi insaan jawab ka intezar nahi kar raha aur kaam bohot zyada hai, to yeh batch ka kaam hai. Batches API 50% sasta hai aur custom_id se har result apni request se mil jata hai. Yaad rakho: koi wait nahi kar raha + bara volume = Batches."
     },
     {
       "id": 5,
@@ -77,8 +93,13 @@
         "Add three more breakpoints so that more parts of the request are cached",
         "Shorten the system prompt so that fewer input tokens are sent each time"
       ],
-      "correct": [0, 2],
-      "explain": "Prompt caching is an exact prefix match in the order tools → system → messages. A timestamp at the start of the system prompt and tools in a changing order both change the prefix on every request, so nothing is ever read from the cache. Move the changing value after the breakpoint and make the tool order deterministic. A longer lifetime cannot help entries that are never matched. More breakpoints on a prefix that keeps changing still miss. A shorter prompt saves a little but leaves caching broken. Trick: cache reads = 0 → something before the breakpoint changes every call."
+      "correct": [
+        0,
+        2
+      ],
+      "explain": "Prompt caching is an exact prefix match in the order tools → system → messages. A timestamp at the start of the system prompt and tools in a changing order both change the prefix on every request, so nothing is ever read from the cache. Move the changing value after the breakpoint and make the tool order deterministic. A longer lifetime cannot help entries that are never matched. More breakpoints on a prefix that keeps changing still miss. A shorter prompt saves a little but leaves caching broken. Trick: cache reads = 0 → something before the breakpoint changes every call.",
+      "short": "The cache matches an exact prefix. The timestamp and the changing tool order made the prefix different on every request, so nothing was ever reused.",
+      "whyUr": "Cache bilkul same prefix par match karta hai. Timestamp aur tools ki badalti tarteeb har request par prefix badal dete the, is liye cache kabhi use nahi hua. Yaad rakho: cache read 0 = breakpoint se pehle kuch har call par badal raha hai."
     },
     {
       "id": 6,
@@ -87,11 +108,15 @@
       "options": [
         "Shorten CLAUDE.md to under 100 lines, because long files dilute the rules that matter most",
         "Raise the effort level in the service so that the agent plans its final steps more carefully",
-        "Configure the SDK's setting sources so that the project's filesystem settings are loaded",
+        "Configure the SDK's setting sources so that the project's filesystem settings are now loaded",
         "Add a larger max_tokens value so that the agent has room to run the tests before it stops"
       ],
-      "correct": [2],
-      "explain": "This is a surface difference. The CLI loads CLAUDE.md in every session by itself. In the Agent SDK, filesystem settings such as CLAUDE.md and skills load only when the setting sources are set explicitly. The trace proves the file never reached the model. Dilution would mean the text is present but ignored; here it is absent. Higher effort and more output tokens cannot make the model follow an instruction it never received. Trick: \"worked in the CLI, not in the SDK service\" → check what that surface loads."
+      "correct": [
+        2
+      ],
+      "explain": "This is a surface difference. The CLI loads CLAUDE.md in every session by itself. In the Agent SDK, filesystem settings such as CLAUDE.md and skills load only when the setting sources are set explicitly. The trace proves the file never reached the model. Dilution would mean the text is present but ignored; here it is absent. Higher effort and more output tokens cannot make the model follow an instruction it never received. Trick: \"worked in the CLI, not in the SDK service\" → check what that surface loads.",
+      "short": "The CLI loads CLAUDE.md by itself, but the Agent SDK loads it only when the setting sources are configured. The rule never reached the model.",
+      "whyUr": "CLI har session mein CLAUDE.md khud load karta hai, magar Agent SDK tab load karta hai jab setting sources set hon. Service mein rule model tak pohancha hi nahi. Yaad rakho: CLI mein chala, SDK mein nahi = dekho us surface ne kya load kiya."
     },
     {
       "id": 7,
@@ -101,10 +126,14 @@
         "Enable prompt caching on the system prompt so earlier turns stay available on the server side",
         "Add a system prompt instruction that tells the model to remember all details the user gave before",
         "Switch to a model with a larger context window so that more of the conversation can be kept",
-        "Store each session's turns in the app's database and send the history with every request"
+        "Store each session's turns in the app's database and send that history with every new request"
       ],
-      "correct": [3],
-      "explain": "The Messages API is stateless: the model sees only what is in the current request. The application owns the session, so it must store the turns and send them each time (trimming or summarising when the history grows). Prompt caching reuses a prefix you send; it is not memory. A system prompt line cannot bring back text that was never sent. A larger context window does not help when only one message is sent. Trick: the model knows only what is in the request; the session lives in YOUR database."
+      "correct": [
+        3
+      ],
+      "explain": "The Messages API is stateless: the model sees only what is in the current request. The application owns the session, so it must store the turns and send them each time (trimming or summarising when the history grows). Prompt caching reuses a prefix you send; it is not memory. A system prompt line cannot bring back text that was never sent. A larger context window does not help when only one message is sent. Trick: the model knows only what is in the request; the session lives in YOUR database.",
+      "short": "The Messages API is stateless, so the model sees only what is in the current request. The app must store the turns and send them every time.",
+      "whyUr": "Messages API kuch yaad nahi rakhta, model sirf wohi dekhta hai jo is request mein hai. Is liye app ko history DB mein rakh kar har call ke saath bhejni hoti hai. Yaad rakho: session tumhari DB mein hai, server par nahi."
     },
     {
       "id": 8,
@@ -116,8 +145,12 @@
         "Send each contract as base64 in every request so that file ids are not used in the app at all",
         "Ask Claude to check the customer name inside each document before it writes any summary"
       ],
-      "correct": [1],
-      "explain": "Uploaded files belong to the workspace, not to one user or session. Any request made with the workspace's key can read any file id, so a client-supplied id crosses the application boundary unchecked. The server must own the mapping between users and files (and separate workspaces give hard isolation between tenants). A system prompt rule or a name check asks the model to enforce access control, and the model cannot know who is logged in. Base64 avoids ids but resends big payloads every time and does not add an ownership check. Trick: file ids are server-side references, never user input."
+      "correct": [
+        1
+      ],
+      "explain": "Uploaded files belong to the workspace, not to one user or session. Any request made with the workspace's key can read any file id, so a client-supplied id crosses the application boundary unchecked. The server must own the mapping between users and files (and separate workspaces give hard isolation between tenants). A system prompt rule or a name check asks the model to enforce access control, and the model cannot know who is logged in. Base64 avoids ids but resends big payloads every time and does not add an ownership check. Trick: file ids are server-side references, never user input.",
+      "short": "Uploaded files belong to the whole workspace, not to one user. The server must own the user-to-file mapping, or any user can read any file id.",
+      "whyUr": "Upload ki hui file poore workspace ki hoti hai, kisi ek user ki nahi. Browser se aaya file_id maan loge to ek user doosre ki file parh lega. Yaad rakho: file_id server ki cheez hai, user se kabhi mat lo."
     },
     {
       "id": 9,
@@ -129,8 +162,12 @@
         "Add a system prompt line saying that the model must never invent values for missing fields",
         "Send each invoice twice and accept po_number only when both of the extractions agree on it"
       ],
-      "correct": [0],
-      "explain": "A required field forces the model to produce a value even when the document has none, so it fabricates one. Marking the field optional or nullable gives the model a valid way to say \"absent\". strict: true guarantees the shape, and with a required field it guarantees the invented value is present. A system prompt line fights the schema, and the schema wins. Double extraction doubles cost and can agree on an invented value. Trick: required = \"the call makes no sense without it\"; everything-required = invented data."
+      "correct": [
+        0
+      ],
+      "explain": "A required field forces the model to produce a value even when the document has none, so it fabricates one. Marking the field optional or nullable gives the model a valid way to say \"absent\". strict: true guarantees the shape, and with a required field it guarantees the invented value is present. A system prompt line fights the schema, and the schema wins. Double extraction doubles cost and can agree on an invented value. Trick: required = \"the call makes no sense without it\"; everything-required = invented data.",
+      "short": "A required field forces the model to give a value even when the invoice has none, so it invents one. An optional or nullable field lets it say the value is absent.",
+      "whyUr": "Field required ho to model ko value deni hi parti hai, chahe invoice mein ho ya na ho, is liye woh khud bana leta hai. Optional ya nullable field se woh keh sakta hai ke yeh cheez nahi hai. Yaad rakho: sab kuch required = banaya hua data."
     },
     {
       "id": 10,
@@ -144,8 +181,13 @@
         "Check in the tool code that the logged-in user may read that customer",
         "Raise the effort level so the model reasons more carefully about privacy"
       ],
-      "correct": [1, 3],
-      "explain": "A custom tool runs inside YOUR application, and everything placed in the tool result is sent to the model in full. So the fix is on your side of the boundary: return only the needed fields, and enforce the access check in the tool code, where the logged-in user is known. A system prompt rule or a description note leaves the data in the context, where it can still leak or be extracted by a prompt injection. Effort changes how much the model thinks, not what data it receives. Trick: if it is in the tool result, the model has it; filter and authorise in code."
+      "correct": [
+        1,
+        3
+      ],
+      "explain": "A custom tool runs inside YOUR application, and everything placed in the tool result is sent to the model in full. So the fix is on your side of the boundary: return only the needed fields, and enforce the access check in the tool code, where the logged-in user is known. A system prompt rule or a description note leaves the data in the context, where it can still leak or be extracted by a prompt injection. Effort changes how much the model thinks, not what data it receives. Trick: if it is in the tool result, the model has it; filter and authorise in code.",
+      "short": "A custom tool runs in your app, and everything in the tool result goes to the model. So you filter the fields and check access in the tool code.",
+      "whyUr": "Custom tool tumhari app ke andar chalta hai, aur tool result mein jo bhi ho woh poora model ko jata hai. Is liye fields kam karo aur access check tool ke code mein karo. Yaad rakho: jo tool result mein gaya, woh model ke paas hai."
     },
     {
       "id": 11,
@@ -157,8 +199,12 @@
         "Put the deny rule in the committed project file .claude/settings.json so every clone gets it",
         "Switch the CI job to the plan permission mode so that it only proposes changes to the files"
       ],
-      "correct": [2],
-      "explain": "settings.local.json is a personal, git-ignored override: it exists only on her machine, so the CI runner never saw the rule. The project-level .claude/settings.json is committed, so every clone, including CI, loads it. User-level settings are also only on her machine. A CLAUDE.md line is guidance that is followed most of the time, not enforcement. Plan mode in CI would stop the job from doing its real work and still leaves the rule missing for everyone else. Trick: local = only me; project = everyone who clones + CI; a deny rule beats an allow rule."
+      "correct": [
+        2
+      ],
+      "explain": "settings.local.json is a personal, git-ignored override: it exists only on her machine, so the CI runner never saw the rule. The project-level .claude/settings.json is committed, so every clone, including CI, loads it. User-level settings are also only on her machine. A CLAUDE.md line is guidance that is followed most of the time, not enforcement. Plan mode in CI would stop the job from doing its real work and still leaves the rule missing for everyone else. Trick: local = only me; project = everyone who clones + CI; a deny rule beats an allow rule.",
+      "short": "settings.local.json is git-ignored, so it exists only on her laptop. The project settings.json is committed, so every clone and the CI job load the deny rule.",
+      "whyUr": "settings.local.json git-ignored hai, is liye sirf uski laptop par hai aur CI ko kabhi nahi milti. Project wali settings.json commit hoti hai, to har clone aur CI usay load karta hai. Yaad rakho: local = sirf main, project = team + CI."
     },
     {
       "id": 12,
@@ -168,10 +214,14 @@
         "Add output length limits to the system prompt and re-test the summaries after each new model",
         "Make the frontend tolerant of missing fields and log a warning each time a field is not present",
         "Subscribe to release notes and plan a prompt review in the week when a new model is announced",
-        "Use model version pinning, keep the prior pinned ID, and gate each upgrade on an eval run"
+        "Use model version pinning, keep the prior pinned ID, and gate each upgrade on a full eval run"
       ],
-      "correct": [3],
-      "explain": "An alias is a moving target; pinning the full model ID makes the deployed model a fixed snapshot, so an upgrade becomes a deliberate change. Keeping the prior pinned ID gives a rollback, and the eval against the pinned baseline is the gate before promotion. Prompt limits and a tolerant frontend treat the symptoms of one change and miss the next one. Reading release notes helps planning but does not stop an alias from moving under a running service. Trick: alias = \"current edition\"; pin = one fixed edition + rollback + eval gate."
+      "correct": [
+        3
+      ],
+      "explain": "An alias is a moving target; pinning the full model ID makes the deployed model a fixed snapshot, so an upgrade becomes a deliberate change. Keeping the prior pinned ID gives a rollback, and the eval against the pinned baseline is the gate before promotion. Prompt limits and a tolerant frontend treat the symptoms of one change and miss the next one. Reading release notes helps planning but does not stop an alias from moving under a running service. Trick: alias = \"current edition\"; pin = one fixed edition + rollback + eval gate.",
+      "short": "An alias moves to newer models with no deploy. A pinned model ID is a fixed snapshot, the prior ID gives a rollback, and the eval decides each upgrade.",
+      "whyUr": "Alias khud naye model par chala jata hai, bina kisi deploy ke. Poora model ID pin karo, pichla ID rakho, aur upgrade tabhi karo jab eval pass ho. Yaad rakho: alias chalta hua nishana hai, pin fixed hai."
     },
     {
       "id": 13,
@@ -183,8 +233,12 @@
         "Move the service to a more capable model tier so that it is less sensitive to prompt wording",
         "Add few-shot examples to the prompt so the classification stays stable when the text is edited"
       ],
-      "correct": [0],
-      "explain": "The prompt is part of the system's behaviour, so it needs the same lifecycle as code: versioned in git, changed through review, tested by the eval before release, with the prior version kept for rollback. Limiting who can edit reduces the number of edits but still gives no history, no test and no rollback. A bigger tier and few-shot examples change behaviour again without telling you what broke. Trick: a prompt edited in a dashboard is an untested production deploy; version it and gate it with the eval."
+      "correct": [
+        0
+      ],
+      "explain": "The prompt is part of the system's behaviour, so it needs the same lifecycle as code: versioned in git, changed through review, tested by the eval before release, with the prior version kept for rollback. Limiting who can edit reduces the number of edits but still gives no history, no test and no rollback. A bigger tier and few-shot examples change behaviour again without telling you what broke. Trick: a prompt edited in a dashboard is an untested production deploy; version it and gate it with the eval.",
+      "short": "The prompt was changed in production with no history, no test and no rollback. Keeping it in git and running the eval on each change gives all three.",
+      "whyUr": "Prompt production mein seedha edit ho raha tha, na history thi, na test, na wapas jane ka raasta. Prompt ko git mein code ke saath rakho aur har change par eval chalao. Yaad rakho: prompt bhi code hai, version aur test karo."
     },
     {
       "id": 14,
@@ -196,8 +250,12 @@
         "Change the path to ~/work/tools/validate.sh so that it resolves in each user's home directory",
         "Remove the validation hook from the plugin so that the release skill can run on all machines"
       ],
-      "correct": [1],
-      "explain": "Installing is not the same as running. A plugin is portable only when everything it needs travels with it: the script is bundled and addressed through ${CLAUDE_PLUGIN_ROOT}, and required environment variables are documented and validated with a clear error. Copying the author's folder layout or using ~/ is another machine-specific assumption. Deleting the hook removes the guardrail the plugin was meant to ship. Trick: plugin fails only on other machines → absolute path or hidden env var; bundle it and test on a clean machine."
+      "correct": [
+        1
+      ],
+      "explain": "Installing is not the same as running. A plugin is portable only when everything it needs travels with it: the script is bundled and addressed through ${CLAUDE_PLUGIN_ROOT}, and required environment variables are documented and validated with a clear error. Copying the author's folder layout or using ~/ is another machine-specific assumption. Deleting the hook removes the guardrail the plugin was meant to ship. Trick: plugin fails only on other machines → absolute path or hidden env var; bundle it and test on a clean machine.",
+      "short": "Installing is not running. The plugin must carry its own script and find it through its own root variable, and the needed environment variable must be documented and checked.",
+      "whyUr": "Install hona aur chalna do alag cheezein hain. Script plugin ke andar bundle ho aur CLAUDE_PLUGIN_ROOT se mile, aur zaroori env var likha aur check ho. Yaad rakho: sirf doosri machines par fail = absolute path ya chhupa hua env var."
     },
     {
       "id": 15,
@@ -211,8 +269,13 @@
         "Copy the key into settings.local.json on the runner instead of the committed file",
         "Inject the key as an environment variable from the pipeline's secret store"
       ],
-      "correct": [2, 4],
-      "explain": "In CI nobody can press \"yes\", so the job needs a mode that never prompts but is still narrow: dontAsk runs only pre-approved commands and auto-denies everything else. The key must come from the pipeline's secret store as an environment variable; a committed key is exposed in history and must also be rotated. bypassPermissions removes all checks on a shared runner that holds deployment credentials. A CLAUDE.md line is guidance, not a permission setting. A key in settings.local.json is still a secret sitting in a file on a shared machine. Trick: CI = dontAsk + allow rules + secret injected by the pipeline."
+      "correct": [
+        2,
+        4
+      ],
+      "explain": "In CI nobody can press \"yes\", so the job needs a mode that never prompts but is still narrow: dontAsk runs only pre-approved commands and auto-denies everything else. The key must come from the pipeline's secret store as an environment variable; a committed key is exposed in history and must also be rotated. bypassPermissions removes all checks on a shared runner that holds deployment credentials. A CLAUDE.md line is guidance, not a permission setting. A key in settings.local.json is still a secret sitting in a file on a shared machine. Trick: CI = dontAsk + allow rules + secret injected by the pipeline.",
+      "short": "In CI nobody can approve a prompt, so dontAsk runs only the allowed commands and denies the rest. The key must come from the pipeline's secret store, not a file.",
+      "whyUr": "CI mein koi insaan yes dabane ke liye nahi hota, to dontAsk mode sirf allowed commands chalata hai aur baaqi khud deny karta hai. Key pipeline ke secret store se env var ban kar aani chahiye, file se nahi. Yaad rakho: CI = dontAsk + allow rules + secret env var."
     },
     {
       "id": 16,
@@ -224,8 +287,12 @@
         "Collect the input fragments, parse them after that block's content_block_stop, then run the tool",
         "Run the tool at message_start, where the complete message with all of its content is delivered"
       ],
-      "correct": [2],
-      "explain": "content_block_start for a tool_use block carries the name and id but no input. The input arrives as partial JSON fragments in content_block_delta events and is complete only at that block's content_block_stop: this is the first moment it can be parsed. (Then read the stop reason from message_delta and finish the turn at message_stop.) Parsing after every delta can accept a prefix that happens to be valid JSON and run the tool with half the arguments. max_tokens is the output cap, not a speed setting. message_start delivers an empty message shell. Trick: never act on a partial block."
+      "correct": [
+        2
+      ],
+      "explain": "content_block_start for a tool_use block carries the name and id but no input. The input arrives as partial JSON fragments in content_block_delta events and is complete only at that block's content_block_stop: this is the first moment it can be parsed. (Then read the stop reason from message_delta and finish the turn at message_stop.) Parsing after every delta can accept a prefix that happens to be valid JSON and run the tool with half the arguments. max_tokens is the output cap, not a speed setting. message_start delivers an empty message shell. Trick: never act on a partial block.",
+      "short": "Tool input arrives in pieces and is complete only when that block's content_block_stop arrives. Before that the JSON is a partial string.",
+      "whyUr": "Tool ka input tukron mein aata hai aur us block ke content_block_stop par hi poora hota hai. Us se pehle JSON adhoora string hai, parse nahi hoga. Yaad rakho: adhoore block par kabhi kaam mat karo."
     },
     {
       "id": 17,
@@ -235,10 +302,14 @@
         "Retry both errors with exponential backoff and jitter, starting at one second, up to six attempts",
         "Treat both errors as terminal and show the user an error at once, so the service is never hammered",
         "Retry the 400 after fixing nothing but with a longer wait, and send the 429 traffic to another key",
-        "Fail fast on the 400 and fix the message order; on the 429, wait as long as retry-after says"
+        "Fail fast on the 400 and fix the message order; on each 429, wait as long as retry-after says to do"
       ],
-      "correct": [3],
-      "explain": "The two errors are different classes. 400 invalid request means the request itself is wrong: sending it again can never work, so fail fast and fix the history. 429 rate limit is retriable, and the retry-after header is the authoritative wait; retrying after 1 second only adds more rejected requests. Backoff for both still retries the 400. Treating both as terminal throws away requests that would succeed 20 seconds later. A longer wait does not repair a bad request, and a second key hides a traffic problem. Trick: 400 = fix it; 429 = wait what retry-after says."
+      "correct": [
+        3
+      ],
+      "explain": "The two errors are different classes. 400 invalid request means the request itself is wrong: sending it again can never work, so fail fast and fix the history. 429 rate limit is retriable, and the retry-after header is the authoritative wait; retrying after 1 second only adds more rejected requests. Backoff for both still retries the 400. Treating both as terminal throws away requests that would succeed 20 seconds later. A longer wait does not repair a bad request, and a second key hides a traffic problem. Trick: 400 = fix it; 429 = wait what retry-after says.",
+      "short": "A 400 means the request is wrong, so sending it again never works. A 429 will pass later, and retry-after says exactly how long to wait.",
+      "whyUr": "400 ka matlab request hi ghalat hai, dobara bhejne se kabhi nahi chalegi, pehle fix karo. 429 thori der baad chal jayega, aur retry-after header batata hai kitna rukna hai. Yaad rakho: 400 = fix karo, 429 = retry-after jitna ruko."
     },
     {
       "id": 18,
@@ -250,8 +321,12 @@
         "Remove the retries for 529 completely, because an overloaded response is a terminal error class",
         "Open ten parallel connections for each user request so that at least one of them gets through"
       ],
-      "correct": [1],
-      "explain": "529 overloaded means the API is under high load across all users. It is not your rate limit (that is 429), so a higher tier changes nothing, and the dashboard confirms the limit was not reached. It is retriable: wait with exponential backoff and jitter, cap the attempts, then give the user a defined fallback (queue the request, a clear \"busy\" message, a cached answer or another model) and never a blank reply. Dropping retries loses requests that would pass seconds later. Parallel connections add load to an overloaded service. Trick: 429 = your limit; 529 = their load; both retry with backoff, then fallback."
+      "correct": [
+        1
+      ],
+      "explain": "529 overloaded means the API is under high load across all users. It is not your rate limit (that is 429), so a higher tier changes nothing, and the dashboard confirms the limit was not reached. It is retriable: wait with exponential backoff and jitter, cap the attempts, then give the user a defined fallback (queue the request, a clear \"busy\" message, a cached answer or another model) and never a blank reply. Dropping retries loses requests that would pass seconds later. Parallel connections add load to an overloaded service. Trick: 429 = your limit; 529 = their load; both retry with backoff, then fallback.",
+      "short": "A 529 is load on Anthropic's side, not your own limit, so a higher tier changes nothing. Back off, cap the retries, then give the user a planned fallback.",
+      "whyUr": "529 Anthropic ki taraf ka load hai, tumhari limit nahi, is liye bara tier kuch nahi badlega. Backoff ke saath retry karo, had lagao, phir user ko fallback do, khaali jawab nahi. Yaad rakho: 429 = meri limit, 529 = unka load."
     },
     {
       "id": 19,
@@ -263,8 +338,12 @@
         "Lower max_tokens to a small value so that each of the report requests always returns quickly",
         "Move the report requests to a smaller, faster model so that they finish before the timeout"
       ],
-      "correct": [0],
-      "explain": "A timeout is usually retriable, but when the same expensive request times out again and again, the request is the problem. A long non-streaming response holds an idle connection for minutes; the documented fix for long requests is streaming, where data flows the whole time and the code still gets one complete final message. More retries multiply the cost. A small max_tokens returns quickly but cuts the report (stop reason max_tokens). A smaller model may lower quality and long outputs can still exceed the wait. Trick: repeated timeout on a long request → stream it, do not retry harder."
+      "correct": [
+        0
+      ],
+      "explain": "A timeout is usually retriable, but when the same expensive request times out again and again, the request is the problem. A long non-streaming response holds an idle connection for minutes; the documented fix for long requests is streaming, where data flows the whole time and the code still gets one complete final message. More retries multiply the cost. A small max_tokens returns quickly but cuts the report (stop reason max_tokens). A smaller model may lower quality and long outputs can still exceed the wait. Trick: repeated timeout on a long request → stream it, do not retry harder.",
+      "short": "A long non-streaming request keeps an idle connection open for minutes, so it times out. Streaming keeps data flowing and still gives one final message.",
+      "whyUr": "Lambi non-streaming request mein connection kai minute khaali rehta hai, is liye timeout hota hai. Streaming mein data aata rehta hai aur aakhir mein poora message bhi mil jata hai. Yaad rakho: lambi request baar baar timeout = stream karo, zyada retry nahi."
     },
     {
       "id": 20,
@@ -276,8 +355,12 @@
         "Tell the model in the system prompt that some of the attached image blocks are really documents",
         "Use a document block for PDFs, convert .xlsx to text first, and do not retry a 400 response"
       ],
-      "correct": [3],
-      "explain": "The content block type must match the file type: images go in an image block; PDFs and plain text go in a document block. A mismatch returns 400 invalid request, which is terminal, so five retries can never succeed. Formats the document block does not support, such as .xlsx and .docx, must be converted to plain text first. More retries repeat the same bad request. Base64 changes how the bytes travel, not which formats a block accepts. A system prompt cannot change request validation, which happens before the model runs. Trick: match block to file type; a 400 on ingestion is a routing bug, not a retry case."
+      "correct": [
+        3
+      ],
+      "explain": "The content block type must match the file type: images go in an image block; PDFs and plain text go in a document block. A mismatch returns 400 invalid request, which is terminal, so five retries can never succeed. Formats the document block does not support, such as .xlsx and .docx, must be converted to plain text first. More retries repeat the same bad request. Base64 changes how the bytes travel, not which formats a block accepts. A system prompt cannot change request validation, which happens before the model runs. Trick: match block to file type; a 400 on ingestion is a routing bug, not a retry case.",
+      "short": "The block type must match the file type, and a mismatch is a 400 that no retry can fix. PDFs go in a document block and spreadsheets are converted to text first.",
+      "whyUr": "Block ka type file ke type se match hona chahiye, warna 400 aata hai aur retry se kuch nahi hota. PDF document block mein jati hai, aur xlsx ko pehle text mein badalna hota hai. Yaad rakho: image = image block, PDF = document block, 400 par retry nahi."
     }
   ]
 }

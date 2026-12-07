@@ -258,6 +258,7 @@
         '<ul class="review-opts">' + reviewOptionsHtml(q, state.idx) + '</ul>' +
         '<div class="review-explain"' + (q.explainUr ? ' data-ur="' + q.explainUr.replace(/"/g, '&quot;') + '"' : '') +
           '><strong>Why:</strong> ' + explainHtml(q, state.idx, ok) + '</div>' +
+        whyUrHtml(q) +
         (state.idx < QUESTIONS.length - 1
           ? '<button class="btn-primary learn-next" id="learn-next">Next question →</button>'
           : '<button class="btn-primary learn-next" id="learn-finish">See my results →</button>') +
@@ -602,6 +603,15 @@
     });
     return best;
   }
+  // Daily drills carry a short Roman Urdu reason (q.whyUr). It is shown under
+  // the English explanation in BOTH languages: the learner asked for a short
+  // reason in simple Roman Urdu without having to flip the page language.
+  function whyUrHtml(q) {
+    if (!q.whyUr) return '';
+    var safe = String(q.whyUr).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return '<div class="why-ur"><span class="why-ur-tag">Roman Urdu</span> ' +
+      safe.replace(/(Yaad rakho:)/, '<strong>$1</strong>') + '</div>';
+  }
   function explainHtml(q, i, ok) {
     var raw = String(q.explain);
     var trick = '';
@@ -655,6 +665,7 @@
         '<div class="review-scenario">' + q.scenario + '</div>' +
         '<ul class="review-opts">' + opts + '</ul>' +
         '<div class="review-explain"' + explainUr + '><strong>Why:</strong> ' + explainHtml(q, i, ok) + '</div>' +
+        whyUrHtml(q) +
       '</div>';
     }).join('');
 

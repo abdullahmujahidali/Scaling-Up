@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Day 16 · Eval, Testing, and Debugging (part 2)</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>Day 16 · Eval, Testing, and Debugging (part 2)</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 10-question daily drill · Domain 4 · use Learn mode · about 10 minutes</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>10</b><span>questions</span></div>
+        <div class="exam-fact"><b>15</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~7</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-index.html">Back to the day plan</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">15:00</span></div>
+      <div class="meta">Day 16 · Eval, Testing, and Debugging (part 2)</div>
+      <div class="meta" id="answered-count">0 / 10 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit drill</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-day-16","title":"Day 16 · Eval, Testing, and Debugging (part 2)","minutes":15,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-index.html","backLabel":"Back to the day plan"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 4,
+  "scenario": "A legal-tech startup generates one-paragraph plain-English explanations of contract clauses. Their eval compares each output to a reference paragraph with an exact string match. The score is 2%, yet two lawyers who read 40 outputs said almost all were accurate and clear. Which change makes the eval measure the stated quality goal?",
+  "options": [
+   "Use an LLM-as-judge with a rubric for accuracy and clarity, and calibrate it on the lawyers' grades",
+   "Add the reference paragraphs to the prompt as examples so that the model's wording moves closer to them",
+   "Lower-case both texts and strip the punctuation before comparing, so that small differences in wording no longer fail",
+   "Count an output as correct when it shares at least half of its words with the reference paragraph"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "An open-ended paragraph has many correct wordings, so exact match fails good answers. A judge with a rubric grades quality, and the lawyers' grades calibrate it. Trick: open-ended text = judge + rubric + calibration.",
+  "whyUr": "Paragraph kai tareeqon se sahi likha ja sakta hai, is liye exact match achay jawab bhi fail kar deta hai. Judge rubric se quality check karta hai, aur lawyers ke grades se usay calibrate karte hain. Yaad rakho: khula jawab = judge + rubric + calibration."
+ },
+ {
+  "id": 2,
+  "domain": 4,
+  "scenario": "An accounting firm built an invoice extractor. A developer tested it by hand on 12 clean invoices and it looked perfect, so it shipped. In production, invoices that show both a subtotal and a total often return the subtotal as the amount due. Schema validation passes on every response. Which step addresses the root cause of this gap?",
+  "options": [
+   "Build a golden set from real invoices, with edge cases and human-verified amounts, and grade on it",
+   "Add a second model call that asks the model to double-check each extracted amount before returning it",
+   "Add a stricter JSON schema so that the amount field must be a positive number with two decimals",
+   "Raise max_tokens so that the model has enough room to read the invoice fully before it answers"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Schema validation checks shape, not whether the amount is right. Only a golden set with edge cases and human-verified answers can show this failure and guard against it. Trick: 'worked on my 12 examples' = no golden set.",
+  "whyUr": "Validation sirf shakal check karta hai, subtotal bhi ek valid number hai. Asal masla yeh tha ke edge cases wala graded set tha hi nahi. Yaad rakho: 12 clean examples par chala = golden set nahi tha."
+ },
+ {
+  "id": 3,
+  "domain": 4,
+  "scenario": "A team improved their meeting-notes summarizer. The eval average was 84 before the change and 84 after it, so the lead says the change had no effect and can ship. The eval has 50 cases. A junior engineer is not sure the conclusion is safe. Which check should be done before deciding?",
+  "options": [
+   "Run the eval a second time and ship if the average is again within one point of 84",
+   "Replace the average with the median score so that a few very low cases cannot pull the number down",
+   "Double the number of cases to 100 with generated inputs so that the average becomes more stable",
+   "Read the per-case results to see whether some cases were fixed while other cases broke"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "The same average can hide some cases fixed and others broken. Only the per-case results show which cases changed. Trick: same average is not the same behaviour; read per case.",
+  "whyUr": "Average 84 hi reh sakta hai jab 3 cases theek hue aur 3 naye toot gaye. Yeh sirf per-case results mein dikhta hai. Yaad rakho: same average ka matlab same behaviour nahi."
+ },
+ {
+  "id": 4,
+  "domain": 4,
+  "scenario": "A payments company uses Claude to flag suspicious merchant descriptions. In the labeled eval set, 3 of every 100 descriptions are truly suspicious. A new prompt scores 97% accuracy, and the product manager wants to report that as the quality metric. An engineer notices the new prompt flagged nothing at all. Which metric choice is MOST defensible for this goal?",
+  "options": [
+   "Report accuracy together with the average latency and the average cost of each classification call",
+   "Report the average LLM-as-judge score for how well each flag decision was explained by the model",
+   "Report precision and recall on the suspicious class, with the false-positive rate next to them",
+   "Report accuracy on a balanced copy of the set where clean descriptions are removed until the classes are equal"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "With only 3% positives, a model that flags nothing still gets 97% accuracy. Precision and recall on the suspicious class show the misses and the false alarms. Trick: rare class → precision and recall, never accuracy alone.",
+  "whyUr": "Sirf 3% cases suspicious hain, to kuch bhi flag na karne wala model bhi 97% le aata hai. Precision aur recall dikhate hain ke kitna pakra aur kitna ghalat flag hua. Yaad rakho: rare class = precision aur recall, sirf accuracy nahi."
+ },
+ {
+  "id": 5,
+  "domain": 4,
+  "scenario": "A support agent can escalate a chat to a human. The team's eval has 40 cases, and in all 40 the correct behaviour is to escalate. A new prompt scores 100%. After release, the human queue is flooded because the agent now escalates simple password questions too. What was wrong with the evaluation design?",
+  "options": [
+   "It used a code check on the tool call instead of an LLM-as-judge that could read the whole conversation",
+   "It ran each case once, so run-to-run variation hid the fact that the agent escalates too often",
+   "It had no cases where the agent should NOT escalate, so always escalating scored a perfect result",
+   "It had only 40 cases, and a set of that size is too small to give a pass rate that can be trusted"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Every case expected an escalation, so always escalating scored 100%. The eval needs cases where the agent should not escalate. Trick: test 'should do' AND 'should not do'.",
+  "whyUr": "Sab 40 cases mein sahi jawab escalate tha, to hamesha escalate karne wala agent 100% le aaya. Aise cases bhi daalo jahan escalate nahi karna. Yaad rakho: karna chahiye aur nahi karna chahiye, dono test karo."
+ },
+ {
+  "id": 6,
+  "domain": 4,
+  "scenario": "An HR assistant answers questions from a policy handbook that is placed in the prompt inside document tags. The trace for a failed case shows the full handbook was passed correctly. The employee asked about a sabbatical policy. The handbook has no sabbatical section, yet the assistant described a detailed six-week sabbatical rule. Which revision addresses the cause?",
+  "options": [
+   "Split the handbook into smaller chunks and retrieve only the three chunks that are closest to each question",
+   "Tell the model to answer only from the handbook and to say 'not covered' when no passage supports it",
+   "Add a second copy of the handbook at the end of the prompt so that the model reads the policies twice",
+   "Send the request with a lower temperature setting so that the model writes more careful answers"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The handbook reached the model correctly but had no answer, and the model was never allowed to say so. Limiting it to the handbook with a not covered answer removes the reason to invent. Trick: answer absent from the documents → allow 'not found' and require quotes.",
+  "whyUr": "Handbook sahi pohanchi thi, lekin us mein jawab tha hi nahi aur model ko not covered kehne ki ijazat nahi thi. Usay kaho sirf handbook se jawab de, warna not covered kahe. Yaad rakho: jawab document mein nahi = not found ki ijazat do."
+ },
+ {
+  "id": 7,
+  "domain": 4,
+  "scenario": "A helpdesk agent has a working update_ticket tool. Users ask it to close tickets, and it replies \"I would recommend setting this ticket to closed\" and stops. The trace shows stop_reason end_turn, no tool_use block, and the tool definition present in the request. The system prompt says: \"You can suggest updates to tickets when it seems helpful.\" Which change most directly corrects the behaviour?",
+  "options": [
+   "Add a second tool, close_ticket, so that the model has a more specific tool available for this request",
+   "Rewrite the instruction: when a user asks for a ticket change, the agent must make it with update_ticket",
+   "Raise the effort setting and max_tokens so that the model plans more carefully before it replies",
+   "Set tool_choice so that update_ticket is forced on every turn, including turns where the user only asks a question"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The prompt told the agent it can suggest updates, so it suggested. Telling it to make the change with the tool fixes the instruction that caused the behaviour. Trick: 'suggest' in the prompt → the agent suggests; say 'do it'.",
+  "whyUr": "Prompt mein likha tha suggest karo, to agent ne sirf suggest kiya. Saaf likho ke user kahe to update_ticket se change karo. Yaad rakho: prompt mein suggest = agent sirf suggest karega."
+ },
+ {
+  "id": 8,
+  "domain": 4,
+  "scenario": "A long-running migration agent compacts its own history with a summarizer call when the context gets large. After each compaction the agent re-edits files it already finished and repeats a mistake it had already solved. The summarizer prompt is: \"Summarize the conversation so far.\" Which change addresses the cause of this context loss?",
+  "options": [
+   "Add a system prompt line that tells the agent to remember which files it has already edited",
+   "Move the agent to a model with a larger context window so that compaction happens less often",
+   "Raise max_tokens on the summarizer call so that the summary is allowed to be twice as long",
+   "Tell the summarizer to preserve every file path modified, every decision made, and each error with its resolution"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "The summarizer prompt decides what survives compaction. Naming file paths, decisions and errors keeps the task state the agent was losing. Trick: forgets after compaction → fix the summarizer prompt.",
+  "whyUr": "Compaction mein wohi bachta hai jo summarizer prompt maangta hai. Usay kaho file paths, faislay aur errors zaroor rakhe. Yaad rakho: compaction ke baad bhoolta hai = summarizer prompt fix karo."
+ },
+ {
+  "id": 9,
+  "domain": 4,
+  "scenario": "A nightly job classifies product reviews and a parser reads response JSON with data[\"sentiment\"]. It ran for months. On Tuesday every run failed with KeyError: 'sentiment'; the model now returns the key \"label\" inside a slightly different structure. No code or prompt was changed. The request uses model=\"sonnet\". Which action addresses the root cause and prevents a repeat?",
+  "options": [
+   "Pin the full model ID, keep the prior version, and gate new versions on a regression eval",
+   "Add a retry that resends the request when the expected key is missing from the response JSON",
+   "Change the parser to accept either key name, so that both the old and the new structure can be read",
+   "Add a system prompt line that lists the exact key names and warns the model not to rename them"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The alias moved to a new model, so the output shape changed with no code change. Pinning the model ID and gating new versions on a regression eval stops silent changes. Trick: nothing changed but the output did → alias moved; pin and gate.",
+  "whyUr": "Alias khud naye model par chala gaya, is liye output ki shakal badal gayi. Full model ID pin karo aur naya version regression eval pass kar ke hi aane do. Yaad rakho: kuch nahi badla phir bhi output badla = alias, pin karo."
+ },
+ {
+  "id": 10,
+  "domain": 4,
+  "scenario": "A knowledge-base assistant gave a wrong answer about a warranty period. An engineer opens the trace to decide whether the failure originates in the integration layer or in the model output. Which TWO findings would place the cause in the integration layer? (Select TWO)",
+  "options": [
+   "The logged request has an empty documents block, although the retrieval step logged four matching passages",
+   "An LLM-as-judge gave the answer a faithfulness score of 2 out of 5 with a short explanation",
+   "The logged request contains the correct warranty passage, and the answer states a different period",
+   "A tool_result in the request is an empty string because the tool wrapper swallowed a database exception",
+   "Running the same logged request again produced a correct answer with slightly different wording"
+  ],
+  "correct": [
+   0,
+   3
+  ],
+  "multi": true,
+  "explain": "Both findings show that the request sent to the model was already wrong. A broken handoff and a swallowed tool error are faults in your own code. Trick: wrong request in the trace = integration layer; right request, wrong answer = model output.",
+  "whyUr": "Dono mein model ko jo request gayi woh pehle se ghalat thi: documents khaali, tool result khaali. Yeh tumhare code ka masla hai, model ka nahi. Yaad rakho: request ghalat = integration layer; request theek, jawab ghalat = model output."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=21"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Day 14 · Model Selection and Optimization (part 2)</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>Day 14 · Model Selection and Optimization (part 2)</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 10-question daily drill · Domain 5 · use Learn mode · about 10 minutes</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>10</b><span>questions</span></div>
+        <div class="exam-fact"><b>15</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~7</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-index.html">Back to the day plan</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">15:00</span></div>
+      <div class="meta">Day 14 · Model Selection and Optimization (part 2)</div>
+      <div class="meta" id="answered-count">0 / 10 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit drill</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-day-14","title":"Day 14 · Model Selection and Optimization (part 2)","minutes":15,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-index.html","backLabel":"Back to the day plan"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 5,
+  "scenario": "A consulting firm generates long audit reports. Some reports end in the middle of a section. The logs show HTTP 200 and stop_reason model_context_window_exceeded on those calls. The input on those calls fills about 96% of the model's context window, because the whole client archive is attached each time. max_tokens is already set to the model's maximum. Which change most directly fixes the truncated reports?",
+  "options": [
+   "Send only the archive sections the report needs, so the input leaves room in the window for the output",
+   "Retry the same request up to three times, since the stop reason shows the service was temporarily short of capacity",
+   "Treat this stop reason like end_turn and ask the model to continue in a follow-up message with the same archive",
+   "Lower max_tokens so that the model plans a shorter report and finishes before the limit is reached"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Input and output share one context window. The input fills it, so sending less input leaves room for the report. Trick: window exceeded during output = shrink the INPUT.",
+  "whyUr": "Input aur output ek hi window mein aate hain. Input ne 96% jagah le li, to output ke liye jagah nahi bachi. Yaad rakho: output beech mein ruke aur window exceeded aaye = input chhota karo."
+ },
+ {
+  "id": 2,
+  "domain": 5,
+  "scenario": "An accounts team extracts eight fields from each invoice. The model runs with adaptive thinking at its default effort level. Per-call usage shows input_tokens of about 900 and output_tokens of about 2,300, but the visible JSON answer is only about 150 tokens long. Output is the dominant cost. An eval of 400 labelled invoices exists. Which change addresses the dominant cost driver?",
+  "options": [
+   "Lower the effort level for this step and confirm on the eval that field accuracy still holds",
+   "Set max_tokens to 200 so that the model cannot spend more than the JSON needs on any single invoice",
+   "Put a cache breakpoint on the system prompt so that the instructions are read at the cached rate",
+   "Tell the model in the prompt to use shorter field names so that the JSON answer has fewer tokens"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "The extra output tokens are thinking, and thinking is billed as output. Lower effort means less thinking on a simple extraction task. Trick: big output, small answer = thinking; turn the effort knob.",
+  "whyUr": "Jawab 150 tokens ka hai lekin bill 2,300 ka, baaqi sab thinking hai. Thinking output ki tarah bill hoti hai, aur effort kam karne se woh kam hoti hai. Yaad rakho: output bara, jawab chhota = effort kam karo."
+ },
+ {
+  "id": 3,
+  "domain": 5,
+  "scenario": "A team migrates a planning agent from an older model to the newest model in the same tier. The old code enables thinking with a fixed budget_tokens value of 8,000. On the new model every call returns a 400. The team wants the model to think deeply on hard planning steps and only a little on simple steps. Which change is correct?",
+  "options": [
+   "Use adaptive thinking and set an effort level, so the model itself decides when and how much to think on each step",
+   "Keep budget_tokens and raise max_tokens above it, because the budget must always be smaller than the output cap",
+   "Disable thinking entirely and add the sentence 'think step by step before you answer' to the system prompt",
+   "Double budget_tokens to 16,000, because the new model needs a larger minimum thinking budget to accept the request"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "On current models thinking is adaptive and depth is set with an effort level. The old budget_tokens setting is rejected with a 400. Trick: new models = adaptive thinking + effort; budget_tokens is the old way.",
+  "whyUr": "Naye models par thinking adaptive hai, model khud faisla karta hai kab aur kitna sochna hai. Gehrai effort se set hoti hai, budget_tokens ab 400 deta hai. Yaad rakho: naya model = adaptive thinking + effort."
+ },
+ {
+  "id": 4,
+  "domain": 5,
+  "scenario": "A law firm's tool reviews contracts in several dependent steps. It runs on the Sonnet tier. The team's eval of 200 contracts shows that the tool passes easy and medium cases but fails most of the hardest 12 percent, where clauses refer to each other. A missed clause can cost a client a lot of money. Traffic is about 300 contracts a day. Which decision is BEST justified?",
+  "options": [
+   "Move down to the Haiku tier and run every contract three times, taking the majority answer",
+   "Move this review step up one tier, then confirm on the same eval that the hardest cases now pass",
+   "Keep Sonnet and add twenty more few-shot examples of easy contracts to the system prompt",
+   "Split each contract across five parallel Sonnet subagents and let an orchestrator merge their separate findings"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The eval shows the current tier fails the hardest cases, and a mistake is expensive. That is the condition for moving up a tier, then re-running the eval. Trick: eval fails on the hard tail + mistakes are expensive = step UP, then re-run the eval.",
+  "whyUr": "Eval dikhata hai ke Sonnet mushkil cases mein fail hota hai, aur ghalti mehngi hai. Yahi ooper jane ki shart hai, phir wohi eval dobara chalao. Yaad rakho: eval fail + ghalti mehngi = ek tier ooper."
+ },
+ {
+  "id": 5,
+  "domain": 5,
+  "scenario": "An insurance helpdesk sends all traffic to its most capable model tier. Per-call logs show that about 90 percent of requests are single-fact lookups ('what is my deductible?') and about 10 percent are multi-step coverage analyses. The request type is already known from the form the user fills in. Cost is far over budget. An eval shows that a smaller tier handles the lookups well but fails the analyses. Which design BEST balances quality and cost?",
+  "options": [
+   "Run an orchestrator on the capable tier that plans every request and hands the work to smaller workers",
+   "Use the smaller tier by default and override to the capable tier when the form marks an analysis",
+   "Send everything to the smaller tier, and retry on the capable tier only when a user complains about an answer",
+   "Keep everything on the capable tier but lower max_tokens for requests that the form marks as lookups"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "Traffic is mixed and the form gives a cheap, reliable signal. A small default model with an override for analyses pays the high price only where it is needed. Trick: mixed traffic + cheap signal = route; uniform traffic = pin one model.",
+  "whyUr": "Traffic mila jula hai aur form pehle hi bata deta hai ke request kaunsi hai. Asaan lookups chhote model par, mushkil analysis bare model par. Yaad rakho: mixed traffic + sasta signal = routing."
+ },
+ {
+  "id": 6,
+  "domain": 5,
+  "scenario": "A media company moved its tagging service to a newer model generation in the same tier. The quality eval passed, so the change was promoted. A month later the bill for this service is clearly higher, with the same traffic and the same prompts. Per-call logs show input_tokens is higher for the same article text, and output_tokens rose because the new model's default effort level is different. Which step was missing from the release plan?",
+  "options": [
+   "A longer cache lifetime, so that entries written by the old model stayed readable by the new one",
+   "A retry policy with backoff, so that the new model's failed calls were not billed twice during the first week",
+   "A larger max_tokens value, so that the new model could finish each answer in a single response",
+   "A cost baseline on the new model: re-count tokens with its tokenizer and re-check effort on the eval"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "A new model generation can count tokens differently and use a different default effort. The release plan must re-measure cost as well as quality. Trick: new model = re-measure quality AND tokens.",
+  "whyUr": "Naya model wohi text ko zyada tokens mein gin sakta hai aur uska default effort alag ho sakta hai. Is liye release se pehle quality ke saath cost bhi dobara naapo. Yaad rakho: naya model = quality aur tokens dono check karo."
+ },
+ {
+  "id": 7,
+  "domain": 5,
+  "scenario": "A tutoring app holds long chat sessions of 40 or more turns. The team placed one cache breakpoint on the 3,000-token system prompt. Late in a session the history is about 60,000 tokens and input is the dominant cost. Usage on a late turn shows cache_read_input_tokens 3,000, cache_creation_input_tokens 0 and input_tokens about 57,000. Turns arrive less than a minute apart. Which change produces the largest cost reduction without changing the model's behaviour?",
+  "options": [
+   "Move the chat to a smaller model tier, so the 57,000 uncached tokens are billed at a lower rate",
+   "Rewrite the system prompt to half its length, so that fewer tokens are sent on each of the 40 turns",
+   "Add a rolling breakpoint on the last block of the newest turn, so earlier turns are read from cache",
+   "Set the 1-hour lifetime on the system prompt breakpoint, so the cached prefix is not lost during a long session"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "Only the system prompt is cached, so the whole history is billed at full price every turn. A rolling breakpoint lets each turn read the earlier conversation from cache. Trick: long chat + big input_tokens every turn = the breakpoint is not rolling.",
+  "whyUr": "Sirf system prompt cache se aa raha hai, baaqi 57,000 tokens har turn poore rate par ja rahe hain. Rolling breakpoint se pichhli baat cheet cache se parhi jati hai. Yaad rakho: lambi chat + bara input_tokens = rolling breakpoint."
+ },
+ {
+  "id": 8,
+  "domain": 5,
+  "scenario": "Engineers at a factory ask an assistant questions about one 30,000-token machine manual. The manual and the system prompt are byte-identical on every request and the breakpoint sits at the end of the manual. Each engineer asks a question, works for 20 to 30 minutes, then asks the next one. Usage on almost every request shows cache_creation_input_tokens of about 30,000 and cache_read_input_tokens 0. Which change most directly reduces input cost?",
+  "options": [
+   "Move the breakpoint from the end of the manual to the end of each engineer's question",
+   "Add a second breakpoint in the middle of the manual, so that at least the first half is found in the cache",
+   "Set the 1-hour lifetime on the breakpoint, because the gaps are longer than the default lifetime",
+   "Submit the engineers' questions through the Message Batches API to receive the batch discount"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The prefix is correct, but the default 5-minute lifetime expires during the 20 to 30 minute gaps. The 1-hour lifetime keeps the entry alive for the next question. Trick: correct prefix + gaps of 5 to 60 minutes = the 1-hour lifetime.",
+  "whyUr": "Prefix theek hai, masla time ka hai. Default cache 5 minute ka hai aur sawalon ke beech 20 se 30 minute ka gap hai. Yaad rakho: prefix sahi + gap 5 se 60 minute = 1-hour lifetime."
+ },
+ {
+  "id": 9,
+  "domain": 5,
+  "multi": true,
+  "scenario": "A retailer scores 80,000 customer reviews every night. Each request contains the same 5,000-token scoring rubric and one review. Results are read by a dashboard at 8 am. Today a script loops over the synchronous API at the standard price and often waits on rate limits. Which TWO changes reduce cost the most without changing the output? (Select TWO)",
+  "options": [
+   "Put a cache breakpoint at the end of the shared scoring rubric",
+   "Run the loop with an async client and forty calls in parallel",
+   "Turn on streaming so that each score starts to arrive sooner",
+   "Submit the reviews with batch processing through the Message Batches API",
+   "Move the scoring step to the smallest model tier available"
+  ],
+  "correct": [
+   0,
+   3
+  ],
+  "explain": "Nobody is waiting, so batch gives 50 percent off. The rubric is the same in every request, so caching it stacks on top. Trick: nobody waiting + shared prefix = batch AND cache.",
+  "whyUr": "Raat ko koi wait nahi kar raha, to batch se cost aadhi ho jati hai. Rubric har request mein wohi hai, is liye cache ka faida bhi saath milta hai. Yaad rakho: koi wait nahi + wohi prefix = batch aur cache dono."
+ },
+ {
+  "id": 10,
+  "domain": 5,
+  "scenario": "A code-review service sends, in this order: tool definitions and a system prompt (8,000 tokens, identical for everyone), then one customer's style guide (12,000 tokens, changed about once a week), then the diff to review. It serves 300 customers. The team placed one breakpoint at the end of the style guide. Usage shows cache reads when the same customer sends two diffs in a row, but a 20,000-token cache write whenever the next request comes from a different customer. Which checkpoint placement removes the most repeated cost?",
+  "options": [
+   "Join all 300 style guides into one shared document, so that every customer has the same prefix",
+   "Move each customer's style guide in front of the tool definitions, so that it is cached first",
+   "Keep the single breakpoint but move it to the end of the diff, so that the complete request is stored in the cache",
+   "Add a breakpoint after the system prompt and keep the one after the style guide, as layered breakpoints"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "A cache read only lands where a breakpoint was written. A breakpoint after the shared part lets all customers reuse it, and the second one serves each customer's style guide. Trick: different change speeds = one checkpoint per layer, stable first.",
+  "whyUr": "Cache sirf wahan se parha jata hai jahan pehle breakpoint likha gaya ho. Shared hisse ke baad ek breakpoint lagao to woh sab customers ke kaam aata hai, doosra style guide ke baad. Yaad rakho: alag raftaar se badalne wale hisse = layered breakpoints."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=21"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

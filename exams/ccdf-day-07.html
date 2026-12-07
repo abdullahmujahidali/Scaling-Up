@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Day 7 · Applications and Integration (part 1)</title>
+<link rel="stylesheet" href="../assets/lesson.css?v=17">
+<link rel="stylesheet" href="../assets/exam-runner.css?v=22">
+</head>
+<body>
+<div class="exam-shell">
+
+  <div id="exam-intro">
+    <div class="exam-intro-card">
+      <h1>Day 7 · Applications and Integration (part 1)</h1>
+      <p class="sub">Claude Certified Developer – Foundations (CCDV-F) · 10-question daily drill · Domain 2 · use Learn mode · about 10 minutes</p>
+
+      <div class="exam-facts">
+        <div class="exam-fact"><b>10</b><span>questions</span></div>
+        <div class="exam-fact"><b>15</b><span>minutes</span></div>
+        <div class="exam-fact"><b>720</b><span>pass mark / 1000</span></div>
+        <div class="exam-fact"><b>~7</b><span>correct to pass</span></div>
+      </div>
+
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Sit this like the real thing.</strong> Phone away, no notes, no pausing.
+        The timer does not stop. You get no feedback until you submit — that is deliberate,
+        because guessing under uncertainty is a skill the real exam tests.
+      </p>
+      <p style="font-size:0.88rem;line-height:1.6;">
+        <strong>Never leave a question blank.</strong> There is no penalty for a wrong answer,
+        so a guess is always better than nothing. Flag anything you're unsure of and come
+        back to it. Aim for about <strong>2 minutes per question</strong>.
+      </p>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+        Tip: keyboard shortcuts work — press <strong>1–5</strong> to pick an answer,
+        <strong>←</strong> / <strong>→</strong> to move between questions.
+        Your progress is saved automatically if you close the tab by accident.
+      </p>
+
+      <div style="margin-top:1.3rem;">
+        <button class="btn-primary" id="learn-btn">📘 Learn mode — feedback after every answer</button>
+        <button class="btn-secondary" id="start-btn">⏱ Exam mode — timed, results at the end</button>
+        <button class="btn-secondary" id="resume-btn" style="display:none;"></button>
+        <a class="btn-secondary" href="../ccdf-index.html">Back to the day plan</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-live" style="display:none;">
+    <div class="exam-bar">
+      <div><span class="exam-timer" id="exam-timer">15:00</span></div>
+      <div class="meta">Day 7 · Applications and Integration (part 1)</div>
+      <div class="meta" id="answered-count">0 / 10 answered</div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <div class="exam-nav">
+      <button class="btn-secondary" id="prev-btn">← Previous</button>
+      <button class="btn-secondary" id="next-btn">Next →</button>
+      <button class="btn-primary btn-submit" id="submit-btn">Submit drill</button>
+    </div>
+
+    <div class="palette-wrap">
+      <h3>Question navigator — click any number to jump</h3>
+      <div id="exam-palette"></div>
+    </div>
+  </div>
+
+  <div id="exam-results" style="display:none;"></div>
+
+</div>
+
+<script>
+var EXAM_META = {"id":"ccdf-day-07","title":"Day 7 · Applications and Integration (part 1)","minutes":15,"pass":720,"domainNames":{"1":"Agents & Workflows","2":"Applications & Integration","3":"Claude Code","4":"Eval, Testing & Debugging","5":"Model Selection & Optimization","6":"Prompt & Context Engineering","7":"Security & Safety","8":"Tools & MCP"},"domainWeights":{"1":17,"2":20,"3":8,"4":10,"5":12,"6":15,"7":8,"8":10},"backTo":"ccdf-index.html","backLabel":"Back to the day plan"};
+var QUESTIONS = [
+ {
+  "id": 1,
+  "domain": 2,
+  "scenario": "A travel company built a booking agent on the Messages API with tool use. In one turn Claude returns two tool_use blocks: search_flights (id toolu_A) and search_hotels (id toolu_B). The app runs both tools, then appends one user message with the result for toolu_A and a second user message with the result for toolu_B. The next request fails with a 400 invalid request error. Which change most directly fixes the defect?",
+  "options": [
+   "Send both tool_result blocks, each with its own id, in one user message right after that turn",
+   "Retry the failed request with exponential backoff, because a 400 at this step is often transient",
+   "Rewrite both tool descriptions so that Claude understands the two searches depend on each other",
+   "Set disable_parallel_tool_use so that Claude can only ask for one tool in each assistant turn"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "Every tool call in one assistant turn must be answered in the very next user message, with the same ids. Two separate user messages break the history, so the API rejects it. Trick: one assistant turn with N tool calls = ONE user message with N results.",
+  "whyUr": "Claude ne ek turn mein do tool maange the, to dono results ek hi user message mein jane chahiye, wohi ids ke saath. Do alag messages se history toot jati hai aur 400 error aata hai. Yaad rakho: ek turn ke N tool calls = ek user message mein N results."
+ },
+ {
+  "id": 2,
+  "domain": 2,
+  "scenario": "A logistics company extracts shipment data from long customs documents. The request uses structured output with a JSON schema, so the team removed all validation. About 3% of responses fail in json.loads with \"unexpected end of data\". For those responses the usage shows output tokens exactly equal to max_tokens. Which change most directly fixes the defect?",
+  "options": [
+   "Wrap json.loads in a retry loop that sends the same request again up to three times with backoff",
+   "Add a system prompt line that tells the model to always close every bracket in the JSON it writes",
+   "Read the stop reason before parsing; on max_tokens, re-run with a higher limit or a smaller input",
+   "Add strict: true to the schema so that constrained decoding can no longer produce partial JSON"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The schema only fixes the shape. The output hit the limit, so the JSON was cut, and only the stop reason tells you that. Trick: schema = shape; stop reason = finished or not.",
+  "whyUr": "Structured output sirf shape pakki karta hai, yeh nahi ke jawab poora likha gaya. Yahan output limit lag gayi aur JSON beech mein kat gaya. Yaad rakho: parse karne se pehle stop reason parho, max_tokens = adhoora."
+ },
+ {
+  "id": 3,
+  "domain": 2,
+  "multi": true,
+  "scenario": "A legal-research tool sends a 9,000-token system prompt and 14 tool definitions on every request, with prompt caching enabled by a breakpoint after the system prompt. The usage always shows cache_read_input_tokens: 0. A code review finds that the system prompt starts with \"Current time: <timestamp>\" and that the tools list is built from a Python set, so its order changes between requests. Which TWO changes fix the cause? (Select TWO)",
+  "options": [
+   "Build the tools list in a fixed, sorted order on every single request",
+   "Add three more breakpoints so that more parts of the request are cached",
+   "Change the cache lifetime from the 5-minute default to the 1-hour option",
+   "Move the timestamp out of the system prompt into the latest user message",
+   "Shorten the system prompt so that fewer input tokens are sent each time"
+  ],
+  "correct": [
+   0,
+   3
+  ],
+  "explain": "The cache matches an exact prefix. The timestamp and the changing tool order made the prefix different on every request, so nothing was ever reused. Trick: cache reads = 0 → something before the breakpoint changes every call.",
+  "whyUr": "Cache bilkul same prefix par match karta hai. Timestamp aur tools ki badalti tarteeb har request par prefix badal dete the, is liye cache kabhi use nahi hua. Yaad rakho: cache read 0 = breakpoint se pehle kuch har call par badal raha hai."
+ },
+ {
+  "id": 4,
+  "domain": 2,
+  "scenario": "A startup built a support chat on the Messages API. Each time the user sends a message, the backend calls the API with the system prompt and only that newest user message. Users complain that the assistant forgets the order number they gave two messages earlier. The developer assumed the API keeps the session on the server. Which design decision fixes the cause?",
+  "options": [
+   "Enable prompt caching on the system prompt so earlier turns stay available on the server side",
+   "Add a system prompt instruction that tells the model to remember all details the user gave before",
+   "Store each session's turns in the app's database and send that history with every new request",
+   "Switch to a model with a larger context window so that more of the conversation can be kept"
+  ],
+  "correct": [
+   2
+  ],
+  "explain": "The Messages API is stateless, so the model sees only what is in the current request. The app must store the turns and send them every time. Trick: the model knows only what is in the request; the session lives in YOUR database.",
+  "whyUr": "Messages API kuch yaad nahi rakhta, model sirf wohi dekhta hai jo is request mein hai. Is liye app ko history DB mein rakh kar har call ke saath bhejni hoti hai. Yaad rakho: session tumhari DB mein hai, server par nahi."
+ },
+ {
+  "id": 5,
+  "domain": 2,
+  "scenario": "An accounts-payable team extracts fields from supplier invoices with a tool whose schema marks all nine fields as required, including po_number. Many invoices have no purchase order number. For those invoices the tool input still contains a realistic-looking po_number that does not appear anywhere in the document. Which schema decision most directly corrects the behavior?",
+  "options": [
+   "Make po_number optional or nullable, and keep required only for fields every invoice must have",
+   "Add strict: true to the tool so that the arguments are guaranteed to match the input schema",
+   "Add a system prompt line saying that the model must never invent values for missing fields",
+   "Send each invoice twice and accept po_number only when both of the extractions agree on it"
+  ],
+  "correct": [
+   0
+  ],
+  "explain": "A required field forces the model to give a value even when the invoice has none, so it invents one. An optional or nullable field lets it say the value is absent. Trick: required = \"the call makes no sense without it\"; everything-required = invented data.",
+  "whyUr": "Field required ho to model ko value deni hi parti hai, chahe invoice mein ho ya na ho, is liye woh khud bana leta hai. Optional ya nullable field se woh keh sakta hai ke yeh cheez nahi hai. Yaad rakho: sab kuch required = banaya hua data."
+ },
+ {
+  "id": 6,
+  "domain": 2,
+  "scenario": "A developer adds a deny rule for \"Bash(terraform apply:*)\" to .claude/settings.local.json and confirms on her laptop that Claude Code refuses the command. A week later the CI job, which runs Claude Code on the same repository, executes terraform apply against staging. The repository's .gitignore contains settings.local.json. Which change makes the rule apply in CI as well?",
+  "options": [
+   "Move the rule to her user-level ~/.claude/settings.json so that it applies to all her projects",
+   "Switch the CI job to the plan permission mode so that it only proposes changes to the files",
+   "Add a line to CLAUDE.md that says terraform apply must never be run by the agent in any job",
+   "Put the deny rule in the committed project file .claude/settings.json so every clone gets it"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "settings.local.json is git-ignored, so it exists only on her laptop. The project settings.json is committed, so every clone and the CI job load the deny rule. Trick: local = only me; project = everyone who clones + CI; a deny rule beats an allow rule.",
+  "whyUr": "settings.local.json git-ignored hai, is liye sirf uski laptop par hai aur CI ko kabhi nahi milti. Project wali settings.json commit hoti hai, to har clone aur CI usay load karta hai. Yaad rakho: local = sirf main, project = team + CI."
+ },
+ {
+  "id": 7,
+  "domain": 2,
+  "scenario": "A marketplace keeps its ticket-triage system prompt in an admin screen backed by a database row. Product managers edit it directly in production. Last month accuracy fell from 94% to 81%. Nobody could say which edit caused it, when it happened, or what the earlier text was. The model ID is pinned and did not change. Which change most directly addresses the cause?",
+  "options": [
+   "Move the service to a more capable model tier so that it is less sensitive to prompt wording",
+   "Adopt prompt versioning: keep the prompt in git with the code and run the eval on every change",
+   "Add few-shot examples to the prompt so the classification stays stable when the text is edited",
+   "Restrict the admin screen to two senior product managers and require a comment on every edit"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "The prompt was changed in production with no history, no test and no rollback. Keeping it in git and running the eval on each change gives all three. Trick: a prompt edited in a dashboard is an untested production deploy; version it and gate it with the eval.",
+  "whyUr": "Prompt production mein seedha edit ho raha tha, na history thi, na test, na wapas jane ka raasta. Prompt ko git mein code ke saath rakho aur har change par eval chalao. Yaad rakho: prompt bhi code hai, version aur test karo."
+ },
+ {
+  "id": 8,
+  "domain": 2,
+  "multi": true,
+  "scenario": "A team adds Claude Code to a CI pipeline to fix lint errors on pull requests. The job stalls or fails whenever a command needs approval, because no person is there to answer. The API key is read from a file committed in the repository. The runner is a shared machine with access to deployment credentials. Which TWO changes are the correct CI integration? (Select TWO)",
+  "options": [
+   "Inject the key as an environment variable from the pipeline's secret store",
+   "Use bypassPermissions on the runner so that no command ever waits for approval",
+   "Add a CLAUDE.md line telling the agent not to ask for approval inside CI jobs",
+   "Use the dontAsk mode with explicit allow rules for the commands the job needs",
+   "Copy the key into settings.local.json on the runner instead of the committed file"
+  ],
+  "correct": [
+   0,
+   3
+  ],
+  "explain": "In CI nobody can approve a prompt, so dontAsk runs only the allowed commands and denies the rest. The key must come from the pipeline's secret store, not a file. Trick: CI = dontAsk + allow rules + secret injected by the pipeline.",
+  "whyUr": "CI mein koi insaan yes dabane ke liye nahi hota, to dontAsk mode sirf allowed commands chalata hai aur baaqi khud deny karta hai. Key pipeline ke secret store se env var ban kar aani chahiye, file se nahi. Yaad rakho: CI = dontAsk + allow rules + secret env var."
+ },
+ {
+  "id": 9,
+  "domain": 2,
+  "scenario": "An integration log from a payroll assistant shows, in 40 seconds: one request answered 400 invalid_request_error (\"messages: roles must alternate\") and re-sent six times by the team's wrapper; and several 429 rate limit responses that carry a retry-after header of 20 seconds, each re-sent after 1 second and answered 429 again. Which correction matches the API's error semantics?",
+  "options": [
+   "Treat both errors as terminal and show the user an error at once, so the service is never hammered",
+   "Retry both errors with exponential backoff and jitter, starting at one second, up to six attempts",
+   "Retry the 400 after fixing nothing but with a longer wait, and send the 429 traffic to another key",
+   "Fail fast on the 400 and fix the message order; on each 429, wait as long as retry-after says to do"
+  ],
+  "correct": [
+   3
+  ],
+  "explain": "A 400 means the request is wrong, so sending it again never works. A 429 will pass later, and retry-after says exactly how long to wait. Trick: 400 = fix it; 429 = wait what retry-after says.",
+  "whyUr": "400 ka matlab request hi ghalat hai, dobara bhejne se kabhi nahi chalegi, pehle fix karo. 429 thori der baad chal jayega, aur retry-after header batata hai kitna rukna hai. Yaad rakho: 400 = fix karo, 429 = retry-after jitna ruko."
+ },
+ {
+  "id": 10,
+  "domain": 2,
+  "scenario": "A consulting firm generates 30-page reports with one non-streaming request and a very large max_tokens value. About one request in four ends with a timeout after several minutes. The wrapper then retries, so some reports are paid for two or three times before they succeed. Short requests in the same service never time out. Which change addresses the cause?",
+  "options": [
+   "Move the report requests to a smaller, faster model so that they finish before the timeout",
+   "Send the long request with streaming and build the final message from the stream when it ends",
+   "Lower max_tokens to a small value so that each of the report requests always returns quickly",
+   "Raise the retry count from three to six so that a long report has more chances to complete"
+  ],
+  "correct": [
+   1
+  ],
+  "explain": "A long non-streaming request keeps an idle connection open for minutes, so it times out. Streaming keeps data flowing and still gives one final message. Trick: repeated timeout on a long request → stream it, do not retry harder.",
+  "whyUr": "Lambi non-streaming request mein connection kai minute khaali rehta hai, is liye timeout hota hai. Streaming mein data aata rehta hai aur aakhir mein poora message bhi mil jata hai. Yaad rakho: lambi request baar baar timeout = stream karo, zyada retry nahi."
+ }
+];
+</script>
+<script src="../assets/exam-engine.js?v=21"></script>
+<script src="../assets/i18n.js?v=17"></script>
+</body>
+</html>

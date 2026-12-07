@@ -1,0 +1,179 @@
+{
+ "meta": {
+  "id": "ccdf-day-10",
+  "cert": "ccdf",
+  "review": true,
+  "minutes": 15,
+  "title": "Day 10 · Agents and Workflows (part 2)",
+  "kind": "10-question daily drill",
+  "noun": "drill",
+  "focus": "Domain 1 · use Learn mode · about 10 minutes",
+  "backTo": "ccdf-index.html",
+  "backLabel": "Back to the day plan"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "domain": 1,
+   "scenario": "A clinic group is building a long-running agentic assistant that reads patient records (PHI). Its contract requires a HIPAA BAA-covered configuration with zero data retention. The team prefers Claude Managed Agents because they would not need to build a sandbox. In Managed Agents, session state is stored on Anthropic's side. Which execution environment should they choose?",
+   "options": [
+    "Claude Managed Agents, with a system prompt rule that forbids the agent from keeping any patient data in the session.",
+    "Claude Managed Agents, with each session archived by a script as soon as the agent has finished its work on a record.",
+    "A self-hosted harness: the Claude Agent SDK or a raw Messages API loop in their own process, on a covered configuration.",
+    "Claude Managed Agents with much shorter sessions, so that less patient data is held at any one time by the managed runtime."
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "Managed Agents keeps session state on Anthropic's side, so it does not fit a zero-retention, BAA-covered contract. A loop the team hosts itself keeps that under their control. Trick: PHI or ZDR in the scenario = self-hosted loop, not Managed Agents.",
+   "whyUr": "Managed Agents mein session ka data Anthropic ki side par store hota hai, is liye PHI aur zero retention ke saath nahi chalta. Apna harness (Agent SDK ya raw loop) tumhare control mein rehta hai. Yaad rakho: PHI ya ZDR = self-hosted loop."
+  },
+  {
+   "id": 2,
+   "domain": 1,
+   "scenario": "A procurement team wants a report comparing eight vendors. Each vendor's public documentation is large and has nothing to do with the other seven. A single agent reads everything itself: it takes very long and its context window fills before the eighth vendor. The team accepts a higher token cost for a better, faster report. Which design BEST fits?",
+   "options": [
+    "A fixed chain of eight calls, where each call receives the full text gathered by all earlier calls plus one more vendor.",
+    "The same single agent with a larger max_tokens value, so that it has room left to finish reading the eighth vendor.",
+    "An orchestrator that sends one subagent per vendor in parallel; each returns a short summary and the lead combines them.",
+    "Eight subagents that all write into one shared transcript, so every subagent can see everything the others have read."
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "The eight vendors are independent and too big for one window. Each subagent reads one vendor in its own context and returns only a short summary. Trick: independent parts + big reading = fan out, and each worker returns a summary.",
+   "whyUr": "Aath vendors alag alag hain aur ek window mein fit nahi hote. Har subagent apne context mein ek vendor parhta hai aur sirf chhoti summary wapas deta hai. Yaad rakho: independent hisse + bohot reading = orchestrator aur subagents."
+  },
+  {
+   "id": 3,
+   "domain": 1,
+   "scenario": "A support team needs each incoming ticket placed in exactly one of five queues. A developer built an agent with a loop and three tools for this. It is slow, it costs a lot, and it sometimes ends without choosing a queue. The label depends only on the ticket text. Which design is the BEST fit?",
+   "options": [
+    "One API call per ticket with a fixed label set as structured output; no loop and no tools.",
+    "The same agent with a smaller, faster model, so that each loop iteration costs less.",
+    "An orchestrator with one subagent per queue, where each subagent votes on whether the ticket is its own.",
+    "The same agent with prompt caching on its tool definitions, so that repeated turns are cheaper."
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "The label depends only on the ticket text, so there is nothing to explore. One call with a fixed label set is enough; a loop only adds cost and a way to end without an answer. Trick: if one call can do it, the agent is the wrong answer.",
+   "whyUr": "Label sirf ticket ke text se nikalta hai, dhoondne ko kuch nahi. Ek call fixed labels ke saath kaafi hai, loop sirf cost aur time barhata hai. Yaad rakho: ek call se ho jaye to agent mat banao."
+  },
+  {
+   "id": 4,
+   "domain": 1,
+   "scenario": "A developer registers a guard in the Agent SDK like this: HookMatcher(matcher=\"/srv/prod/*\", hooks=[guard]) under PreToolUse. The guard should block writes to production files, but logs show the callback never runs, and the agent keeps editing files under /srv/prod/. Which change fixes the hook configuration?",
+   "options": [
+    "Use a tool-name matcher such as \"Write|Edit\" and check the file path inside the guard callback itself.",
+    "Register the same matcher under PostToolUse, where the final file path is always known to the hook.",
+    "Change the matcher to a full regular expression with anchors, such as \"^/srv/prod/.*$\", so it matches.",
+    "Set permission_mode to \"default\", because hooks only run when the agent has to ask for permission."
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "The matcher is compared with the tool name, not the file path, so a path pattern never matches. Match Write|Edit and check the path inside the callback. Trick: matcher = which tool; callback = which path.",
+   "whyUr": "Matcher tool ke naam se match hota hai, file path se nahi, is liye hook kabhi chala hi nahi. Write|Edit match karo aur path callback ke andar check karo. Yaad rakho: matcher = kaunsa tool, callback = kaunsa path."
+  },
+  {
+   "id": 5,
+   "domain": 1,
+   "scenario": "An Agent SDK job runs in a throwaway container with permission_mode=\"bypassPermissions\" and allowed_tools=[\"Read\", \"Grep\"]. The team believed the agent could only read. The trace shows several Bash calls that ran without any prompt. Which change most directly fixes the configuration?",
+   "options": [
+    "Add \"Bash\" to disallowed_tools, because allowed_tools only pre-approves tools and does not remove the others.",
+    "Remove every mention of shell commands from the system prompt, so the model has no reason to choose the Bash tool.",
+    "Lower max_turns to a small number, so the agent runs out of turns before it gets as far as calling the Bash tool.",
+    "Move \"Read\" and \"Grep\" into a subagent definition, because tool lists are only enforced inside subagents."
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "allowed_tools only pre-approves tools; the other tools stay available. disallowed_tools is what actually blocks Bash. Trick: allowed = 'do not ask me'; disallowed = 'never'.",
+   "whyUr": "allowed_tools sirf yeh kehta hai ke in tools ke liye mat poocho, baaqi tools phir bhi available hain. Bash ko rokna hai to usay disallowed_tools mein daalo. Yaad rakho: allowed = mat poocho, disallowed = kabhi nahi."
+  },
+  {
+   "id": 6,
+   "domain": 1,
+   "scenario": "A team wrote a custom harness on the raw Messages API. When Claude asks for two tools in one turn, the next request fails with a 400 validation error. The code saves only the text of the assistant turn, and sends back the result of the first tool only. Which TWO changes fix the agent loop? (Select TWO)",
+   "options": [
+    "Append the full response.content, including every tool_use block, as the assistant turn.",
+    "Retry the request with exponential backoff, because a 400 is often a short-lived failure.",
+    "Return a tool_result for every tool_use id, all together in the one following user message.",
+    "Raise max_tokens so that the model has room to finish both tool calls in a single response.",
+    "Add a system prompt line asking the model to request only one tool in each of its turns."
+   ],
+   "correct": [
+    0,
+    2
+   ],
+   "explain": "Every tool_use block must be answered by a tool_result with the same id in the next user message. So keep the full assistant content and return all results together. Trick: full content in, every id answered, one user message.",
+   "multi": true,
+   "whyUr": "API ka rule hai ke har tool_use id ka tool_result agle user message mein ho. Is liye poora response.content save karo aur saare results ek hi message mein bhejo. Yaad rakho: poora content, har id ka jawab, ek message."
+  },
+  {
+   "id": 7,
+   "domain": 1,
+   "scenario": "An agent chooses the right tools for the first nine turns. From about turn ten it picks wrong tools and stops following the output format. Each tool result is about 3,000 tokens and nothing is ever removed from the history. The team is busy rewriting the tool descriptions. Which pattern is missing?",
+   "options": [
+    "Tool description design: the descriptions overlap, so each one needs a line on when not to use it.",
+    "Context-window management: clear used tool results and compact before early instructions get lost.",
+    "Output control: raise max_tokens so the model has enough room to produce the full output format again.",
+    "Prompt design: add more few-shot examples of correct tool choices to the system prompt for later turns."
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "It works for nine turns and then fails, so the cause is a full context, not the descriptions. Large tool results crowd out the early instructions until you clear and compact. Trick: breaks after N turns = check context fill before you touch the schema.",
+   "whyUr": "Pehle nau turns theek the, is liye tool descriptions ka masla nahi. Bare tool results ne context bhar diya aur shuru ki instructions dab gayin. Yaad rakho: turn N ke baad kharab = context check karo."
+  },
+  {
+   "id": 8,
+   "domain": 1,
+   "scenario": "A trace from an order-support agent shows: turn 14 search_orders {\"q\": \"A-1193\"} -> []; turn 15 the same call -> []; and so on, identical, up to turn 41, when the job was killed by hand. No error was raised. Which pattern is missing?",
+   "options": [
+    "Loop termination: a turn cap, plus stopping and escalating when the same empty result repeats.",
+    "Retry handling: exponential backoff between calls, so the order service has time to recover.",
+    "Tool description: a clearer explanation of the q parameter, with an example of a valid order id.",
+    "Model selection: a more capable model that would understand that the order does not exist at all."
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "The same call returns the same empty result for dozens of turns, so the loop has no exit condition. A turn cap and a stop-and-escalate rule end it. Trick: same call, same result, many turns = missing termination.",
+   "whyUr": "Wohi call wohi khali result baar baar, matlab loop ke paas rukne ki koi shart nahi. Turn cap lagao aur khali result repeat ho to insaan ko de do. Yaad rakho: same call, same result = termination missing."
+  },
+  {
+   "id": 9,
+   "domain": 1,
+   "scenario": "In a long Agent SDK session the first user prompt says: never touch the billing module. The trace shows a compact_boundary system message at turn 60. From turn 64 the agent edits files in billing/. Which change BEST prevents this?",
+   "options": [
+    "Write the rule twice in the first prompt, at the start and at the end, so the summary is more likely to keep it.",
+    "Put the rule in CLAUDE.md (loaded via setting_sources) and also enforce it with a PreToolUse hook on edits.",
+    "Raise max_turns, so that the session has enough turns left to notice the mistake and repair the billing files.",
+    "Lower the effort level, so that the session uses fewer tokens and reaches the compaction point much later."
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "Compaction summarized the old history and dropped a rule that lived only in the first prompt. CLAUDE.md is sent on every request, and a PreToolUse hook enforces the rule in code. Trick: rule gone after compaction = it lived in the chat; move it to CLAUDE.md and a hook.",
+   "whyUr": "Compaction ne purani chat ki summary banayi aur pehle prompt ka rule gir gaya. CLAUDE.md har request mein jata hai, aur PreToolUse hook rule ko code se pakka karta hai. Yaad rakho: zaroori rule chat mein nahi, CLAUDE.md aur hook mein."
+  },
+  {
+   "id": 10,
+   "domain": 1,
+   "scenario": "An agent has 34 tools registered \"just in case\". It really needs five. From the very first turn of each run it often picks a wrong tool, and several tools have nearly the same description. Context usage is low throughout. Which change most directly corrects the behavior?",
+   "options": [
+    "Compact the conversation earlier, so that the tool definitions stay fresh in the model's context.",
+    "Force a specific tool with tool_choice on every turn, so the model cannot select a wrong one.",
+    "Switch to the most capable model tier, which is better at choosing among similar tools.",
+    "Register only the minimum tool set, and sharpen the tool descriptions that still overlap."
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "Wrong picks from the first turn with low context usage point to too many, overlapping tools. A minimum set with clearly different descriptions removes the wrong choices. Trick: wrong tool from turn 1 = too many or overlapping tools; wrong tool after turn N = context fill.",
+   "whyUr": "Pehle hi turn se ghalat tool aur context khali, matlab tools bohot zyada aur ek jaise hain. Sirf zaroori tools rakho aur descriptions alag alag karo. Yaad rakho: turn 1 se ghalat = over-tooling."
+  }
+ ]
+}

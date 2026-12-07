@@ -1,0 +1,179 @@
+{
+ "meta": {
+  "id": "ccdf-day-02",
+  "cert": "ccdf",
+  "review": true,
+  "minutes": 15,
+  "title": "Day 2 · Claude Code (part 2)",
+  "kind": "10-question daily drill",
+  "noun": "drill",
+  "focus": "Domain 3 · use Learn mode · about 10 minutes",
+  "backTo": "ccdf-index.html",
+  "backLabel": "Back to the day plan"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "domain": 3,
+   "scenario": "A bank's security team requires that Claude Code can never read .env.production on any developer laptop. The rule must hold even when a developer starts a session with --dangerously-skip-permissions, and developers must not be able to remove it. Which control BEST meets the requirement?",
+   "options": [
+    "A deny rule for that file in each developer's ~/.claude/settings.json file",
+    "A deny rule for that file in the managed settings that the company deploys",
+    "A managed CLAUDE.md that tells Claude never to open production env files",
+    "A defaultMode of plan in the committed project .claude/settings.json file"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "A deny rule blocks in every permission mode, even bypass. Managed settings sit at the top, so no developer can remove it. Trick: must hold for everyone + cannot be removed = managed deny rule.",
+   "whyUr": "Deny rule har mode mein block karta hai, bypass mode mein bhi. Managed settings sab se upar hain, developer inko hata nahi sakta. Yaad rakho: sab ke liye aur hatana mana = managed deny rule."
+  },
+  {
+   "id": 2,
+   "domain": 3,
+   "scenario": "A monorepo has a root CLAUDE.md and a second file at services/billing/CLAUDE.md that holds the billing team's conventions. A developer starts Claude Code at the repo root and immediately asks, \"What are our rules for money rounding?\" Claude answers from general knowledge and does not mention the billing conventions. No file under services/billing has been opened yet. Which explanation is correct?",
+   "options": [
+    "The root CLAUDE.md overrides every CLAUDE.md below it, so the billing file is never used",
+    "The billing file must be named CLAUDE.local.md to be loaded from a subdirectory at all",
+    "A CLAUDE.md in a subdirectory loads only when Claude reads a file in that subdirectory",
+    "Claude Code loads only one CLAUDE.md per session, and the root one was found first"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "A CLAUDE.md in a subfolder loads only when Claude reads a file in that subfolder. No billing file was opened yet, so its rules were not in context. Trick: above = at launch, below = on demand.",
+   "whyUr": "Subfolder ki CLAUDE.md tab load hoti hai jab Claude us folder ki koi file parhe. Abhi billing ki koi file khuli nahi thi, is liye rules context mein nahi the. Yaad rakho: upar wali files launch par, neeche wali zaroorat par."
+  },
+  {
+   "id": 3,
+   "domain": 3,
+   "scenario": "A Django team runs a nightly Celery task that calls claude -p \"Summarize the risky changes in today's diff\" and stores the answer. The task reads stdout as plain text and cuts out the summary with a regular expression. Twice this month the wording of the answer changed and the task stored an empty summary. The run itself succeeded each time. Which change most directly fixes the defect?",
+   "options": [
+    "Add --max-turns 1 so that the answer stays short and keeps one wording",
+    "Add --verbose so that stdout carries more detail for the expression to match",
+    "Add a prompt line that tells Claude to always start the answer with SUMMARY:",
+    "Add --output-format json and read the summary text from the result field"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "The bug is in how the script reads free text. JSON output always puts the answer in the result field, so wording changes cannot break it. Trick: a script reads JSON fields, never free text.",
+   "whyUr": "Masla model mein nahi, script ke text parhne ke tareeqe mein hai. JSON output mein jawab hamesha result field mein hota hai, wording badalne se kuch nahi tootta. Yaad rakho: script JSON field parhti hai, free text nahi."
+  },
+  {
+   "id": 4,
+   "domain": 3,
+   "scenario": "A team keeps one long Claude Code session that analysed a legacy module. Two engineers each run claude --resume with the same session ID at the same time, because both want to try a different refactor from that same starting point. Later, when the session is resumed again, some messages from one engineer are missing. Which change fixes this session management problem while keeping the shared starting point?",
+   "options": [
+    "Each engineer adds --fork-session when resuming, so that each gets a new session ID",
+    "Each engineer uses --continue instead, so that the newest conversation is loaded",
+    "Each engineer runs /compact first, so that the transcript is small before they start",
+    "Each engineer passes --session-id with the same value to keep the two runs together"
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "Two runs that resume one session write to the same transcript and lose messages. Forking gives each run its own session ID from the same history. Trick: same start, different paths = fork the session.",
+   "whyUr": "Jab do log ek hi session resume karte hain to dono ek hi transcript mein likhte hain aur messages gum ho jate hain. Fork se har ek ko nayi session ID milti hai, history wohi rehti hai. Yaad rakho: same start, alag raste = fork-session."
+  },
+  {
+   "id": 5,
+   "domain": 3,
+   "scenario": "An engineer starts a long refactor from the Claude mobile app on the train. The task runs as a cloud session on the web. At the office the engineer wants to continue that same session in the terminal CLI, so that local test databases can be used. Which action does this?",
+   "options": [
+    "Run claude --continue in the repo folder to load the most recent conversation",
+    "Run claude --teleport and pick the cloud session to pull it into the terminal",
+    "Run /desktop in a new terminal session to hand the work to the desktop app",
+    "Turn on Remote Control in the terminal so that the phone can drive the session"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "The session lives in the cloud, not on the laptop. Teleport pulls a cloud session down into the local terminal. Trick: cloud to terminal = teleport.",
+   "whyUr": "Session cloud mein chal raha hai, laptop par nahi, is liye --continue usko dekh nahi sakta. Teleport cloud session ko terminal mein le aata hai. Yaad rakho: cloud se terminal = teleport."
+  },
+  {
+   "id": 6,
+   "domain": 3,
+   "scenario": "A team keeps its database migration rules in .claude/rules/migrations.md. The file has no frontmatter. The team expected the rules to apply only when Claude works on db/migrations, but the file is in context in every session, including pure frontend sessions. Which change makes the Rules file load only for migration files?",
+   "options": [
+    "Add YAML frontmatter with a paths glob such as db/migrations/** to the file",
+    "Rename the file so that its name is the same as the folder it describes",
+    "Reference the file from CLAUDE.md with an @path import under a clear heading",
+    "Add disable-model-invocation: true as frontmatter at the top of the file"
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "A Rules file is scoped by the paths glob in its frontmatter. Without paths it loads in every session, like CLAUDE.md. Trick: Rules scope lives in frontmatter, not in the folder or the name.",
+   "whyUr": "Rules file ka scope frontmatter ke paths glob se aata hai, file ke naam ya folder se nahi. paths na ho to file har session mein load hoti hai. Yaad rakho: Rules ka scope = paths frontmatter."
+  },
+  {
+   "id": 7,
+   "domain": 3,
+   "scenario": "A team wrote a PreToolUse hook for Write and Edit. The script reads the tool call from stdin, and when the path starts with deploy/prod/ it prints \"blocked: production config\" and runs exit 1. In testing, Claude Code shows the message but the file is still written. Which change most directly makes the hook block the write?",
+   "options": [
+    "Register the same script under PostToolUse so it can undo the write afterwards",
+    "Change the matcher to * so that the hook is attached to every tool Claude can call",
+    "Print the message to stdout as plain text instead of writing it to stderr",
+    "Exit with code 2 instead of 1 and write the reason for the block to stderr"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "Only exit code 2 is a blocking error for a PreToolUse hook. Exit 1 is a non-blocking error, so the write went ahead. Trick: block = PreToolUse + exit 2.",
+   "whyUr": "PreToolUse hook sirf exit code 2 par block karta hai. exit 1 non-blocking error hai, is liye file likh di gayi. Yaad rakho: block = PreToolUse + exit 2."
+  },
+  {
+   "id": 8,
+   "domain": 3,
+   "scenario": "A team has a Skill at .claude/skills/deploy-prod/SKILL.md. A developer wrote \"looks good, ship it\" while reviewing a diff, and Claude loaded the Skill by itself and started a production deploy. The team wants the Skill to run only when a person types the slash command /deploy-prod. Which change does this?",
+   "options": [
+    "Add user-invocable: false to the frontmatter of the Skill",
+    "Add disable-model-invocation: true to the Skill frontmatter",
+    "Rewrite the description to say the Skill is for explicit deploy requests only",
+    "Move the Skill file into the older .claude/commands/ directory as deploy-prod.md"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "This field stops Claude from loading the Skill by itself. A person can still run it by typing the command. Trick: only a human may trigger it = disable-model-invocation.",
+   "whyUr": "disable-model-invocation: true ke baad Claude yeh Skill khud nahi chala sakta. Insaan ab bhi /deploy-prod type karke chala sakta hai. Yaad rakho: sirf insaan chalaye = disable-model-invocation."
+  },
+  {
+   "id": 9,
+   "domain": 3,
+   "scenario": "A platform group maintains four Skills, two hooks and one MCP server configuration for code review. Sixty engineers in eleven repos copy these files by hand, and versions have drifted. The group wants one install step, updates that carry a version, and the same setup for everyone. Which packaging choice BEST supports this distribution?",
+   "options": [
+    "A shared wiki page with the files attached and copy instructions for each repo",
+    "A long section in each repo's CLAUDE.md that contains the text of all four Skills",
+    "A plugin that bundles all the components, published through a team marketplace",
+    "A setup script that writes the files into every engineer's ~/.claude/ directory"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "Hand copies caused the drift. A plugin ships skills, hooks and MCP config as one versioned unit from a marketplace. Trick: share + version + one unit = plugin.",
+   "whyUr": "Masla haath se copy karne ka hai, is se versions alag ho gaye. Plugin skills, hooks aur MCP config ko ek version wale bundle mein deta hai, sab marketplace se install karte hain. Yaad rakho: share + version = plugin."
+  },
+  {
+   "id": 10,
+   "domain": 3,
+   "multi": true,
+   "scenario": "A fintech team wants two things from Claude Code. Requirement A: a commit that contains an API key must be blocked every single time, whatever the model decides. Requirement B: an API style guide should be in context only while Claude works on files under api/**/*.py, and not in other sessions. Which TWO choices match the right mechanism to each requirement? (Select TWO)",
+   "options": [
+    "For A, a Skill named secret-check whose description says to use it before each commit",
+    "For A, a PreToolUse hook that inspects the commit command and exits with code 2",
+    "For B, a section in the project CLAUDE.md with the heading: Only for the api folder",
+    "For B, a Rules file whose frontmatter sets paths to api/**/*.py",
+    "For A, a subagent that reviews staged files when the main conversation delegates to it"
+   ],
+   "correct": [
+    1,
+    3
+   ],
+   "explain": "A hook runs every time, whatever the model decides. A Rules file with a paths glob loads only for the matching files. Trick: must happen = hook, only some files = Rules with paths.",
+   "whyUr": "Jo kaam har baar zaroor hona hai uske liye hook chahiye, kyunke hook model ki marzi par nahi chalta. Jo guide sirf kuch files ke liye hai woh paths wali Rules file mein jati hai. Yaad rakho: every time = hook, kuch files = Rules with paths."
+  }
+ ]
+}

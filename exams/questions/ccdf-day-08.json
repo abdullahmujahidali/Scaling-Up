@@ -1,0 +1,179 @@
+{
+ "meta": {
+  "id": "ccdf-day-08",
+  "cert": "ccdf",
+  "review": true,
+  "minutes": 15,
+  "title": "Day 8 · Applications and Integration (part 2)",
+  "kind": "10-question daily drill",
+  "noun": "drill",
+  "focus": "Domain 2 · use Learn mode · about 10 minutes",
+  "backTo": "ccdf-index.html",
+  "backLabel": "Back to the day plan"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "domain": 2,
+   "scenario": "A fintech team runs an agent with thinking enabled and several tools. To save tokens, a developer added a step that removes every thinking block from the assistant turn before the turn is appended to history. Since that change, the second request of every tool use conversation is rejected by the API. The first request always works. Which change fixes the cause?",
+   "options": [
+    "Lower the effort setting so that the model produces shorter thinking blocks in each turn",
+    "Replace each thinking block with a one-line summary so the history stays small but complete",
+    "Send every thinking block back unchanged, and reduce context with pruning or compaction instead",
+    "Turn thinking off for all requests in the loop, because tool use and thinking cannot be combined"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "Each thinking block has a signature and must go back unchanged on the next call. Removing it breaks the request, so save context by pruning or compaction instead. Trick: thinking blocks go back exactly as they came.",
+   "whyUr": "Har thinking block par signature hota hai, is liye usay bina badle wapas bhejna zaroori hai. Block nikaal doge to API request reject kar deta hai. Yaad rakho: thinking blocks jaise aaye waise wapas bhejo."
+  },
+  {
+   "id": 2,
+   "domain": 2,
+   "scenario": "An insurer must classify 80,000 scanned claim forms every night using vision. The results are loaded into a report at 8 a.m. Nobody watches the job. Today a script loops over the normal Messages API in chunks of 100 requests, often hits the rate limit, and costs more than the budget. Which design BEST meets the requirement?",
+   "options": [
+    "Submit the requests to the Message Batches API with a custom_id each, and poll until it ends",
+    "Keep the loop, switch to the async client and run 500 requests at the same time to finish sooner",
+    "Keep the loop and turn on streaming, so that each classification starts to arrive much earlier",
+    "Keep the loop and move every request to a larger model tier that has a bigger context window"
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "Nobody is waiting and the volume is large, so this is batch work. The Batches API is half the price and custom_id matches each result to its form. Trick: no human waiting + big volume = Batches, and chunked loops are NOT batch.",
+   "whyUr": "Koi insaan jawab ka intezar nahi kar raha aur kaam bohot zyada hai, to yeh batch ka kaam hai. Batches API 50% sasta hai aur custom_id se har result apni request se mil jata hai. Yaad rakho: koi wait nahi kar raha + bara volume = Batches."
+  },
+  {
+   "id": 3,
+   "domain": 2,
+   "scenario": "A team moved a coding helper from the Claude Code CLI to a backend service built with the Agent SDK. In the CLI, the agent always ran the project's test command from CLAUDE.md before finishing. In the service, on the same repository, it never runs the tests. The service trace shows the system prompt the team wrote, but no CLAUDE.md content anywhere. Which change most directly fixes this?",
+   "options": [
+    "Shorten CLAUDE.md to under 100 lines, because long files dilute the rules that matter most",
+    "Raise the effort level in the service so that the agent plans its final steps more carefully",
+    "Configure the SDK's setting sources so that the project's filesystem settings are now loaded",
+    "Add a larger max_tokens value so that the agent has room to run the tests before it stops"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "The CLI loads CLAUDE.md by itself, but the Agent SDK loads it only when the setting sources are configured. The rule never reached the model. Trick: \"worked in the CLI, not in the SDK service\" → check what that surface loads.",
+   "whyUr": "CLI har session mein CLAUDE.md khud load karta hai, magar Agent SDK tab load karta hai jab setting sources set hon. Service mein rule model tak pohancha hi nahi. Yaad rakho: CLI mein chala, SDK mein nahi = dekho us surface ne kya load kiya."
+  },
+  {
+   "id": 4,
+   "domain": 2,
+   "scenario": "A multi-tenant document app uploads each customer's contracts through the Files API. The browser keeps the returned file_id and sends it back with each question; the backend places that id in a document block. A tester changes the id in the browser to another value and receives a summary of a different customer's contract. Which change BEST closes this gap?",
+   "options": [
+    "Add a system prompt rule telling Claude to refuse to summarise files that belong to other users",
+    "Keep the user-to-file mapping on the server and never accept a file_id sent by the client",
+    "Send each contract as base64 in every request so that file ids are not used in the app at all",
+    "Ask Claude to check the customer name inside each document before it writes any summary"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "Uploaded files belong to the whole workspace, not to one user. The server must own the user-to-file mapping, or any user can read any file id. Trick: file ids are server-side references, never user input.",
+   "whyUr": "Upload ki hui file poore workspace ki hoti hai, kisi ek user ki nahi. Browser se aaya file_id maan loge to ek user doosre ki file parh lega. Yaad rakho: file_id server ki cheez hai, user se kabhi mat lo."
+  },
+  {
+   "id": 5,
+   "domain": 2,
+   "multi": true,
+   "scenario": "A bank's assistant has a custom tool get_customer(customer_id). The tool code runs SELECT * and returns the whole row as the tool result, including internal risk notes and a password hash. It also returns any customer the model asks for, without checking who is logged in. A security review asks what crosses the application boundary. Which TWO changes address the cause? (Select TWO)",
+   "options": [
+    "Tell the model in the system prompt to ignore sensitive fields in tool results",
+    "Shape the tool result so that it returns only the fields the task needs",
+    "Describe the sensitive columns as hidden in the tool's description text",
+    "Check in the tool code that the logged-in user may read that customer",
+    "Raise the effort level so the model reasons more carefully about privacy"
+   ],
+   "correct": [
+    1,
+    3
+   ],
+   "explain": "A custom tool runs in your app, and everything in the tool result goes to the model. So you filter the fields and check access in the tool code. Trick: if it is in the tool result, the model has it; filter and authorise in code.",
+   "whyUr": "Custom tool tumhari app ke andar chalta hai, aur tool result mein jo bhi ho woh poora model ko jata hai. Is liye fields kam karo aur access check tool ke code mein karo. Yaad rakho: jo tool result mein gaya, woh model ke paas hai."
+  },
+  {
+   "id": 6,
+   "domain": 2,
+   "scenario": "A news-summary service calls the API with a model alias. On Tuesday, with no deployment, summaries become twice as long and a field the frontend reads is sometimes missing. The team discovers that the alias now resolves to a newer model. They cannot return to Monday's behavior because they do not know which exact model was serving then. Which practice prevents this class of incident?",
+   "options": [
+    "Add output length limits to the system prompt and re-test the summaries after each new model",
+    "Make the frontend tolerant of missing fields and log a warning each time a field is not present",
+    "Subscribe to release notes and plan a prompt review in the week when a new model is announced",
+    "Use model version pinning, keep the prior pinned ID, and gate each upgrade on a full eval run"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "An alias moves to newer models with no deploy. A pinned model ID is a fixed snapshot, the prior ID gives a rollback, and the eval decides each upgrade. Trick: alias = \"current edition\"; pin = one fixed edition + rollback + eval gate.",
+   "whyUr": "Alias khud naye model par chala jata hai, bina kisi deploy ke. Poora model ID pin karo, pichla ID rakho, aur upgrade tabhi karo jab eval pass ho. Yaad rakho: alias chalta hua nishana hai, pin fixed hai."
+  },
+  {
+   "id": 7,
+   "domain": 2,
+   "scenario": "A platform team publishes a Claude Code plugin with a release skill and a hook that runs a validation script. It installs without errors on every laptop. On every machine except the author's, the hook fails: the script path is /Users/dana/work/tools/validate.sh, and the script reads an environment variable RELEASE_TOKEN that the README never mentions. Which fix handles the plugin dependencies correctly?",
+   "options": [
+    "Ask every engineer to create the same folder path as the author and copy the script into it",
+    "Bundle the script and call it via ${CLAUDE_PLUGIN_ROOT}; document and check RELEASE_TOKEN",
+    "Change the path to ~/work/tools/validate.sh so that it resolves in each user's home directory",
+    "Remove the validation hook from the plugin so that the release skill can run on all machines"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "Installing is not running. The plugin must carry its own script and find it through its own root variable, and the needed environment variable must be documented and checked. Trick: plugin fails only on other machines → absolute path or hidden env var; bundle it and test on a clean machine.",
+   "whyUr": "Install hona aur chalna do alag cheezein hain. Script plugin ke andar bundle ho aur CLAUDE_PLUGIN_ROOT se mile, aur zaroori env var likha aur check ho. Yaad rakho: sirf doosri machines par fail = absolute path ya chhupa hua env var."
+  },
+  {
+   "id": 8,
+   "domain": 2,
+   "scenario": "A developer writes a streaming handler for an agent. When a content_block_start event arrives with type tool_use, the handler immediately calls the tool with the input it has so far. Tools often receive empty or cut-off arguments, and json.loads on the collected fragments fails in the middle of the stream. Which change is consistent with the documented streaming event semantics?",
+   "options": [
+    "Parse the collected fragments after every content_block_delta and run the tool once parsing works",
+    "Raise max_tokens so that the tool input is written faster and arrives complete in a single delta",
+    "Collect the input fragments, parse them after that block's content_block_stop, then run the tool",
+    "Run the tool at message_start, where the complete message with all of its content is delivered"
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "Tool input arrives in pieces and is complete only when that block's content_block_stop arrives. Before that the JSON is a partial string. Trick: never act on a partial block.",
+   "whyUr": "Tool ka input tukron mein aata hai aur us block ke content_block_stop par hi poora hota hai. Us se pehle JSON adhoora string hai, parse nahi hoga. Yaad rakho: adhoore block par kabhi kaam mat karo."
+  },
+  {
+   "id": 9,
+   "domain": 2,
+   "scenario": "During a large public event, an e-commerce assistant receives many 529 overloaded errors for ten minutes. The team's own dashboard shows the service is using only 30% of its requests-per-minute limit. A manager proposes to ask for a higher rate limit tier. The current code retries a 529 three times with no delay and then returns a blank reply to the user. Which design is BEST?",
+   "options": [
+    "Request the higher tier, because a 529 shows that the organisation's limit is too low for peaks",
+    "Retry with backoff and jitter up to a cap, then use a fallback such as a queue or clear message",
+    "Remove the retries for 529 completely, because an overloaded response is a terminal error class",
+    "Open ten parallel connections for each user request so that at least one of them gets through"
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "A 529 is load on Anthropic's side, not your own limit, so a higher tier changes nothing. Back off, cap the retries, then give the user a planned fallback. Trick: 429 = your limit; 529 = their load; both retry with backoff, then fallback.",
+   "whyUr": "529 Anthropic ki taraf ka load hai, tumhari limit nahi, is liye bara tier kuch nahi badlega. Backoff ke saath retry karo, had lagao, phir user ko fallback do, khaali jawab nahi. Yaad rakho: 429 = meri limit, 529 = unka load."
+  },
+  {
+   "id": 10,
+   "domain": 2,
+   "scenario": "A claims app lets users upload evidence. The backend uploads every file through the Files API and always places the file_id in an image block. Photos work. Every PDF returns a 400 invalid request, and the wrapper retries it five times before failing. Spreadsheets (.xlsx) fail the same way. Which correction is consistent with the documented behavior?",
+   "options": [
+    "Keep the image block for all files and raise the retry count, because uploads need time to settle",
+    "Send every file as base64 instead of a file_id, because base64 sources accept any file format",
+    "Tell the model in the system prompt that some of the attached image blocks are really documents",
+    "Use a document block for PDFs, convert .xlsx to text first, and do not retry a 400 response"
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "The block type must match the file type, and a mismatch is a 400 that no retry can fix. PDFs go in a document block and spreadsheets are converted to text first. Trick: match block to file type; a 400 on ingestion is a routing bug, not a retry case.",
+   "whyUr": "Block ka type file ke type se match hona chahiye, warna 400 aata hai aur retry se kuch nahi hota. PDF document block mein jati hai, aur xlsx ko pehle text mein badalna hota hai. Yaad rakho: image = image block, PDF = document block, 400 par retry nahi."
+  }
+ ]
+}

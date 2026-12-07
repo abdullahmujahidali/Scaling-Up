@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "id": "ccdf-day-09",
+  "cert": "ccdf",
+  "review": true,
+  "minutes": 15,
+  "title": "Day 9 · Agents and Workflows (part 1)",
+  "kind": "10-question daily drill",
+  "noun": "drill",
+  "focus": "Domain 1 · use Learn mode · about 10 minutes",
+  "backTo": "ccdf-index.html",
+  "backLabel": "Back to the day plan"
+ },
+ "questions": [
+  {
+   "id": 1,
+   "domain": 1,
+   "scenario": "An insurer receives claim PDFs. Every claim goes through the same four steps: extract the fields, check them against the policy, compute the payout, write the record. Auditors require that each step is logged with the company's standard tooling and runs in the same order every time. A developer proposes one autonomous agent with nine tools that decides its own path. Which design BEST meets the requirements?",
+   "options": [
+    "Keep the agent, and list the four steps in order in the system prompt so that it follows them on every claim it receives.",
+    "Build a workflow: code calls Claude once per step in a fixed order, and the code writes the log line after each step.",
+    "Use an orchestrator agent that hands each of the four steps to its own subagent and then merges their four results at the end.",
+    "Keep the agent, but set a low turn limit so that it cannot wander far from the four steps before it has to stop."
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "The steps are fixed and auditors need every step logged in order. In a workflow your code owns the order and the log, so nothing depends on the model's choice. Trick: steps known in advance + audit = workflow, not agent.",
+   "whyUr": "Steps pehle se pata hain aur har baar same order chahiye. Workflow mein order aur log code sambhalta hai, Claude sirf step ke andar ka kaam karta hai. Yaad rakho: steps known + audit = workflow."
+  },
+  {
+   "id": 2,
+   "domain": 1,
+   "scenario": "A team used an orchestrator with six parallel subagents to refactor a payment module. Each change depends on the change before it. The token bill is now many times higher, subagents often wait for each other or overwrite each other's edits, and the result is barely better than before. Which change most directly fixes the design?",
+   "options": [
+    "Give the six subagents a cheaper model, so that the same parallel design costs less for each refactor that is run.",
+    "Go back to a single agent with good context management, because the steps are tightly coupled, not independent ones.",
+    "Add two more subagents whose only job is to review and merge the edits that the first six subagents have produced.",
+    "Raise the turn limit of every subagent, so that each one has enough turns to wait for the others and then finish."
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "Each change depends on the one before, so parallel subagents only wait and collide. One agent with good context fits work that is a chain. Trick: coupled steps (like coding) = single agent; independent parts = orchestrator.",
+   "whyUr": "Har change pichle change par depend karta hai, is liye parallel subagents sirf wait karte hain aur ek doosre ka kaam kharab karte hain. Ek agent ache context ke saath kaafi hai. Yaad rakho: jura hua kaam = single agent."
+  },
+  {
+   "id": 3,
+   "domain": 1,
+   "scenario": "A bank wants an agent that moves money between internal ledgers. A wrong transfer cannot be undone, so error tolerance is zero. Auditors need a record of every action the agent takes, with no gaps. Which TWO design decisions best meet these constraints? (Select TWO)",
+   "options": [
+    "Require a human approval step, enforced in code, before the transfer tool is allowed to run.",
+    "Tell the agent in the system prompt to double-check each amount and to write a log entry itself.",
+    "Write the audit record from a PostToolUse hook, so the log does not depend on the model.",
+    "Register extra read tools so the agent can verify each transfer in several different ways.",
+    "Raise the effort level so the agent reasons more carefully before it calls the transfer tool."
+   ],
+   "correct": [
+    0,
+    2
+   ],
+   "explain": "A transfer cannot be undone, so a person must approve it in code before the tool runs. A PostToolUse hook writes the log every time, without relying on the model. Trick: irreversible = human gate in code; audit = hook, never 'please log'.",
+   "multi": true,
+   "whyUr": "Transfer wapas nahi hota, is liye tool chalne se pehle code mein insaan ki approval chahiye. Log PostToolUse hook likhta hai, model ke bharose par nahi. Yaad rakho: irreversible = human gate, audit = hook."
+  },
+  {
+   "id": 4,
+   "domain": 1,
+   "scenario": "An agent built with the Claude Agent SDK must never write inside the migrations/ directory. The system prompt says so in capital letters. In 2 of 300 runs the trace shows an Edit call on a file in migrations/. Which change makes the rule hold on every run?",
+   "options": [
+    "Move the rule to the first line of the system prompt and repeat it at the end, so the model sees it twice.",
+    "Add a PostToolUse hook that checks the file path after each edit and restores the file when the path is wrong.",
+    "Add a PreToolUse hook on Write|Edit that checks tool_input.file_path and returns a deny decision for that path.",
+    "Put the rule in CLAUDE.md and load it with setting_sources, so that it is present in every single request."
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "A prompt rule is a request the model usually follows. A PreToolUse hook is code that runs before the edit and can deny it every time. Trick: 'must never' = PreToolUse deny, not louder words.",
+   "whyUr": "Prompt ka rule sirf request hai, 300 mein se 2 baar toot gaya. PreToolUse hook code hai, edit se pehle chalta hai aur deny kar deta hai. Yaad rakho: must never = PreToolUse deny."
+  },
+  {
+   "id": 5,
+   "domain": 1,
+   "scenario": "A compliance rule says every tool call an agent makes must be recorded with its inputs. The team told the model: \"after each tool call, call the log_action tool\". A review finds no log entry for about 4% of tool calls. Which change makes the logging happen deterministically?",
+   "options": [
+    "Make the instruction stronger and add two examples that show a log_action call after a tool call.",
+    "Ask the model to list all its tool calls in the final answer, then parse that list and store it.",
+    "Force log_action with tool_choice on every second request, so that the model cannot skip it.",
+    "Register a PostToolUse hook with no matcher that writes each log line in your own code."
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "Asking the model to log leaves the decision to the model, so some calls are missed. A PostToolUse hook with no matcher runs in your code after every tool call. Trick: audit log = PostToolUse hook, not a tool the model must remember to call.",
+   "whyUr": "Model ko kehna ke log karo, matlab kabhi kabhi woh bhool jayega. PostToolUse hook tumhara code hai, har tool call ke baad khud chalta hai. Yaad rakho: audit log = PostToolUse hook."
+  },
+  {
+   "id": 6,
+   "domain": 1,
+   "scenario": "A nightly Agent SDK job stores message.result from the final ResultMessage as the report. On some nights the report is missing and the script fails. The option max_turns=20 is set, and on those nights the task needed more turns. Which change most directly fixes the defect?",
+   "options": [
+    "Raise max_tokens, so that the final answer has enough room and the result field is never cut short.",
+    "Check the subtype first: error_max_turns carries no result, so handle it instead of reading result.",
+    "Wrap the job in a retry with exponential backoff, so that a failed night is run again a little later.",
+    "Turn on partial messages and build the report from the stream events instead of from the final message."
+   ],
+   "correct": [
+    1
+   ],
+   "explain": "When the turn cap is hit, the subtype is error_max_turns and there is no result text. Check the subtype before reading result. Trick: read subtype before result, like stop_reason before text.",
+   "whyUr": "Jab max_turns khatam ho jaye to subtype error_max_turns hota hai aur result hota hi nahi. Pehle subtype check karo, phir result parho. Yaad rakho: pehle subtype, phir result."
+  },
+  {
+   "id": 7,
+   "domain": 1,
+   "scenario": "A custom agent loop runs while True and stops only when the response text contains the word DONE. Sometimes Claude finishes without writing DONE, so the code sends \"continue\" again and again. Sometimes Claude writes DONE in a plan while a tool call is still waiting, and the loop exits early. Which change fixes loop termination?",
+   "options": [
+    "Search for DONE without case sensitivity and also accept FINISHED, so that fewer endings are missed by the loop.",
+    "Add few-shot examples to the system prompt in which every final answer ends with the single word DONE.",
+    "Drive the loop from stop_reason (tool_use runs tools, end_turn ends) and add a hard iteration cap.",
+    "Ask the model to return a JSON field named done on every turn, and stop when that field is true."
+   ],
+   "correct": [
+    2
+   ],
+   "explain": "A magic word depends on what the model chooses to write. stop_reason tells the real state, and a hard cap makes sure the loop always ends. Trick: exit on stop_reason plus a cap, never on a magic word.",
+   "whyUr": "DONE lafz model ki marzi par hai, kabhi likhta hai kabhi nahi. stop_reason asli haal batata hai, aur cap loop ko har haal mein rok deta hai. Yaad rakho: exit stop_reason aur cap par, kisi lafz par nahi."
+  },
+  {
+   "id": 8,
+   "domain": 1,
+   "scenario": "A coaching agent talks to the same user every morning. At first it forgot the user's goals each day. The team then replayed all earlier transcripts into every new session. By week two, tens of thousands of tokens are loaded before the first tool call, and answers come back incomplete. Which memory design fixes this?",
+   "options": [
+    "Summarize nothing and keep replaying, but move to a model with a larger context window for these users.",
+    "Make the agent stateless, so each morning starts clean and no old transcript is loaded into the session.",
+    "Keep one endless session per user and rely on compaction to shrink the older mornings when it gets full.",
+    "Store the state outside the session and load only the relevant part at the start of each new morning."
+   ],
+   "correct": [
+    3
+   ],
+   "explain": "The goals must survive between sessions, but replaying everything grows without limit. External storage keeps the state and loads only the part that is needed. Trick: same user, many sessions = external storage, inject a subset.",
+   "whyUr": "Goals har session ke baad bhi chahiye, magar saare transcripts dobara daalna context bhar deta hai. State bahar database mein rakho aur sirf kaam ka hissa load karo. Yaad rakho: same user, kai sessions = external storage."
+  },
+  {
+   "id": 9,
+   "domain": 1,
+   "scenario": "To answer \"which service started the outage?\", an agent reads 60 log files itself. The answer is one line. By the time it starts writing the fix, 90% of its context is log text and it has dropped two constraints the user gave at the start. Which pattern most directly corrects this behavior?",
+   "options": [
+    "Subagent isolation: delegate the log search to a subagent that returns only a short summary of it.",
+    "A one-hour cache lifetime, so that the 60 log files are cheaper to keep in context between turns.",
+    "A higher max_tokens value, so the agent can still write the complete fix after reading all the logs.",
+    "Restating the two user constraints in capital letters at the very top of the agent's system prompt."
+   ],
+   "correct": [
+    0
+   ],
+   "explain": "Reading 60 logs for a one-line answer fills the main context and pushes out the user's constraints. A subagent does the reading in its own window and returns only the answer. Trick: big exploration, small answer = isolate it in a subagent.",
+   "whyUr": "Ek line ke jawab ke liye 60 files parhne se main context bhar gaya aur user ki shartein nikal gayin. Subagent apne context mein parhta hai aur sirf jawab wapas deta hai. Yaad rakho: bari search, chhota jawab = subagent."
+  },
+  {
+   "id": 10,
+   "domain": 1,
+   "scenario": "A team built its own orchestrator harness. It appends every subagent's complete message history to the orchestrator's context, and the orchestrator hits its window after three subagents. Every subagent also receives all 20 tools, and one research subagent deleted a file. Which TWO changes correct the design? (Select TWO)",
+   "options": [
+    "Return only each subagent's final summary to the orchestrator, not its whole transcript.",
+    "Give every subagent the orchestrator's full conversation history before it starts its task.",
+    "Give each subagent only the minimum tools for its task, such as read-only tools for research.",
+    "Start more subagents, so that each one has a smaller piece of work and a shorter transcript.",
+    "Raise max_tokens on the orchestrator, so it has more room for the subagents' histories."
+   ],
+   "correct": [
+    0,
+    2
+   ],
+   "explain": "Whole transcripts fill the orchestrator's window, so only the final summary should come back. A research subagent with read-only tools cannot delete anything. Trick: a subagent gets a small brief and small tools, and returns a small answer.",
+   "multi": true,
+   "whyUr": "Poore transcripts orchestrator ka window bhar dete hain, is liye sirf final summary wapas aani chahiye. Research wale subagent ko sirf read tools do, phir woh kuch delete nahi kar sakta. Yaad rakho: subagent ko chhota kaam, kam tools, chhota jawab."
+  }
+ ]
+}

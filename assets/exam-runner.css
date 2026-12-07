@@ -260,3 +260,9 @@ li.r-wrong { background: #fdecea; }
 .why-trick { margin-top: 0.6rem; padding: 0.5rem 0.65rem; border-radius: 4px; background: rgba(234, 179, 8, 0.15); border-left: 3px solid #eab308; font-size: 0.9rem; }
 
 .exam-hint{margin:0 0 14px;padding:10px 14px;border-left:4px solid #e0a800;background:rgba(224,168,0,.12);border-radius:6px;font-size:.92rem;line-height:1.55}
+
+/* Short Roman Urdu reason shown under the explanation in daily drills. */
+.why-ur { margin-top: 0.6rem; font-size: 0.92rem; line-height: 1.6; background: var(--pass-soft);
+  border-left: 3px solid var(--pass); border-radius: 4px; padding: 0.65rem 0.85rem; }
+.why-ur-tag { display: inline-block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--pass); margin-right: 0.35rem; }

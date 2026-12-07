@@ -1,0 +1,40 @@
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Claude CCDV-F · Card 2 of 8 · Domain 8 (10%)</p>
+    <h1>Tools and MCP</h1>
+    <div class="meta"><span>2 minute read</span><span>Days 3 and 4</span></div>
+  </header>
+
+  <div class="key">
+    <span class="callout-label" data-ur="Ek rule">The one rule</span>
+    <span data-ur="&lt;strong&gt;Model tool ko sirf us ke naam, description aur schema se jaanta hai.&lt;/strong&gt;"><strong>The model knows a tool only by its name, description and schema.</strong></span>
+  </div>
+
+  <p data-ur="Tum naye helper ko tools ka dabba dete ho jin par label lage hain. Agar do label par likha ho “cheezein theek karne ke liye” to woh ghalat tool uthaye ga. Is ka ilaaj cheekhna nahi. Label theek karo.">You hand a new helper a box of tools with labels. If two labels both say “for fixing things”, they grab the wrong one. You do not fix that by shouting instructions. You fix the labels.</p>
+
+  <div class="numbers">
+    <span class="callout-label" data-ur="Yaad rakho">Remember three things</span>
+    <ul>
+      <li data-ur="Ghalat tool ya ghalat argument → &lt;strong&gt;description theek karo&lt;/strong&gt;: kab use karna hai AUR kab nahi. System prompt nahi.">Wrong tool or wrong argument → <strong>fix the description</strong>: say when to use it AND when not to. Not the system prompt.</li>
+      <li data-ur="Tool fail hua → &lt;code&gt;is_error: true&lt;/code&gt; aur saaf message wapas karo. Khali kabhi nahi.">A tool failed → return <code>is_error: true</code> with a clear message. Never return nothing.</li>
+      <li data-ur="MCP: &lt;strong&gt;stdio&lt;/strong&gt; = local, tumhari machine par. &lt;strong&gt;HTTP&lt;/strong&gt; = remote ya shared. Secrets env var mein, &lt;code&gt;.mcp.json&lt;/code&gt; ke andar kabhi nahi.">MCP: <strong>stdio</strong> = local, on your machine. <strong>HTTP</strong> = remote or shared. Secrets go in env vars, never inside <code>.mcp.json</code>.</li>
+    </ul>
+  </div>
+
+  <div class="warn">
+    <span class="callout-label" data-ur="Exam ka trap">The exam trap</span>
+    <span data-ur="“Ek aur tool bana do” aur “system prompt mein line daal do” aam trap hain. Zyada tools se chun-na aur mushkil hota hai.">“Add another tool” and “add a system prompt line” are the usual traps. More tools make choosing harder.</span>
+  </div>
+
+  <div class="win">
+    <span class="callout-label" data-ur="Ab yeh karo">Now do this</span>
+    <span data-ur="&lt;a href=&amp;quot;../exams/ccdf-day-03.html&amp;quot;&gt;&lt;strong&gt;Day 3 drill&lt;/strong&gt;&lt;/a&gt; — 10 sawal, Learn mode. Kal: &lt;a href=&amp;quot;../exams/ccdf-day-04.html&amp;quot;&gt;&lt;strong&gt;Day 4 drill&lt;/strong&gt;&lt;/a&gt;."><a href="../exams/ccdf-day-03.html"><strong>Day 3 drill</strong></a> — 10 questions, Learn mode. Tomorrow: <a href="../exams/ccdf-day-04.html"><strong>Day 4 drill</strong></a>.</span>
+  </div>
+
+  <footer class="lesson-foot">
+    <p><a href="0076-ccdf-card-d3.html">← Previous card</a> · <a href="../ccdf-index.html">Day plan</a> · <a href="0078-ccdf-card-d7.html">Next card →</a></p>
+    <p data-ur="Zyada tafseel chahiye? <a href=&quot;0073-ccdf-d8-tools-and-mcp.html&quot;>Poora lesson</a> (lamba hai — sirf tab kholo jab koi cheez samajh na aaye).">Want more detail? <a href="0073-ccdf-d8-tools-and-mcp.html">The full lesson</a> (long — open it only when something is unclear).</p>
+  </footer>
+
+</div>
